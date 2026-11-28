@@ -1,0 +1,51 @@
+---
+import '../styles/global.css';
+
+const title = 'CodeKit';
+const version = '0.1.0';
+---
+
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="description" content="CodeKit — a static site on Cloudflare Pages." />
+    <title>{title}</title>
+  </head>
+  <body class="min-h-screen bg-slate-50 text-slate-900 antialiased">
+    <main class="mx-auto flex min-h-screen max-w-3xl flex-col items-center justify-center px-6 text-center">
+      <p class="mb-4 rounded-full border border-slate-200 bg-white px-3 py-1 text-xs font-medium text-slate-500">
+        Astro · Tailwind · Cloudflare Pages
+      </p>
+
+      <h1 class="text-5xl font-bold tracking-tight sm:text-6xl">
+        Hello, World
+      </h1>
+
+      <p class="mt-6 max-w-xl text-lg leading-relaxed text-slate-600">
+        这是一个零运行时的静态页面，构建后输出到 <code class="rounded bg-slate-200 px-1.5 py-0.5 text-sm">dist/</code>，
+        由 Cloudflare 全球边缘节点直接分发。
+      </p>
+
+      <div class="mt-10 flex flex-wrap items-center justify-center gap-3">
+        <a
+          href="https://github.com/southflow/codekit"
+          class="rounded-lg bg-slate-900 px-5 py-2.5 text-sm font-medium text-white transition hover:bg-slate-700"
+        >
+          GitHub 仓库
+        </a>
+        <a
+          href="https://developers.cloudflare.com/pages/"
+          class="rounded-lg border border-slate-300 bg-white px-5 py-2.5 text-sm font-medium text-slate-700 transition hover:border-slate-400"
+        >
+          Cloudflare Pages 文档
+        </a>
+      </div>
+
+      <footer class="mt-16 text-sm text-slate-400">
+        {title} v{version} · build {new Date().getFullYear()}
+      </footer>
+    </main>
+  </body>
+</html>
