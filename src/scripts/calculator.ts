@@ -1,5 +1,5 @@
-// Safe math expression evaluator (no eval). Supports + - * / % ^ !, parentheses,
-// implicit multiplication, unary minus, common functions and constants.
+// Safe math expression evaluator (no eval). Supports + - * / mod ^ !, postfix %,
+// parentheses, implicit multiplication, unary minus, common functions and constants.
 
 type Token =
   | { type: 'num'; value: number }
@@ -8,7 +8,8 @@ type Token =
   | { type: 'const'; value: string }
   | { type: 'lparen' }
   | { type: 'rparen' }
-  | { type: 'fact' };
+  | { type: 'fact' }
+  | { type: 'percent' };
 
 const FUNCTIONS = new Set([
   'sin', 'cos', 'tan',
@@ -29,7 +30,7 @@ const PRECEDENCE: Record<string, number> = {
   '-': 2,
   '*': 3,
   '/': 3,
-  '%': 3,
+  'mod': 3,
   '^': 4,
   'neg': 5,
 };
@@ -66,7 +67,15 @@ function tokenize(input: string): Token[] {
       let j = i;
       while (j < s.length && /[a-zA-Z0-9]/.test(s[j])) j++;
       const name = s.slice(i, j).toLowerCase();
-      if (FUNCTIONS.has(name)) {
+      const modFollowedByNumber = name.startsWith('mod') && name.length > 3 && /[0-9]/.test(name[3]);
+      if (name === 'mod' || modFollowedByNumber) {
+        tokens.push({ type: 'op', value: 'mod' });
+        if (modFollowedByNumber) {
+          // Consume only "mod"; re-read the number that follows (e.g. "10mod3").
+          i += 3;
+          continue;
+        }
+      } else if (FUNCTIONS.has(name)) {
         tokens.push({ type: 'func', value: name });
       } else if (name in CONSTANTS) {
         tokens.push({ type: 'const', value: name });
@@ -80,7 +89,8 @@ function tokenize(input: string): Token[] {
     if (ch === '(') { tokens.push({ type: 'lparen' }); i++; continue; }
     if (ch === ')') { tokens.push({ type: 'rparen' }); i++; continue; }
     if (ch === '!') { tokens.push({ type: 'fact' }); i++; continue; }
-    if ('+-*/%^'.includes(ch)) { tokens.push({ type: 'op', value: ch }); i++; continue; }
+    if (ch === '%') { tokens.push({ type: 'percent' }); i++; continue; }
+    if ('+-*/^'.includes(ch)) { tokens.push({ type: 'op', value: ch }); i++; continue; }
 
     throw new Error(`Unexpected character: ${ch}`);
   }
@@ -92,7 +102,7 @@ function tokenize(input: string): Token[] {
 function insertImplicitMult(tokens: Token[]): Token[] {
   const out: Token[] = [];
   const isValueEnd = (t?: Token) =>
-    !!t && (t.type === 'num' || t.type === 'const' || t.type === 'rparen' || t.type === 'fact');
+    !!t && (t.type === 'num' || t.type === 'const' || t.type === 'rparen' || t.type === 'fact' || t.type === 'percent');
   const isValueStart = (t?: Token) =>
     !!t && (t.type === 'num' || t.type === 'const' || t.type === 'func' || t.type === 'lparen');
 
@@ -154,7 +164,8 @@ function toRPN(tokens: Token[]): Token[] {
         stack.push(t);
         break;
       case 'fact':
-        // postfix operator goes straight to output
+      case 'percent':
+        // postfix operators go straight to output
         output.push(t);
         break;
       case 'op': {
@@ -229,6 +240,11 @@ function evalRPN(rpn: Token[], useDeg: boolean): number {
         stack.push(factorial(stack.pop()!));
         break;
       }
+      case 'percent': {
+        if (!stack.length) throw new Error('Invalid expression');
+        stack.push(stack.pop()! / 100);
+        break;
+      }
       case 'func': {
         if (!stack.length) throw new Error('Invalid expression');
         stack.push(applyFunction(t.value, stack.pop()!, useDeg));
@@ -251,7 +267,7 @@ function evalRPN(rpn: Token[], useDeg: boolean): number {
             if (b === 0) throw new Error('Division by zero');
             stack.push(a / b);
             break;
-          case '%':
+          case 'mod':
             if (b === 0) throw new Error('Modulo by zero');
             stack.push(a % b);
             break;
