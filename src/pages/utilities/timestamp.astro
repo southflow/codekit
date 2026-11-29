@@ -5,7 +5,7 @@ import ToolShell from '../../components/ToolShell.astro';
 
 <Base
   title="Timestamp Converter"
-  description="Convert Unix timestamps to readable dates in any time zone, and convert dates back to timestamps."
+  description="Convert Unix timestamps to dates in any time zone, and convert dates back to timestamps."
 >
   <ToolShell
     title="Timestamp Converter"
@@ -13,155 +13,147 @@ import ToolShell from '../../components/ToolShell.astro';
     category="utilities"
     categoryName="Utilities"
   >
-    <div class="rounded-xl border border-slate-200 bg-white p-5">
-      <div class="flex flex-wrap items-baseline justify-between gap-4">
-        <div>
-          <p class="text-xs font-medium uppercase tracking-wide text-slate-500">Current timestamp</p>
-          <p id="live-unix" class="mt-1 font-mono text-2xl font-semibold tabular-nums">—</p>
-        </div>
-        <div class="sm:text-right">
-          <p class="text-xs font-medium uppercase tracking-wide text-slate-500">
-            Now in <span id="live-zone">—</span>
-          </p>
-          <p id="live-date" class="mt-1 font-mono text-sm text-slate-700">—</p>
+    <div class="rounded-xl border border-slate-200 bg-white px-5 py-4">
+      <div class="flex flex-wrap items-center justify-center gap-2 border-b border-slate-100 pb-4 text-sm">
+        <span class="text-slate-600">Current Unix timestamp is</span>
+        <span id="live-unix" class="font-mono text-lg font-semibold tabular-nums text-slate-900">—</span>
+        <div class="flex gap-2">
+          <button id="live-start" type="button" class="btn-xs">Start</button>
+          <button id="live-stop" type="button" class="btn-xs">Stop</button>
+          <button id="live-refresh" type="button" class="btn-xs">Refresh</button>
         </div>
       </div>
+
+      <div class="flex flex-wrap items-center justify-center gap-2 pt-4 text-sm">
+        <label for="timezone" class="text-slate-600">Time zone</label>
+        <select id="timezone" class="input-inline w-64">
+          <option value="local">Local time zone</option>
+          <optgroup label="UTC">
+            <option value="UTC">UTC</option>
+          </optgroup>
+          <optgroup label="Asia">
+            <option value="Asia/Shanghai">Asia/Shanghai (Beijing)</option>
+            <option value="Asia/Hong_Kong">Asia/Hong_Kong</option>
+            <option value="Asia/Tokyo">Asia/Tokyo</option>
+            <option value="Asia/Seoul">Asia/Seoul</option>
+            <option value="Asia/Singapore">Asia/Singapore</option>
+            <option value="Asia/Kolkata">Asia/Kolkata</option>
+            <option value="Asia/Dubai">Asia/Dubai</option>
+          </optgroup>
+          <optgroup label="Europe">
+            <option value="Europe/London">Europe/London</option>
+            <option value="Europe/Paris">Europe/Paris</option>
+            <option value="Europe/Berlin">Europe/Berlin</option>
+            <option value="Europe/Istanbul">Europe/Istanbul</option>
+            <option value="Europe/Moscow">Europe/Moscow</option>
+          </optgroup>
+          <optgroup label="America">
+            <option value="America/New_York">America/New_York</option>
+            <option value="America/Chicago">America/Chicago</option>
+            <option value="America/Denver">America/Denver</option>
+            <option value="America/Los_Angeles">America/Los_Angeles</option>
+            <option value="America/Sao_Paulo">America/Sao_Paulo</option>
+          </optgroup>
+          <optgroup label="Oceania">
+            <option value="Australia/Sydney">Australia/Sydney</option>
+            <option value="Pacific/Auckland">Pacific/Auckland</option>
+          </optgroup>
+        </select>
+        <span id="zone-offset" class="font-mono text-xs text-slate-400">—</span>
+      </div>
+
+      <div class="mt-2">
+        <div class="form-row">
+          <label class="form-label" for="ts-input">Unix timestamp</label>
+          <div class="flex w-full flex-wrap items-center gap-2">
+            <input id="ts-input" type="text" inputmode="numeric" class="input-inline w-44" placeholder="1700000000" />
+            <select id="ts-unit" class="input-inline w-32">
+              <option value="seconds">seconds</option>
+              <option value="milliseconds">milliseconds</option>
+            </select>
+            <button id="ts-convert" type="button" class="btn">Convert</button>
+            <input id="ts-result" type="text" readonly class="input-result w-56" />
+          </div>
+        </div>
+
+        <div class="form-row">
+          <label class="form-label" for="date-input">Date &amp; time</label>
+          <div class="flex w-full flex-wrap items-center gap-2">
+            <input id="date-input" type="text" class="input-inline w-56" placeholder="2026-11-29 10:00:00" />
+            <button id="date-convert" type="button" class="btn">Convert</button>
+            <input id="date-result" type="text" readonly class="input-result w-44" />
+            <select id="date-unit" class="input-inline w-32">
+              <option value="seconds">seconds</option>
+              <option value="milliseconds">milliseconds</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="form-row">
+          <span class="form-label">Date parts</span>
+          <div class="flex w-full flex-wrap items-center gap-2">
+            <input id="p-year" type="text" inputmode="numeric" class="input-inline w-20" />
+            <span class="text-xs text-slate-500">Y</span>
+            <input id="p-month" type="text" inputmode="numeric" class="input-inline w-14" />
+            <span class="text-xs text-slate-500">M</span>
+            <input id="p-day" type="text" inputmode="numeric" class="input-inline w-14" />
+            <span class="text-xs text-slate-500">D</span>
+            <input id="p-hour" type="text" inputmode="numeric" class="input-inline w-14" />
+            <span class="text-xs text-slate-500">h</span>
+            <input id="p-minute" type="text" inputmode="numeric" class="input-inline w-14" />
+            <span class="text-xs text-slate-500">m</span>
+            <input id="p-second" type="text" inputmode="numeric" class="input-inline w-14" />
+            <span class="text-xs text-slate-500">s</span>
+            <button id="parts-convert" type="button" class="btn">Convert</button>
+            <input id="parts-result" type="text" readonly class="input-result w-44" />
+            <select id="parts-unit" class="input-inline w-32">
+              <option value="seconds">seconds</option>
+              <option value="milliseconds">milliseconds</option>
+            </select>
+          </div>
+        </div>
+      </div>
+
+      <p class="mt-4 text-xs text-slate-400">
+        Dates are read and written in the selected time zone. All conversions run locally in your browser.
+      </p>
     </div>
-
-    <div class="mt-6">
-      <label class="label" for="timezone">Time zone</label>
-      <select id="timezone" class="field">
-        <option value="local">Local time zone</option>
-        <optgroup label="UTC">
-          <option value="UTC">UTC</option>
-        </optgroup>
-        <optgroup label="Asia">
-          <option value="Asia/Shanghai">Asia/Shanghai (Beijing)</option>
-          <option value="Asia/Hong_Kong">Asia/Hong_Kong</option>
-          <option value="Asia/Tokyo">Asia/Tokyo</option>
-          <option value="Asia/Seoul">Asia/Seoul</option>
-          <option value="Asia/Singapore">Asia/Singapore</option>
-          <option value="Asia/Kolkata">Asia/Kolkata</option>
-          <option value="Asia/Dubai">Asia/Dubai</option>
-        </optgroup>
-        <optgroup label="Europe">
-          <option value="Europe/London">Europe/London</option>
-          <option value="Europe/Paris">Europe/Paris</option>
-          <option value="Europe/Berlin">Europe/Berlin</option>
-          <option value="Europe/Istanbul">Europe/Istanbul</option>
-          <option value="Europe/Moscow">Europe/Moscow</option>
-        </optgroup>
-        <optgroup label="America">
-          <option value="America/New_York">America/New_York</option>
-          <option value="America/Chicago">America/Chicago</option>
-          <option value="America/Denver">America/Denver</option>
-          <option value="America/Los_Angeles">America/Los_Angeles</option>
-          <option value="America/Sao_Paulo">America/Sao_Paulo</option>
-        </optgroup>
-        <optgroup label="Oceania">
-          <option value="Australia/Sydney">Australia/Sydney</option>
-          <option value="Pacific/Auckland">Pacific/Auckland</option>
-        </optgroup>
-      </select>
-    </div>
-
-    <section class="mt-8 border-t border-slate-200 pt-6">
-      <h2 class="text-base font-semibold">Timestamp → Date</h2>
-      <p class="mt-1 text-sm text-slate-500">Seconds or milliseconds are detected automatically.</p>
-
-      <div class="mt-4 flex flex-col gap-2 sm:flex-row">
-        <input id="ts-input" type="text" class="field" inputmode="numeric" placeholder="1700000000" />
-        <button id="ts-now" type="button" class="btn-ghost shrink-0">Now</button>
-      </div>
-
-      <p id="ts-error" class="mt-2 text-sm text-red-600"></p>
-
-      <div class="mt-4 border-t border-slate-200">
-        <div class="result-row">
-          <span class="result-key">In selected zone</span>
-          <span id="ts-zone" class="result-value">—</span>
-        </div>
-        <div class="result-row">
-          <span class="result-key">UTC offset</span>
-          <span id="ts-offset" class="result-value">—</span>
-        </div>
-        <div class="result-row">
-          <span class="result-key">ISO 8601</span>
-          <span id="ts-iso" class="result-value">—</span>
-        </div>
-        <div class="result-row">
-          <span class="result-key">UTC</span>
-          <span id="ts-utc" class="result-value">—</span>
-        </div>
-        <div class="result-row">
-          <span class="result-key">Unix (ms)</span>
-          <span id="ts-ms" class="result-value">—</span>
-        </div>
-      </div>
-    </section>
-
-    <section class="mt-10 border-t border-slate-200 pt-6">
-      <h2 class="text-base font-semibold">Date → Timestamp</h2>
-      <p class="mt-1 text-sm text-slate-500">The date is interpreted in the selected time zone.</p>
-
-      <div class="mt-4 flex flex-col gap-2 sm:flex-row">
-        <input id="dt-input" type="datetime-local" step="1" class="field" />
-        <button id="dt-now" type="button" class="btn-ghost shrink-0">Now</button>
-      </div>
-
-      <p id="dt-error" class="mt-2 text-sm text-red-600"></p>
-
-      <div class="mt-4 border-t border-slate-200">
-        <div class="result-row">
-          <span class="result-key">Unix (seconds)</span>
-          <span id="dt-unix" class="result-value">—</span>
-        </div>
-        <div class="result-row">
-          <span class="result-key">Unix (ms)</span>
-          <span id="dt-ms" class="result-value">—</span>
-        </div>
-        <div class="result-row">
-          <span class="result-key">ISO 8601</span>
-          <span id="dt-iso" class="result-value">—</span>
-        </div>
-      </div>
-    </section>
-
-    <p class="mt-8 text-xs text-slate-400">All conversions run locally in your browser.</p>
   </ToolShell>
 </Base>
 
 <script>
-  const select = document.getElementById('timezone') as HTMLSelectElement;
+  const zoneSelect = document.getElementById('timezone') as HTMLSelectElement;
+  const zoneOffset = document.getElementById('zone-offset') as HTMLElement;
   const systemZone = Intl.DateTimeFormat().resolvedOptions().timeZone;
 
   const liveUnix = document.getElementById('live-unix') as HTMLElement;
-  const liveDate = document.getElementById('live-date') as HTMLElement;
-  const liveZone = document.getElementById('live-zone') as HTMLElement;
+  const startButton = document.getElementById('live-start') as HTMLButtonElement;
+  const stopButton = document.getElementById('live-stop') as HTMLButtonElement;
 
   const tsInput = document.getElementById('ts-input') as HTMLInputElement;
-  const tsError = document.getElementById('ts-error') as HTMLElement;
-  const dtInput = document.getElementById('dt-input') as HTMLInputElement;
-  const dtError = document.getElementById('dt-error') as HTMLElement;
+  const tsUnit = document.getElementById('ts-unit') as HTMLSelectElement;
+  const tsResult = document.getElementById('ts-result') as HTMLInputElement;
 
-  const tsOut = {
-    zone: document.getElementById('ts-zone') as HTMLElement,
-    offset: document.getElementById('ts-offset') as HTMLElement,
-    iso: document.getElementById('ts-iso') as HTMLElement,
-    utc: document.getElementById('ts-utc') as HTMLElement,
-    ms: document.getElementById('ts-ms') as HTMLElement,
+  const dateInput = document.getElementById('date-input') as HTMLInputElement;
+  const dateUnit = document.getElementById('date-unit') as HTMLSelectElement;
+  const dateResult = document.getElementById('date-result') as HTMLInputElement;
+
+  const parts = {
+    year: document.getElementById('p-year') as HTMLInputElement,
+    month: document.getElementById('p-month') as HTMLInputElement,
+    day: document.getElementById('p-day') as HTMLInputElement,
+    hour: document.getElementById('p-hour') as HTMLInputElement,
+    minute: document.getElementById('p-minute') as HTMLInputElement,
+    second: document.getElementById('p-second') as HTMLInputElement,
   };
+  const partsUnit = document.getElementById('parts-unit') as HTMLSelectElement;
+  const partsResult = document.getElementById('parts-result') as HTMLInputElement;
 
-  const dtOut = {
-    unix: document.getElementById('dt-unix') as HTMLElement,
-    ms: document.getElementById('dt-ms') as HTMLElement,
-    iso: document.getElementById('dt-iso') as HTMLElement,
-  };
-
-  const currentZone = () => (select.value === 'local' ? systemZone : select.value);
+  const currentZone = () => (zoneSelect.value === 'local' ? systemZone : zoneSelect.value);
+  const pad = (value: number) => String(value).padStart(2, '0');
 
   const zoneParts = (date: Date, timeZone: string) => {
-    const parts = new Intl.DateTimeFormat('en-CA', {
+    const formatted = new Intl.DateTimeFormat('en-CA', {
       timeZone,
       hourCycle: 'h23',
       year: 'numeric',
@@ -174,7 +166,7 @@ import ToolShell from '../../components/ToolShell.astro';
     }).formatToParts(date);
 
     const map: Record<string, string> = {};
-    for (const part of parts) map[part.type] = part.value;
+    for (const part of formatted) map[part.type] = part.value;
     return map;
   };
 
@@ -183,11 +175,9 @@ import ToolShell from '../../components/ToolShell.astro';
     return `${p.year}-${p.month}-${p.day} ${p.hour}:${p.minute}:${p.second}`;
   };
 
-  const offsetInZone = (date: Date, timeZone: string) => zoneParts(date, timeZone).timeZoneName;
-
   const zoneToUtc = (value: string, timeZone: string) => {
-    const [datePart, timePart = '00:00:00'] = value.split('T');
-    const [year, month, day] = datePart.split('-').map(Number);
+    const [datePart, timePart = '00:00:00'] = value.trim().split(/[ T]/);
+    const [year, month, day] = datePart.split(/[-/]/).map(Number);
     const [hour = 0, minute = 0, second = 0] = timePart.split(':').map(Number);
     const wallClock = Date.UTC(year, month - 1, day, hour, minute, second);
 
@@ -209,96 +199,94 @@ import ToolShell from '../../components/ToolShell.astro';
     return new Date(timestamp);
   };
 
-  const renderTimestamp = () => {
-    const raw = tsInput.value.trim();
-    if (!raw) {
-      tsError.textContent = '';
-      for (const node of Object.values(tsOut)) node.textContent = '—';
-      return;
-    }
+  const toUnit = (date: Date, unit: string) =>
+    unit === 'seconds' ? String(Math.floor(date.getTime() / 1000)) : String(date.getTime());
 
+  const updateLive = () => {
+    liveUnix.textContent = String(Math.floor(Date.now() / 1000));
+  };
+
+  const updateZoneOffset = () => {
+    const now = new Date();
+    zoneOffset.textContent = `${currentZone()} · ${zoneParts(now, currentZone()).timeZoneName}`;
+  };
+
+  const convertTimestamp = () => {
+    const raw = tsInput.value.trim();
     if (!/^-?\d+$/.test(raw)) {
-      tsError.textContent = 'Enter a Unix timestamp in seconds or milliseconds.';
-      for (const node of Object.values(tsOut)) node.textContent = '—';
+      tsResult.value = 'Invalid timestamp';
       return;
     }
 
     const value = Number(raw);
-    const date = new Date(Math.abs(value) >= 1_000_000_000_000 ? value : value * 1000);
-    if (Number.isNaN(date.getTime())) {
-      tsError.textContent = 'That timestamp is out of range.';
-      for (const node of Object.values(tsOut)) node.textContent = '—';
-      return;
-    }
-
-    tsError.textContent = '';
-    const zone = currentZone();
-    tsOut.zone.textContent = `${formatInZone(date, zone)} (${zone})`;
-    tsOut.offset.textContent = offsetInZone(date, zone);
-    tsOut.iso.textContent = date.toISOString();
-    tsOut.utc.textContent = date.toUTCString();
-    tsOut.ms.textContent = String(date.getTime());
+    const date = new Date(tsUnit.value === 'seconds' ? value * 1000 : value);
+    tsResult.value = Number.isNaN(date.getTime())
+      ? 'Out of range'
+      : formatInZone(date, currentZone());
   };
 
-  const renderDate = () => {
-    if (!dtInput.value) {
-      dtError.textContent = '';
-      for (const node of Object.values(dtOut)) node.textContent = '—';
-      return;
-    }
-
-    const zone = currentZone();
-    const date = zoneToUtc(dtInput.value, zone);
-    if (Number.isNaN(date.getTime())) {
-      dtError.textContent = 'That date could not be parsed.';
-      for (const node of Object.values(dtOut)) node.textContent = '—';
-      return;
-    }
-
-    dtError.textContent = '';
-    dtOut.unix.textContent = String(Math.floor(date.getTime() / 1000));
-    dtOut.ms.textContent = String(date.getTime());
-    dtOut.iso.textContent = date.toISOString();
+  const convertDate = () => {
+    const date = zoneToUtc(dateInput.value, currentZone());
+    dateResult.value = Number.isNaN(date.getTime()) ? 'Invalid date' : toUnit(date, dateUnit.value);
   };
 
-  const renderLive = () => {
-    const now = new Date();
-    const zone = currentZone();
-    liveUnix.textContent = String(Math.floor(now.getTime() / 1000));
-    liveDate.textContent = `${formatInZone(now, zone)} (${offsetInZone(now, zone)})`;
-    liveZone.textContent = zone;
+  const convertParts = () => {
+    const value = `${parts.year.value}-${pad(Number(parts.month.value))}-${pad(Number(parts.day.value))}T${pad(Number(parts.hour.value))}:${pad(Number(parts.minute.value))}:${pad(Number(parts.second.value))}`;
+    const date = zoneToUtc(value, currentZone());
+    partsResult.value = Number.isNaN(date.getTime()) ? 'Invalid date' : toUnit(date, partsUnit.value);
   };
 
-  const nowValue = () => {
+  let timer: number | null = null;
+
+  const setRunning = (running: boolean) => {
+    if (running && timer === null) {
+      timer = window.setInterval(updateLive, 1000);
+    }
+    if (!running && timer !== null) {
+      window.clearInterval(timer);
+      timer = null;
+    }
+    startButton.disabled = running;
+    stopButton.disabled = !running;
+  };
+
+  const fillFromNow = () => {
     const now = new Date();
     const p = zoneParts(now, currentZone());
-    return `${p.year}-${p.month}-${p.day}T${p.hour}:${p.minute}:${p.second}`;
+    dateInput.value = `${p.year}-${p.month}-${p.day} ${p.hour}:${p.minute}:${p.second}`;
+    parts.year.value = p.year;
+    parts.month.value = p.month;
+    parts.day.value = p.day;
+    parts.hour.value = p.hour;
+    parts.minute.value = p.minute;
+    parts.second.value = p.second;
   };
 
-  document.getElementById('ts-now')?.addEventListener('click', () => {
-    tsInput.value = String(Math.floor(Date.now() / 1000));
-    renderTimestamp();
-  });
+  startButton.addEventListener('click', () => setRunning(true));
+  stopButton.addEventListener('click', () => setRunning(false));
+  document.getElementById('live-refresh')?.addEventListener('click', updateLive);
 
-  document.getElementById('dt-now')?.addEventListener('click', () => {
-    dtInput.value = nowValue();
-    renderDate();
-  });
+  document.getElementById('ts-convert')?.addEventListener('click', convertTimestamp);
+  document.getElementById('date-convert')?.addEventListener('click', convertDate);
+  document.getElementById('parts-convert')?.addEventListener('click', convertParts);
 
-  tsInput.addEventListener('input', renderTimestamp);
-  dtInput.addEventListener('change', renderDate);
+  tsUnit.addEventListener('change', convertTimestamp);
+  dateUnit.addEventListener('change', convertDate);
+  partsUnit.addEventListener('change', convertParts);
 
-  select.addEventListener('change', () => {
-    renderLive();
-    renderTimestamp();
-    renderDate();
+  zoneSelect.addEventListener('change', () => {
+    updateZoneOffset();
+    convertTimestamp();
+    convertDate();
+    convertParts();
   });
 
   tsInput.value = String(Math.floor(Date.now() / 1000));
-  dtInput.value = nowValue();
-  renderLive();
-  renderTimestamp();
-  renderDate();
-
-  window.setInterval(renderLive, 1000);
+  fillFromNow();
+  updateLive();
+  updateZoneOffset();
+  convertTimestamp();
+  convertDate();
+  convertParts();
+  setRunning(true);
 </script>
