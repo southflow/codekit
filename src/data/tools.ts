@@ -119,6 +119,11 @@ export const categories: CategoryMeta[] = [
         description: 'Pretty-print or minify JSON and catch syntax errors.',
       },
       {
+        slug: 'xml-json',
+        name: 'XML ↔ JSON Converter',
+        description: 'Convert XML to JSON and JSON to XML with attributes, arrays and validation.',
+      },
+      {
         slug: 'timestamp',
         name: 'Timestamp Converter',
         description: 'Convert Unix timestamps to dates in any time zone and back.',

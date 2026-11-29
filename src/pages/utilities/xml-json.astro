@@ -1,0 +1,110 @@
+---
+import Base from '../../layouts/Base.astro';
+import ToolShell from '../../components/ToolShell.astro';
+---
+
+<Base
+  title="XML ↔ JSON Converter"
+  description="Convert XML to JSON and JSON to XML in your browser, with attribute and array handling, validation and pretty output."
+>
+  <ToolShell
+    title="XML ↔ JSON Converter"
+    description="Convert XML to JSON and back. Attributes become @-prefixed keys, repeated elements become arrays, and input is validated with clear error messages."
+    category="utilities"
+    categoryName="Utilities"
+  >
+    <div class="flex flex-wrap gap-2">
+      <button id="mode-xml" type="button" class="btn">XML → JSON</button>
+      <button id="mode-json" type="button" class="btn-ghost">JSON → XML</button>
+    </div>
+
+    <label class="label mt-6" for="input"><span id="input-label">XML</span></label>
+    <textarea
+      id="input"
+      class="field"
+      rows="10"
+      spellcheck="false"
+      placeholder="<root><item id=&quot;1&quot;>Hello</item></root>"></textarea>
+
+    <div class="mt-4 flex items-center justify-between">
+      <span id="output-label" class="label mb-0">JSON</span>
+      <div class="flex items-center gap-3">
+        <button id="clear" type="button" class="text-xs font-medium text-slate-500 hover:text-slate-900">Clear</button>
+        <button id="copy" type="button" class="text-xs font-medium text-slate-500 hover:text-slate-900">Copy</button>
+      </div>
+    </div>
+    <pre id="output" class="output mt-2 overflow-x-auto whitespace-pre"></pre>
+    <p id="error" class="mt-2 text-sm text-red-600"></p>
+
+    <p class="mt-4 text-xs text-slate-400">
+      Attributes are represented as <span class="font-mono">@_name</span> keys and text content as
+      <span class="font-mono">#text</span>. Repeated sibling elements become JSON arrays, and arrays in JSON become
+      repeated XML elements. Numeric-looking values are parsed as numbers.
+    </p>
+  </ToolShell>
+</Base>
+
+<script>
+  import { bindCopy } from '../../scripts/ui';
+  import { jsonToXml, xmlToJson } from '../../scripts/xml-json';
+
+  const input = document.getElementById('input') as HTMLTextAreaElement;
+  const output = document.getElementById('output') as HTMLElement;
+  const inputLabel = document.getElementById('input-label') as HTMLElement;
+  const outputLabel = document.getElementById('output-label') as HTMLElement;
+  const error = document.getElementById('error') as HTMLElement;
+  const xmlBtn = document.getElementById('mode-xml') as HTMLButtonElement;
+  const jsonBtn = document.getElementById('mode-json') as HTMLButtonElement;
+
+  let mode: 'xml' | 'json' = 'xml';
+
+  const run = () => {
+    error.textContent = '';
+    const value = input.value;
+    if (!value.trim()) {
+      output.textContent = '';
+      return;
+    }
+    try {
+      output.textContent = mode === 'xml' ? xmlToJson(value) : jsonToXml(value);
+    } catch (e) {
+      output.textContent = '';
+      error.textContent = e instanceof Error ? e.message : 'Conversion failed.';
+    }
+  };
+
+  const updateLabels = () => {
+    if (mode === 'xml') {
+      inputLabel.textContent = 'XML';
+      outputLabel.textContent = 'JSON';
+      input.placeholder = '<root><item id="1">Hello</item></root>';
+    } else {
+      inputLabel.textContent = 'JSON';
+      outputLabel.textContent = 'XML';
+      input.placeholder = '{ "root": { "item": { "@_id": 1, "#text": "Hello" } } }';
+    }
+  };
+
+  const setMode = (next: 'xml' | 'json') => {
+    mode = next;
+    xmlBtn.className = next === 'xml' ? 'btn' : 'btn-ghost';
+    jsonBtn.className = next === 'json' ? 'btn' : 'btn-ghost';
+    updateLabels();
+    run();
+  };
+
+  xmlBtn.addEventListener('click', () => setMode('xml'));
+  jsonBtn.addEventListener('click', () => setMode('json'));
+  input.addEventListener('input', run);
+
+  document.getElementById('clear')?.addEventListener('click', () => {
+    input.value = '';
+    output.textContent = '';
+    error.textContent = '';
+    input.focus();
+  });
+
+  bindCopy('copy', () => output.textContent ?? '');
+
+  setMode('xml');
+</script>
