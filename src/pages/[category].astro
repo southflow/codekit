@@ -3,10 +3,12 @@ import Base from '../layouts/Base.astro';
 import { categories } from '../data/tools';
 
 export function getStaticPaths() {
-  return categories.map((category) => ({
-    params: { category: category.id },
-    props: { category },
-  }));
+  return categories
+    .filter((category) => !category.href)
+    .map((category) => ({
+      params: { category: category.id },
+      props: { category },
+    }));
 }
 
 const { category } = Astro.props;

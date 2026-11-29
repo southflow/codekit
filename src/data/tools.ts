@@ -10,6 +10,8 @@ export interface CategoryMeta {
   id: CategoryId;
   name: string;
   tagline: string;
+  /** When set, navigation links straight to this tool instead of a category page. */
+  href?: string;
   tools: ToolMeta[];
 }
 
@@ -206,6 +208,7 @@ export const categories: CategoryMeta[] = [
     id: 'text',
     name: 'Text Compare',
     tagline: 'Compare two texts and highlight every change.',
+    href: '/text/diff/',
     tools: [
       {
         slug: 'diff',

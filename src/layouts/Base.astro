@@ -59,10 +59,11 @@ const websiteSchema = {
         <nav class="flex items-center gap-1 text-sm">
           {
             categories.map((category) => {
+              const href = category.href ?? `/${category.id}/`;
               const active = path.startsWith(`/${category.id}/`);
               return (
                 <a
-                  href={`/${category.id}/`}
+                  href={href}
                   class:list={[
                     'rounded-md px-3 py-1.5 font-medium transition',
                     active ? 'bg-slate-100 text-slate-900' : 'text-slate-600 hover:text-slate-900',
@@ -96,7 +97,10 @@ const websiteSchema = {
               {
                 categories.map((category) => (
                   <li>
-                    <a href={`/${category.id}/`} class="text-slate-600 hover:text-slate-900">
+                    <a
+                      href={category.href ?? `/${category.id}/`}
+                      class="text-slate-600 hover:text-slate-900"
+                    >
                       {category.name}
                     </a>
                   </li>

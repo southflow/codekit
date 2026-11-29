@@ -17,8 +17,11 @@ import { categories } from '../data/tools';
         <section class="border-t border-slate-200 py-8 first:border-t-0">
           <div class="flex items-baseline justify-between gap-6">
             <h2 class="text-lg font-semibold tracking-tight">{category.name}</h2>
-            <a href={`/${category.id}/`} class="text-sm text-slate-500 hover:text-slate-900">
-              View all
+            <a
+              href={category.href ?? `/${category.id}/`}
+              class="text-sm text-slate-500 hover:text-slate-900"
+            >
+              {category.href ? 'Open tool' : 'View all'}
             </a>
           </div>
           <p class="mt-1 text-sm text-slate-500">{category.tagline}</p>
