@@ -195,6 +195,11 @@ export const categories: CategoryMeta[] = [
         name: 'Web Color Selector',
         description: 'Pick a CSS named color from circular swatches and preview it full width with names, hex and RGB.',
       },
+      {
+        slug: 'hsv-picker',
+        name: 'HSV Color Picker',
+        description: 'Pick a color with hue presets, a brightness bar and a hue–saturation panel; read and look up hex, RGB and HSV.',
+      },
     ],
   },
 ];

@@ -1,0 +1,269 @@
+---
+import Base from '../../layouts/Base.astro';
+import ToolShell from '../../components/ToolShell.astro';
+
+const hues = [
+  { name: 'Red', hue: 0, color: '#FF0000' },
+  { name: 'Yellow', hue: 60, color: '#FFFF00' },
+  { name: 'Green', hue: 120, color: '#00FF00' },
+  { name: 'Cyan', hue: 180, color: '#00FFFF' },
+  { name: 'Blue', hue: 240, color: '#0000FF' },
+  { name: 'Purple', hue: 300, color: '#FF00FF' },
+];
+---
+
+<Base
+  title="HSV Color Picker"
+  description="Pick a color with hue presets, a brightness slider and a hue–saturation panel; read and look up hex, RGB and HSV values."
+>
+  <ToolShell
+    title="HSV Color Picker"
+    description="Choose a base hue, drag the brightness bar to lighten or darken, then drag inside the square to fine-tune hue and saturation. Hex, RGB and HSV values update live, and you can look up a color by code."
+    category="color"
+    categoryName="Color"
+  >
+    <span class="label">Base hue</span>
+    <div class="flex flex-wrap items-start gap-3">
+      {
+        hues.map((item) => (
+          <button type="button" data-hue={item.hue} class="group text-center" title={item.name}>
+            <span class="hue-dot block h-9 w-9 rounded-full border border-black/10 transition" style={`background:${item.color}`}></span>
+            <span class="mt-1 block text-[10px] text-slate-500">{item.name}</span>
+          </button>
+        ))
+      }
+      <button type="button" data-gray class="group text-center" title="Gray">
+        <span class="hue-dot block h-9 w-9 rounded-full border border-black/10 transition" style="background:#808080"></span>
+        <span class="mt-1 block text-[10px] text-slate-500">Gray</span>
+      </button>
+    </div>
+
+    <div class="mx-auto mt-6 flex max-w-lg gap-3">
+      <div
+        id="value-bar"
+        class="relative w-9 shrink-0 self-stretch cursor-pointer touch-none overflow-hidden rounded-lg border border-slate-200"
+        style="touch-action:none;"
+        title="Brightness"
+      >
+        <div
+          id="value-thumb"
+          class="pointer-events-none absolute inset-x-0 h-2 -translate-y-1/2 border-y-2 border-white"
+          style="box-shadow:0 0 0 1px rgba(0,0,0,0.3);">
+        </div>
+      </div>
+      <div class="min-w-0 flex-1">
+        <div
+          id="sv"
+          class="relative w-full cursor-crosshair touch-none overflow-hidden rounded-lg border border-slate-200"
+          style="aspect-ratio:1 / 1;touch-action:none;"
+          title="Hue × saturation"
+        >
+          <div
+            id="sv-cursor"
+            class="pointer-events-none absolute h-4 w-4 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-white"
+            style="box-shadow:0 0 0 1px rgba(0,0,0,0.45);">
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="mt-6 flex items-center gap-3">
+      <div id="preview" class="h-14 w-14 shrink-0 rounded-lg border border-slate-200" style="background:#FF0000"></div>
+      <span class="text-sm text-slate-500">Current color</span>
+    </div>
+
+    <div class="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-3">
+      <div class="rounded-lg border border-slate-200 bg-white p-3">
+        <div class="flex items-center justify-between">
+          <span class="label mb-0">HEX</span>
+          <button id="copy-hex" type="button" class="text-xs font-medium text-slate-500 hover:text-slate-900">Copy</button>
+        </div>
+        <div id="hex-out" class="mt-1 font-mono text-sm text-slate-900">#FF0000</div>
+      </div>
+      <div class="rounded-lg border border-slate-200 bg-white p-3">
+        <div class="flex items-center justify-between">
+          <span class="label mb-0">RGB</span>
+          <button id="copy-rgb" type="button" class="text-xs font-medium text-slate-500 hover:text-slate-900">Copy</button>
+        </div>
+        <div id="rgb-out" class="mt-1 font-mono text-sm text-slate-900">rgb(255, 0, 0)</div>
+      </div>
+      <div class="rounded-lg border border-slate-200 bg-white p-3">
+        <div class="flex items-center justify-between">
+          <span class="label mb-0">HSV</span>
+          <button id="copy-hsv" type="button" class="text-xs font-medium text-slate-500 hover:text-slate-900">Copy</button>
+        </div>
+        <div id="hsv-out" class="mt-1 font-mono text-sm text-slate-900">hsv(0, 100%, 100%)</div>
+      </div>
+    </div>
+
+    <label class="label mt-6" for="lookup">Look up a color code</label>
+    <input
+      id="lookup"
+      type="text"
+      autocomplete="off"
+      spellcheck="false"
+      class="input-inline w-full font-mono"
+      placeholder="#FF6600 or rgb(255, 102, 0)" />
+    <p id="lookup-error" class="mt-2 text-sm text-red-600"></p>
+    <p class="mt-1 text-xs text-slate-400">
+      Enter a hex or rgb() value to move the picker to that color. Drag the square to change hue and saturation, and
+      drag the bar to change brightness.
+    </p>
+  </ToolShell>
+</Base>
+
+<script>
+  import { hsvToRgb, parseColor, rgbToHex, rgbToHsv } from '../../scripts/color';
+  import { bindCopy } from '../../scripts/ui';
+
+  const state = { h: 0, s: 100, v: 100 };
+
+  const square = document.getElementById('sv') as HTMLElement;
+  const bar = document.getElementById('value-bar') as HTMLElement;
+  const svCursor = document.getElementById('sv-cursor') as HTMLElement;
+  const valueThumb = document.getElementById('value-thumb') as HTMLElement;
+  const preview = document.getElementById('preview') as HTMLElement;
+  const hexOut = document.getElementById('hex-out') as HTMLElement;
+  const rgbOut = document.getElementById('rgb-out') as HTMLElement;
+  const hsvOut = document.getElementById('hsv-out') as HTMLElement;
+  const lookup = document.getElementById('lookup') as HTMLInputElement;
+  const lookupError = document.getElementById('lookup-error') as HTMLElement;
+
+  const hueButtons = Array.from(document.querySelectorAll<HTMLButtonElement>('[data-hue]'));
+  const grayButton = document.querySelector<HTMLButtonElement>('[data-gray]');
+
+  const angularDistance = (a: number, b: number) => Math.abs(((a - b + 540) % 360) - 180);
+
+  const updateHueActive = () => {
+    const isGray = state.s === 0;
+    hueButtons.forEach((button) => {
+      const dot = button.querySelector('.hue-dot') as HTMLElement;
+      const active = !isGray && angularDistance(state.h, Number(button.dataset.hue)) <= 20;
+      dot.classList.toggle('ring-2', active);
+      dot.classList.toggle('ring-slate-900', active);
+      dot.classList.toggle('ring-offset-2', active);
+    });
+    if (grayButton) {
+      const dot = grayButton.querySelector('.hue-dot') as HTMLElement;
+      dot.classList.toggle('ring-2', isGray);
+      dot.classList.toggle('ring-slate-900', isGray);
+      dot.classList.toggle('ring-offset-2', isGray);
+    }
+  };
+
+  const render = () => {
+    const { r, g, b } = hsvToRgb(state.h, state.s, state.v);
+    const hex = rgbToHex({ r, g, b });
+
+    // Square: hue gradient at the current brightness, with a gray overlay for saturation.
+    const lightness = state.v * 0.5;
+    const stops: string[] = [];
+    for (let deg = 0; deg <= 360; deg += 30) {
+      stops.push(`hsl(${deg}, 100%, ${lightness}%) ${(deg / 360) * 100}%`);
+    }
+    const gray = Math.round(state.v * 2.55);
+    square.style.background =
+      `linear-gradient(to bottom, rgb(${gray}, ${gray}, ${gray}), rgba(${gray}, ${gray}, ${gray}, 0)), ` +
+      `linear-gradient(to right, ${stops.join(', ')})`;
+
+    // Brightness bar: current color at full brightness down to black.
+    const top = hsvToRgb(state.h, state.s, 100);
+    bar.style.background = `linear-gradient(to bottom, rgb(${top.r}, ${top.g}, ${top.b}), #000)`;
+
+    svCursor.style.left = `${(state.h / 360) * 100}%`;
+    svCursor.style.top = `${state.s}%`;
+    valueThumb.style.top = `${100 - state.v}%`;
+
+    preview.style.background = hex;
+    hexOut.textContent = hex;
+    rgbOut.textContent = `rgb(${r}, ${g}, ${b})`;
+    hsvOut.textContent = `hsv(${Math.round(state.h)}, ${Math.round(state.s)}%, ${Math.round(state.v)}%)`;
+
+    updateHueActive();
+  };
+
+  let squareDragging = false;
+  const updateFromSquare = (event: PointerEvent) => {
+    const rect = square.getBoundingClientRect();
+    const x = Math.min(1, Math.max(0, (event.clientX - rect.left) / rect.width));
+    const y = Math.min(1, Math.max(0, (event.clientY - rect.top) / rect.height));
+    state.h = x * 360;
+    state.s = y * 100;
+    render();
+  };
+
+  square.addEventListener('pointerdown', (event) => {
+    squareDragging = true;
+    square.setPointerCapture(event.pointerId);
+    updateFromSquare(event);
+  });
+  square.addEventListener('pointermove', (event) => {
+    if (squareDragging) updateFromSquare(event);
+  });
+  const stopSquareDrag = () => {
+    squareDragging = false;
+  };
+  square.addEventListener('pointerup', stopSquareDrag);
+  square.addEventListener('pointercancel', stopSquareDrag);
+
+  let barDragging = false;
+  const updateFromBar = (event: PointerEvent) => {
+    const rect = bar.getBoundingClientRect();
+    const y = Math.min(1, Math.max(0, (event.clientY - rect.top) / rect.height));
+    state.v = (1 - y) * 100;
+    render();
+  };
+
+  bar.addEventListener('pointerdown', (event) => {
+    barDragging = true;
+    bar.setPointerCapture(event.pointerId);
+    updateFromBar(event);
+  });
+  bar.addEventListener('pointermove', (event) => {
+    if (barDragging) updateFromBar(event);
+  });
+  const stopBarDrag = () => {
+    barDragging = false;
+  };
+  bar.addEventListener('pointerup', stopBarDrag);
+  bar.addEventListener('pointercancel', stopBarDrag);
+
+  hueButtons.forEach((button) => {
+    button.addEventListener('click', () => {
+      state.h = Number(button.dataset.hue);
+      state.s = 100;
+      if (state.v === 0) state.v = 100;
+      render();
+    });
+  });
+
+  grayButton?.addEventListener('click', () => {
+    state.s = 0;
+    render();
+  });
+
+  lookup.addEventListener('input', () => {
+    const value = lookup.value.trim();
+    if (!value) {
+      lookupError.textContent = '';
+      return;
+    }
+    const rgb = parseColor(value);
+    if (!rgb) {
+      lookupError.textContent = 'Enter a valid hex or rgb() color.';
+      return;
+    }
+    lookupError.textContent = '';
+    const hsv = rgbToHsv(rgb);
+    state.h = hsv.h;
+    state.s = hsv.s;
+    state.v = hsv.v;
+    render();
+  });
+
+  bindCopy('copy-hex', () => hexOut.textContent ?? '');
+  bindCopy('copy-rgb', () => rgbOut.textContent ?? '');
+  bindCopy('copy-hsv', () => hsvOut.textContent ?? '');
+
+  render();
+</script>
