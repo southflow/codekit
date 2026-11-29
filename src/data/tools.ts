@@ -134,6 +134,11 @@ export const categories: CategoryMeta[] = [
         description: 'Pick from an 18 × 12 color grid and preview any hex, rgb or hsl color code.',
       },
       {
+        slug: 'color-combinations',
+        name: 'Web Color Combinations',
+        description: 'Browse web color palettes grouped by primary hue and by mood, with one-click hex copy.',
+      },
+      {
         slug: 'timestamp',
         name: 'Timestamp Converter',
         description: 'Convert Unix timestamps to dates in any time zone and back.',

@@ -1,0 +1,146 @@
+---
+import Base from '../../layouts/Base.astro';
+import ToolShell from '../../components/ToolShell.astro';
+import { hueGroups, impressionGroups } from '../../data/color-combinations';
+import { hslToHex, splitHexColors } from '../../scripts/color';
+
+const twelveHues = [
+  'Red',
+  'Orange-red',
+  'Orange',
+  'Orange-yellow',
+  'Yellow',
+  'Yellow-green',
+  'Green',
+  'Blue-green',
+  'Blue',
+  'Blue-purple',
+  'Purple',
+  'Purple-red',
+].map((name, index) => ({ name, hex: hslToHex(index * 30, 100, 50) }));
+
+const withColors = (groups: typeof hueGroups) =>
+  groups.map((group) => ({ ...group, list: splitHexColors(group.colors) }));
+
+const sections = [
+  {
+    heading: 'By primary hue',
+    intro:
+      'Most pages are built around a single dominant color, supported by similar or complementary colors and arranged from light to intense.',
+    groups: withColors(hueGroups),
+  },
+  {
+    heading: 'By impression',
+    intro:
+      'Color combinations are also chosen by the feeling they create — soft and gentle, lively, luxurious, traditional and more.',
+    groups: withColors(impressionGroups),
+  },
+];
+---
+
+<Base
+  title="Web Color Combinations & Pairing Guide"
+  description="A practical guide to web color pairing: palettes grouped by primary hue and by mood, with one-click hex copy."
+>
+  <ToolShell
+    title="Web Color Combinations"
+    description="A practical guide to choosing colors for the web: how RGB works, the 12-hue color wheel, and ready-made palettes grouped by dominant hue and by the impression they create."
+    category="utilities"
+    categoryName="Utilities"
+  >
+    <section class="space-y-3 text-sm leading-relaxed text-slate-600">
+      <p>
+        Colors on the web are expressed with red, green and blue (RGB), which together cover every color we perceive.
+        A color is written as <code class="rounded bg-slate-100 px-1 py-0.5 font-mono text-xs">rgb(255, 0, 0)</code>
+        or as a hex value such as <code class="rounded bg-slate-100 px-1 py-0.5 font-mono text-xs">#FF0000</code>.
+      </p>
+      <p>
+        Stepping around the wheel from red to yellow to green to blue and back to red gives the 12 hues below.
+      </p>
+      <p>
+        Colors are either neutral (black, white and greys) or chromatic. Body text usually uses neutral black, while
+        borders, backgrounds and images use chromatic colors. Keep strong contrast between background and content so a
+        rich page still stays easy to read.
+      </p>
+    </section>
+
+    <div class="mt-6 grid grid-cols-6 gap-2 sm:grid-cols-12">
+      {
+        twelveHues.map((hue) => (
+          <div class="text-center">
+            <div class="h-10 w-full rounded border border-black/10" style={`background:${hue.hex}`}></div>
+            <div class="mt-1 text-[10px] leading-tight text-slate-500">{hue.name}</div>
+          </div>
+        ))
+      }
+    </div>
+
+    <p class="mt-6 text-xs text-slate-400">Click any swatch to copy its hex value.</p>
+
+    {
+      sections.map((section) => (
+        <section class="mt-10">
+          <h2 class="text-xl font-semibold text-slate-900">{section.heading}</h2>
+          <p class="mt-1 text-sm text-slate-500">{section.intro}</p>
+
+          {section.groups.map((group) => (
+            <div class="mt-8 border-t border-slate-200 pt-6">
+              <div class="flex flex-wrap items-center gap-3">
+                <h3 class="text-base font-semibold text-slate-900">{group.title}</h3>
+                <div class="flex gap-0.5">
+                  {group.list.slice(0, 6).map((color) => (
+                    <span class="h-3 w-3 rounded-sm border border-black/10" style={`background:${color}`}></span>
+                  ))}
+                </div>
+                <span class="text-xs text-slate-400">{group.list.length} colors</span>
+              </div>
+              <p class="mt-2 text-sm text-slate-500">{group.description}</p>
+              <div class="mt-3 flex flex-wrap gap-1">
+                {group.list.map((color) => (
+                  <button
+                    type="button"
+                    class="color-swatch h-7 w-7 rounded border border-black/10 transition hover:scale-110 hover:ring-2 hover:ring-slate-900"
+                    style={`background:${color}`}
+                    data-color={color}
+                    title={color}
+                    aria-label={`Copy ${color}`}
+                  ></button>
+                ))}
+              </div>
+            </div>
+          ))}
+        </section>
+      ))
+    }
+
+    <div
+      id="toast"
+      class="pointer-events-none fixed bottom-6 left-1/2 z-50 -translate-x-1/2 rounded-lg bg-slate-900 px-4 py-2 text-sm font-medium text-white opacity-0 transition-opacity duration-150"
+    >
+    </div>
+  </ToolShell>
+</Base>
+
+<script>
+  const toast = document.getElementById('toast') as HTMLElement | null;
+  let timer: number | undefined;
+
+  document.addEventListener('click', async (event) => {
+    const button = (event.target as HTMLElement).closest('.color-swatch') as HTMLElement | null;
+    if (!button || !toast) return;
+    const hex = button.dataset.color;
+    if (!hex) return;
+
+    try {
+      await navigator.clipboard.writeText(hex);
+    } catch {
+      /* clipboard may be unavailable; still show feedback */
+    }
+    toast.textContent = `Copied ${hex}`;
+    toast.style.opacity = '1';
+    window.clearTimeout(timer);
+    timer = window.setTimeout(() => {
+      toast.style.opacity = '0';
+    }, 1200);
+  });
+</script>

@@ -106,3 +106,12 @@ export function parseColor(input: string): RGB | null {
 
   return null;
 }
+
+/** Split a raw string like "#FF0000#00FF00" into a list of "#RRGGBB" values. */
+export function splitHexColors(raw: string): string[] {
+  return raw
+    .split('#')
+    .map((chunk) => chunk.trim().toUpperCase())
+    .filter((chunk) => /^[0-9A-F]{6}$/.test(chunk))
+    .map((chunk) => `#${chunk}`);
+}
