@@ -57,6 +57,11 @@ export const categories: CategoryMeta[] = [
         description: 'Generate the 128-bit MD5 digest of any text.',
       },
       {
+        slug: 'hash',
+        name: 'Hash Generator',
+        description: 'Generate MD5, SHA-1, SHA-2 and HMAC digests in one place.',
+      },
+      {
         slug: 'sha256',
         name: 'SHA-256 Hash',
         description: 'Generate a SHA-256 digest using the Web Crypto API.',
