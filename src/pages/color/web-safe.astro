@@ -1,0 +1,117 @@
+---
+import Base from '../../layouts/Base.astro';
+import ToolShell from '../../components/ToolShell.astro';
+import { webSafeTabs } from '../../data/web-safe-colors';
+
+const luminance = (hex: string) => {
+  const channel = (start: number) => {
+    const value = parseInt(hex.slice(start, start + 2), 16) / 255;
+    return value <= 0.03928 ? value / 12.92 : Math.pow((value + 0.055) / 1.055, 2.4);
+  };
+  return 0.2126 * channel(1) + 0.7152 * channel(3) + 0.0722 * channel(5);
+};
+
+const ink = (hex: string) => (luminance(hex) > 0.55 ? '#0f172a' : '#ffffff');
+---
+
+<Base
+  title="Web Safe Colors"
+  description="Browse web-safe colors by family — green/blue, red/blue, red/green, earth tones, soft colors and grayscale — with hex and RGB values."
+>
+  <ToolShell
+    title="Web Safe Colors"
+    description="Classic web-safe colors arranged by family. Each swatch shows its color with the hex and RGB values, and clicking one copies the hex."
+    category="color"
+    categoryName="Color"
+  >
+    <div class="flex flex-wrap gap-2">
+      {
+        webSafeTabs.map((tab, index) => (
+          <button type="button" data-tab={tab.id} class={index === 0 ? 'btn' : 'btn-ghost'}>
+            {tab.label}
+          </button>
+        ))
+      }
+    </div>
+
+    {
+      webSafeTabs.map((tab, index) => (
+        <section data-panel={tab.id} class={index === 0 ? 'mt-6' : 'mt-6 hidden'}>
+          <div class="flex flex-wrap items-baseline justify-between gap-2">
+            <h2 class="text-lg font-semibold text-slate-900">{tab.label}</h2>
+            <span class="text-xs text-slate-400">
+              {tab.caption} · {tab.colors.length} colors
+            </span>
+          </div>
+
+          <div class="mt-3 grid grid-cols-3 gap-1.5 sm:grid-cols-4 md:grid-cols-6">
+            {tab.colors.map((color) => (
+              <button
+                type="button"
+                data-color={color.hex}
+                title={`Copy ${color.hex}`}
+                aria-label={`Copy ${color.hex}`}
+                class="flex h-[72px] flex-col justify-between rounded-lg border border-black/10 p-2 text-left"
+                style={`background:${color.hex};color:${ink(color.hex)}`}
+              >
+                <span class="font-mono text-xs font-semibold">{color.hex}</span>
+                <span class="font-mono text-[10px] leading-tight opacity-80">
+                  rgb({color.r}, {color.g}, {color.b})
+                </span>
+              </button>
+            ))}
+          </div>
+        </section>
+      ))
+    }
+
+    <p class="mt-8 text-xs text-slate-400">
+      Web-safe colors use six levels per channel: 0, 51, 102, 153, 204 and 255. Click any swatch to copy its hex value.
+    </p>
+
+    <div
+      id="toast"
+      class="pointer-events-none fixed bottom-6 left-1/2 z-50 -translate-x-1/2 rounded-lg bg-slate-900 px-4 py-2 text-sm font-medium text-white opacity-0 transition-opacity duration-150"
+    >
+    </div>
+  </ToolShell>
+</Base>
+
+<script>
+  const tabButtons = Array.from(document.querySelectorAll<HTMLButtonElement>('[data-tab]'));
+  const panels = Array.from(document.querySelectorAll<HTMLElement>('[data-panel]'));
+  const toast = document.getElementById('toast') as HTMLElement | null;
+  let toastTimer: number | undefined;
+
+  const setTab = (id: string) => {
+    tabButtons.forEach((button) => {
+      button.className = button.dataset.tab === id ? 'btn' : 'btn-ghost';
+    });
+    panels.forEach((panel) => {
+      panel.classList.toggle('hidden', panel.dataset.panel !== id);
+    });
+  };
+
+  tabButtons.forEach((button) => {
+    button.addEventListener('click', () => setTab(button.dataset.tab ?? ''));
+  });
+
+  document.addEventListener('click', async (event) => {
+    const button = (event.target as HTMLElement).closest('[data-color]') as HTMLElement | null;
+    if (!button || !toast) return;
+    const hex = button.dataset.color;
+    if (!hex) return;
+
+    try {
+      await navigator.clipboard.writeText(hex);
+    } catch {
+      /* clipboard may be unavailable; still show feedback */
+    }
+    toast.textContent = `Copied ${hex}`;
+    toast.style.opacity = '1';
+    window.clearTimeout(toastTimer);
+    toastTimer = window.setTimeout(() => {
+      toast.style.opacity = '0';
+    }, 1200);
+  });
+</script>

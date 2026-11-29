@@ -185,6 +185,11 @@ export const categories: CategoryMeta[] = [
         name: 'Image Color Picker',
         description: 'Upload an image to extract its dominant colors and a full palette, with click-to-copy hex values.',
       },
+      {
+        slug: 'web-safe',
+        name: 'Web Safe Colors',
+        description: 'Browse web-safe colors by family with hex and RGB values, including earth, soft and grayscale sets.',
+      },
     ],
   },
 ];
