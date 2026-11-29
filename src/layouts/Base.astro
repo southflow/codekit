@@ -81,9 +81,41 @@ const websiteSchema = {
       <slot />
     </main>
 
-    <footer class="border-t border-slate-200">
-      <div class="mx-auto max-w-5xl px-6 py-8 text-sm text-slate-400">
-        © {year} CodeKit · <a href="https://tool.codekit.uk" class="hover:text-slate-600">tool.codekit.uk</a>
+    <footer class="border-t border-slate-200 bg-white">
+      <div class="mx-auto max-w-5xl px-6 py-10">
+        <div class="grid grid-cols-1 gap-8 sm:grid-cols-2 md:grid-cols-4">
+          <div class="md:col-span-2">
+            <a href="/" class="text-base font-bold tracking-tight text-slate-900">CodeKit</a>
+            <p class="mt-2 max-w-xs text-sm text-slate-500">
+              Free in-browser developer tools. Everything runs locally — no uploads, no tracking.
+            </p>
+          </div>
+          <div>
+            <h2 class="text-xs font-semibold uppercase tracking-wide text-slate-400">Tools</h2>
+            <ul class="mt-3 space-y-2 text-sm">
+              {
+                categories.map((category) => (
+                  <li>
+                    <a href={`/${category.id}/`} class="text-slate-600 hover:text-slate-900">
+                      {category.name}
+                    </a>
+                  </li>
+                ))
+              }
+            </ul>
+          </div>
+          <div>
+            <h2 class="text-xs font-semibold uppercase tracking-wide text-slate-400">Company</h2>
+            <ul class="mt-3 space-y-2 text-sm">
+              <li><a href="/about/" class="text-slate-600 hover:text-slate-900">About</a></li>
+              <li><a href="/privacy/" class="text-slate-600 hover:text-slate-900">Privacy Policy</a></li>
+              <li><a href="/contact/" class="text-slate-600 hover:text-slate-900">Contact</a></li>
+            </ul>
+          </div>
+        </div>
+        <div class="mt-8 border-t border-slate-100 pt-6 text-sm text-slate-400">
+          © {year} CodeKit · <a href="https://tool.codekit.uk" class="hover:text-slate-600">tool.codekit.uk</a>
+        </div>
       </div>
     </footer>
   </body>

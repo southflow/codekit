@@ -1,0 +1,70 @@
+---
+import Base from '../layouts/Base.astro';
+---
+
+<Base
+  title="About"
+  description="CodeKit is a free, privacy-first collection of online developer tools that run entirely in your browser."
+>
+  <div class="mx-auto max-w-3xl px-6 py-12">
+    <h1 class="text-3xl font-bold tracking-tight">About CodeKit</h1>
+
+    <div class="mt-8 space-y-6 text-sm leading-relaxed text-slate-700">
+      <p>
+        CodeKit is a free, growing collection of online developer tools built for speed and privacy. Whether you
+        need to encode a string, hash a value, convert units or generate a password, the goal is to give you a
+        clean, fast tool that just works — without sign-ups, ads or uploads.
+      </p>
+
+      <section>
+        <h2 class="text-lg font-semibold text-slate-900">What we offer</h2>
+        <ul class="mt-3 space-y-2">
+          <li>
+            <span class="font-medium text-slate-900">Encoding</span> — Base64, URL encoding, HTML entities,
+            Base58/62/85/91/100, Morse code and more.
+          </li>
+          <li>
+            <span class="font-medium text-slate-900">Encryption</span> — MD5, SHA-1/2, HMAC, AES and symmetric
+            ciphers.
+          </li>
+          <li>
+            <span class="font-medium text-slate-900">Utilities</span> — JSON formatting, timestamp conversion,
+            UUID generation, a QR code generator, a scientific calculator, a unit converter and a password
+            generator.
+          </li>
+        </ul>
+      </section>
+
+      <section>
+        <h2 class="text-lg font-semibold text-slate-900">Our philosophy</h2>
+        <ul class="mt-3 space-y-2">
+          <li><span class="font-medium text-slate-900">Privacy first</span> — every tool runs entirely in your browser. Your input never touches our servers.</li>
+          <li><span class="font-medium text-slate-900">No clutter</span> — no accounts, no ads, no tracking.</li>
+          <li><span class="font-medium text-slate-900">Open</span> — the source code is available on GitHub.</li>
+        </ul>
+      </section>
+
+      <section>
+        <h2 class="text-lg font-semibold text-slate-900">Built with</h2>
+        <p class="mt-2">
+          The site is a static website built with
+          <a href="https://astro.build" class="text-slate-900 underline underline-offset-2 hover:text-slate-600">Astro</a>
+          and
+          <a href="https://tailwindcss.com" class="text-slate-900 underline underline-offset-2 hover:text-slate-600">Tailwind CSS</a>,
+          deployed on Cloudflare. The static, zero-runtime approach keeps pages fast and the entire site
+          indexable by search engines.
+        </p>
+      </section>
+
+      <section>
+        <h2 class="text-lg font-semibold text-slate-900">Get in touch</h2>
+        <p class="mt-2">
+          Have a tool you'd like to see, or found a bug? We'd love to hear from you — see the
+          <a href="/contact/" class="text-slate-900 underline underline-offset-2 hover:text-slate-600">Contact</a>
+          page, or open an issue on
+          <a href="https://github.com/southflow/codekit" class="text-slate-900 underline underline-offset-2 hover:text-slate-600">GitHub</a>.
+        </p>
+      </section>
+    </div>
+  </div>
+</Base>
