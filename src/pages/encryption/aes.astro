@@ -1,0 +1,125 @@
+---
+import Base from '../../layouts/Base.astro';
+import ToolShell from '../../components/ToolShell.astro';
+---
+
+<Base
+  title="AES Encrypt / Decrypt"
+  description="Encrypt text with AES-256-GCM and a passphrase, or decrypt an existing payload."
+>
+  <ToolShell
+    title="AES Encrypt / Decrypt"
+    description="Encrypt or decrypt text with AES-256-GCM. The key is derived from your passphrase with PBKDF2-SHA256."
+    category="encryption"
+    categoryName="Encryption"
+  >
+    <label class="label" for="passphrase">Passphrase</label>
+    <input
+      id="passphrase"
+      type="password"
+      class="field"
+      autocomplete="new-password"
+      placeholder="Choose a passphrase…"
+    />
+
+    <label class="label mt-5" for="input">Input</label>
+    <textarea id="input" class="field" rows="7" spellcheck="false" placeholder="Plain text or Base64 payload…"></textarea>
+
+    <div class="mt-3 flex flex-wrap gap-2">
+      <button id="encrypt" type="button" class="btn">Encrypt</button>
+      <button id="decrypt" type="button" class="btn-ghost">Decrypt</button>
+    </div>
+
+    <div class="mt-6 flex items-center justify-between">
+      <span class="label mb-0">Result</span>
+      <button id="copy" type="button" class="text-xs font-medium text-slate-500 hover:text-slate-900">Copy</button>
+    </div>
+    <pre id="output" class="output mt-2"></pre>
+
+    <p class="mt-4 text-xs text-slate-400">
+      Output is Base64 of salt (16 bytes) + IV (12 bytes) + ciphertext. Keep the passphrase safe — it cannot be recovered.
+    </p>
+  </ToolShell>
+</Base>
+
+<script>
+  import { bindCopy } from '../../scripts/ui';
+
+  const passphrase = document.getElementById('passphrase') as HTMLInputElement;
+  const input = document.getElementById('input') as HTMLTextAreaElement;
+  const output = document.getElementById('output') as HTMLElement;
+
+  const encoder = new TextEncoder();
+  const decoder = new TextDecoder();
+
+  const toBase64 = (bytes: Uint8Array) => {
+    let binary = '';
+    for (const byte of bytes) {
+      binary += String.fromCharCode(byte);
+    }
+    return btoa(binary);
+  };
+
+  const fromBase64 = (value: string) => {
+    const binary = atob(value.trim());
+    return Uint8Array.from(binary, (char) => char.charCodeAt(0));
+  };
+
+  const deriveKey = async (secret: string, salt: Uint8Array) => {
+    const baseKey = await crypto.subtle.importKey(
+      'raw',
+      encoder.encode(secret),
+      'PBKDF2',
+      false,
+      ['deriveKey'],
+    );
+
+    return crypto.subtle.deriveKey(
+      { name: 'PBKDF2', salt, iterations: 150000, hash: 'SHA-256' },
+      baseKey,
+      { name: 'AES-GCM', length: 256 },
+      false,
+      ['encrypt', 'decrypt'],
+    );
+  };
+
+  document.getElementById('encrypt')?.addEventListener('click', async () => {
+    if (!passphrase.value) {
+      output.textContent = 'Enter a passphrase first.';
+      return;
+    }
+
+    const salt = crypto.getRandomValues(new Uint8Array(16));
+    const iv = crypto.getRandomValues(new Uint8Array(12));
+    const key = await deriveKey(passphrase.value, salt);
+    const cipher = await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, key, encoder.encode(input.value));
+
+    const payload = new Uint8Array(salt.length + iv.length + cipher.byteLength);
+    payload.set(salt, 0);
+    payload.set(iv, salt.length);
+    payload.set(new Uint8Array(cipher), salt.length + iv.length);
+
+    output.textContent = toBase64(payload);
+  });
+
+  document.getElementById('decrypt')?.addEventListener('click', async () => {
+    if (!passphrase.value) {
+      output.textContent = 'Enter a passphrase first.';
+      return;
+    }
+
+    try {
+      const payload = fromBase64(input.value);
+      const salt = payload.slice(0, 16);
+      const iv = payload.slice(16, 28);
+      const cipher = payload.slice(28);
+      const key = await deriveKey(passphrase.value, salt);
+      const plain = await crypto.subtle.decrypt({ name: 'AES-GCM', iv }, key, cipher);
+      output.textContent = decoder.decode(plain);
+    } catch {
+      output.textContent = 'Decryption failed: wrong passphrase or corrupted input.';
+    }
+  });
+
+  bindCopy('copy', () => output.textContent ?? '');
+</script>

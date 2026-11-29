@@ -1,0 +1,27 @@
+---
+interface Props {
+  title: string;
+  description: string;
+  category: string;
+  categoryName: string;
+}
+
+const { title, description, category, categoryName } = Astro.props;
+---
+
+<div class="mx-auto max-w-3xl px-6 py-10">
+  <nav class="flex items-center gap-2 text-sm text-slate-500">
+    <a href="/" class="hover:text-slate-900">Home</a>
+    <span>/</span>
+    <a href={`/${category}`} class="hover:text-slate-900">{categoryName}</a>
+    <span>/</span>
+    <span class="text-slate-700">{title}</span>
+  </nav>
+
+  <h1 class="mt-4 text-3xl font-bold tracking-tight">{title}</h1>
+  <p class="mt-2 text-slate-600">{description}</p>
+
+  <div class="mt-8">
+    <slot />
+  </div>
+</div>

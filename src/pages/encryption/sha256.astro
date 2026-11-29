@@ -1,0 +1,54 @@
+---
+import Base from '../../layouts/Base.astro';
+import ToolShell from '../../components/ToolShell.astro';
+---
+
+<Base
+  title="SHA-256 Hash"
+  description="Generate a SHA-256 digest of any text using the Web Crypto API."
+>
+  <ToolShell
+    title="SHA-256 Hash"
+    description="Generate a SHA-256 digest of any text using the browser's Web Crypto API. The hash updates as you type."
+    category="encryption"
+    categoryName="Encryption"
+  >
+    <label class="label" for="input">Input</label>
+    <textarea id="input" class="field" rows="7" spellcheck="false" placeholder="Type or paste text…"></textarea>
+
+    <div class="mt-6 flex items-center justify-between">
+      <span class="label mb-0">SHA-256 (hex)</span>
+      <button id="copy" type="button" class="text-xs font-medium text-slate-500 hover:text-slate-900">Copy</button>
+    </div>
+    <pre id="output" class="output mt-2"></pre>
+  </ToolShell>
+</Base>
+
+<script>
+  import { bindCopy } from '../../scripts/ui';
+
+  const input = document.getElementById('input') as HTMLTextAreaElement;
+  const output = document.getElementById('output') as HTMLElement;
+
+  const toHex = (buffer: ArrayBuffer) =>
+    Array.from(new Uint8Array(buffer))
+      .map((byte) => byte.toString(16).padStart(2, '0'))
+      .join('');
+
+  let request = 0;
+
+  input.addEventListener('input', async () => {
+    if (!input.value) {
+      output.textContent = '';
+      return;
+    }
+
+    const current = ++request;
+    const digest = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(input.value));
+    if (current === request) {
+      output.textContent = toHex(digest);
+    }
+  });
+
+  bindCopy('copy', () => output.textContent ?? '');
+</script>

@@ -1,0 +1,55 @@
+---
+import Base from '../../layouts/Base.astro';
+import ToolShell from '../../components/ToolShell.astro';
+---
+
+<Base
+  title="JSON Formatter"
+  description="Pretty-print or minify JSON and see syntax errors instantly."
+>
+  <ToolShell
+    title="JSON Formatter"
+    description="Pretty-print JSON with 2-space indentation, or minify it into a single line."
+    category="utilities"
+    categoryName="Utilities"
+  >
+    <label class="label" for="input">Input</label>
+    <textarea id="input" class="field" rows="9" spellcheck="false" placeholder='{"hello":"world"}'></textarea>
+
+    <div class="mt-3 flex flex-wrap gap-2">
+      <button id="format" type="button" class="btn">Format</button>
+      <button id="minify" type="button" class="btn-ghost">Minify</button>
+    </div>
+
+    <p id="error" class="mt-3 text-sm text-red-600"></p>
+
+    <div class="mt-4 flex items-center justify-between">
+      <span class="label mb-0">Result</span>
+      <button id="copy" type="button" class="text-xs font-medium text-slate-500 hover:text-slate-900">Copy</button>
+    </div>
+    <pre id="output" class="output mt-2"></pre>
+  </ToolShell>
+</Base>
+
+<script>
+  import { bindCopy } from '../../scripts/ui';
+
+  const input = document.getElementById('input') as HTMLTextAreaElement;
+  const output = document.getElementById('output') as HTMLElement;
+  const error = document.getElementById('error') as HTMLElement;
+
+  const transform = (spaces: number) => {
+    try {
+      output.textContent = JSON.stringify(JSON.parse(input.value), null, spaces);
+      error.textContent = '';
+    } catch (exception) {
+      output.textContent = '';
+      error.textContent = exception instanceof Error ? exception.message : 'Invalid JSON.';
+    }
+  };
+
+  document.getElementById('format')?.addEventListener('click', () => transform(2));
+  document.getElementById('minify')?.addEventListener('click', () => transform(0));
+
+  bindCopy('copy', () => output.textContent ?? '');
+</script>

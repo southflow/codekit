@@ -1,51 +1,40 @@
 ---
-import '../styles/global.css';
-
-const title = 'CodeKit';
-const version = '0.1.0';
+import Base from '../layouts/Base.astro';
+import { categories } from '../data/tools';
 ---
 
-<!doctype html>
-<html lang="en">
-  <head>
-    <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta name="description" content="CodeKit — a static site on Cloudflare Pages." />
-    <title>{title}</title>
-  </head>
-  <body class="min-h-screen bg-slate-50 text-slate-900 antialiased">
-    <main class="mx-auto flex min-h-screen max-w-3xl flex-col items-center justify-center px-6 text-center">
-      <p class="mb-4 rounded-full border border-slate-200 bg-white px-3 py-1 text-xs font-medium text-slate-500">
-        Astro · Tailwind · Cloudflare Pages
-      </p>
+<Base title="CodeKit">
+  <section class="mx-auto max-w-5xl px-6 pt-14 pb-4">
+    <h1 class="text-4xl font-bold tracking-tight">Developer tools</h1>
+    <p class="mt-3 max-w-2xl text-slate-600">
+      Encoding, encryption and everyday utilities. Everything runs locally in your browser — no uploads, no tracking.
+    </p>
+  </section>
 
-      <h1 class="text-5xl font-bold tracking-tight sm:text-6xl">
-        Hello, World
-      </h1>
+  <div class="mx-auto max-w-5xl px-6 pb-16">
+    {
+      categories.map((category) => (
+        <section class="border-t border-slate-200 py-8 first:border-t-0">
+          <div class="flex items-baseline justify-between gap-6">
+            <h2 class="text-lg font-semibold tracking-tight">{category.name}</h2>
+            <a href={`/${category.id}`} class="text-sm text-slate-500 hover:text-slate-900">
+              View all
+            </a>
+          </div>
+          <p class="mt-1 text-sm text-slate-500">{category.tagline}</p>
 
-      <p class="mt-6 max-w-xl text-lg leading-relaxed text-slate-600">
-        A zero-runtime static page, built to <code class="rounded bg-slate-200 px-1.5 py-0.5 text-sm">dist/</code>
-        and served directly from Cloudflare's global edge.
-      </p>
-
-      <div class="mt-10 flex flex-wrap items-center justify-center gap-3">
-        <a
-          href="https://github.com/southflow/codekit"
-          class="rounded-lg bg-slate-900 px-5 py-2.5 text-sm font-medium text-white transition hover:bg-slate-700"
-        >
-          GitHub repository
-        </a>
-        <a
-          href="https://developers.cloudflare.com/pages/"
-          class="rounded-lg border border-slate-300 bg-white px-5 py-2.5 text-sm font-medium text-slate-700 transition hover:border-slate-400"
-        >
-          Cloudflare docs
-        </a>
-      </div>
-
-      <footer class="mt-16 text-sm text-slate-400">
-        {title} v{version} · build {new Date().getFullYear()}
-      </footer>
-    </main>
-  </body>
-</html>
+          <div class="mt-4 grid grid-cols-2 gap-x-8 gap-y-1 sm:grid-cols-3">
+            {category.tools.map((tool) => (
+              <a
+                href={`/${category.id}/${tool.slug}`}
+                class="border-b border-transparent py-1.5 text-sm text-slate-700 transition hover:border-slate-300 hover:text-slate-900"
+              >
+                {tool.name}
+              </a>
+            ))}
+          </div>
+        </section>
+      ))
+    }
+  </div>
+</Base>

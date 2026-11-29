@@ -1,0 +1,87 @@
+export type CategoryId = 'encoding' | 'encryption' | 'utilities';
+
+export interface ToolMeta {
+  slug: string;
+  name: string;
+  description: string;
+}
+
+export interface CategoryMeta {
+  id: CategoryId;
+  name: string;
+  tagline: string;
+  tools: ToolMeta[];
+}
+
+export const categories: CategoryMeta[] = [
+  {
+    id: 'encoding',
+    name: 'Encoding',
+    tagline: 'Convert text between common encoding formats.',
+    tools: [
+      {
+        slug: 'base64',
+        name: 'Base64 Encode / Decode',
+        description: 'Encode text to Base64 or decode it back, with full UTF-8 support.',
+      },
+      {
+        slug: 'url',
+        name: 'URL Encode / Decode',
+        description: 'Percent-encode strings for URLs and decode existing ones.',
+      },
+      {
+        slug: 'html-entities',
+        name: 'HTML Entity Encode / Decode',
+        description: 'Escape HTML special characters and turn entities back into text.',
+      },
+    ],
+  },
+  {
+    id: 'encryption',
+    name: 'Encryption',
+    tagline: 'Hashes and symmetric encryption that never leave your browser.',
+    tools: [
+      {
+        slug: 'md5',
+        name: 'MD5 Hash',
+        description: 'Generate the 128-bit MD5 digest of any text.',
+      },
+      {
+        slug: 'sha256',
+        name: 'SHA-256 Hash',
+        description: 'Generate a SHA-256 digest using the Web Crypto API.',
+      },
+      {
+        slug: 'aes',
+        name: 'AES Encrypt / Decrypt',
+        description: 'AES-256-GCM encryption with a passphrase, salt and random IV.',
+      },
+    ],
+  },
+  {
+    id: 'utilities',
+    name: 'Utilities',
+    tagline: 'Everyday helpers for developers.',
+    tools: [
+      {
+        slug: 'json-formatter',
+        name: 'JSON Formatter',
+        description: 'Pretty-print or minify JSON and catch syntax errors.',
+      },
+      {
+        slug: 'timestamp',
+        name: 'Timestamp Converter',
+        description: 'Convert Unix timestamps to readable dates and back.',
+      },
+      {
+        slug: 'uuid',
+        name: 'UUID Generator',
+        description: 'Generate random version 4 UUIDs.',
+      },
+    ],
+  },
+];
+
+export function getCategory(id: string): CategoryMeta | undefined {
+  return categories.find((category) => category.id === id);
+}

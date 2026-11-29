@@ -11,6 +11,7 @@
   "dependencies": {
     "@tailwindcss/vite": "^4.3.5",
     "astro": "^7.4.13",
+    "js-md5": "^0.11.0",
     "tailwindcss": "^4.3.5"
   },
   "devDependencies": {

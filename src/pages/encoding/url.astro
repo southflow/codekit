@@ -1,0 +1,51 @@
+---
+import Base from '../../layouts/Base.astro';
+import ToolShell from '../../components/ToolShell.astro';
+---
+
+<Base
+  title="URL Encode / Decode"
+  description="Percent-encode text for use in URLs, or decode an existing URL component."
+>
+  <ToolShell
+    title="URL Encode / Decode"
+    description="Percent-encode a string for use in a URL, or decode a percent-encoded component back to text."
+    category="encoding"
+    categoryName="Encoding"
+  >
+    <label class="label" for="input">Input</label>
+    <textarea id="input" class="field" rows="7" spellcheck="false" placeholder="Type or paste text…"></textarea>
+
+    <div class="mt-3 flex flex-wrap gap-2">
+      <button id="encode" type="button" class="btn">Encode</button>
+      <button id="decode" type="button" class="btn-ghost">Decode</button>
+    </div>
+
+    <div class="mt-6 flex items-center justify-between">
+      <span class="label mb-0">Result</span>
+      <button id="copy" type="button" class="text-xs font-medium text-slate-500 hover:text-slate-900">Copy</button>
+    </div>
+    <pre id="output" class="output mt-2"></pre>
+  </ToolShell>
+</Base>
+
+<script>
+  import { bindCopy } from '../../scripts/ui';
+
+  const input = document.getElementById('input') as HTMLTextAreaElement;
+  const output = document.getElementById('output') as HTMLElement;
+
+  document.getElementById('encode')?.addEventListener('click', () => {
+    output.textContent = encodeURIComponent(input.value);
+  });
+
+  document.getElementById('decode')?.addEventListener('click', () => {
+    try {
+      output.textContent = decodeURIComponent(input.value);
+    } catch {
+      output.textContent = 'Invalid percent-encoding.';
+    }
+  });
+
+  bindCopy('copy', () => output.textContent ?? '');
+</script>

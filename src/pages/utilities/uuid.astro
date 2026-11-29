@@ -1,0 +1,42 @@
+---
+import Base from '../../layouts/Base.astro';
+import ToolShell from '../../components/ToolShell.astro';
+---
+
+<Base
+  title="UUID Generator"
+  description="Generate random version 4 UUIDs directly in your browser."
+>
+  <ToolShell
+    title="UUID Generator"
+    description="Generate a random version 4 UUID using crypto.randomUUID()."
+    category="utilities"
+    categoryName="Utilities"
+  >
+    <div class="flex flex-wrap gap-2">
+      <button id="generate" type="button" class="btn">Generate</button>
+    </div>
+
+    <div class="mt-6 flex items-center justify-between">
+      <span class="label mb-0">UUID v4</span>
+      <button id="copy" type="button" class="text-xs font-medium text-slate-500 hover:text-slate-900">Copy</button>
+    </div>
+    <pre id="output" class="output mt-2"></pre>
+  </ToolShell>
+</Base>
+
+<script>
+  import { bindCopy } from '../../scripts/ui';
+
+  const output = document.getElementById('output') as HTMLElement;
+
+  const generate = () => {
+    output.textContent = crypto.randomUUID();
+  };
+
+  document.getElementById('generate')?.addEventListener('click', generate);
+
+  bindCopy('copy', () => output.textContent ?? '');
+
+  generate();
+</script>

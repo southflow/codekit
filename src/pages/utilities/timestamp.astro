@@ -1,0 +1,98 @@
+---
+import Base from '../../layouts/Base.astro';
+import ToolShell from '../../components/ToolShell.astro';
+---
+
+<Base
+  title="Timestamp Converter"
+  description="Convert Unix timestamps to readable dates, or parse dates back into timestamps."
+>
+  <ToolShell
+    title="Timestamp Converter"
+    description="Paste a Unix timestamp (seconds or milliseconds) or an ISO date string to see it in every common format."
+    category="utilities"
+    categoryName="Utilities"
+  >
+    <label class="label" for="input">Timestamp or date</label>
+    <input id="input" type="text" class="field" placeholder="1700000000 or 2026-11-29T10:00:00Z" />
+
+    <div class="mt-3 flex flex-wrap gap-2">
+      <button id="convert" type="button" class="btn">Convert</button>
+      <button id="now" type="button" class="btn-ghost">Use current time</button>
+    </div>
+
+    <p id="error" class="mt-3 text-sm text-red-600"></p>
+
+    <div class="mt-6 border-t border-slate-200">
+      <div class="result-row">
+        <span class="result-key">Unix (seconds)</span>
+        <span id="unix" class="result-value">—</span>
+      </div>
+      <div class="result-row">
+        <span class="result-key">ISO 8601</span>
+        <span id="iso" class="result-value">—</span>
+      </div>
+      <div class="result-row">
+        <span class="result-key">UTC</span>
+        <span id="utc" class="result-value">—</span>
+      </div>
+      <div class="result-row">
+        <span class="result-key">Local</span>
+        <span id="local" class="result-value">—</span>
+      </div>
+    </div>
+  </ToolShell>
+</Base>
+
+<script>
+  const input = document.getElementById('input') as HTMLInputElement;
+  const error = document.getElementById('error') as HTMLElement;
+
+  const fields = {
+    unix: document.getElementById('unix') as HTMLElement,
+    iso: document.getElementById('iso') as HTMLElement,
+    utc: document.getElementById('utc') as HTMLElement,
+    local: document.getElementById('local') as HTMLElement,
+  };
+
+  const render = (date: Date) => {
+    if (Number.isNaN(date.getTime())) {
+      error.textContent = 'Not a valid timestamp or date.';
+      for (const field of Object.values(fields)) {
+        field.textContent = '—';
+      }
+      return;
+    }
+
+    error.textContent = '';
+    fields.unix.textContent = String(Math.floor(date.getTime() / 1000));
+    fields.iso.textContent = date.toISOString();
+    fields.utc.textContent = date.toUTCString();
+    fields.local.textContent = date.toString();
+  };
+
+  const parseInput = (value: string) => {
+    const trimmed = value.trim();
+
+    if (/^-?\d+$/.test(trimmed)) {
+      const number = Number(trimmed);
+      return new Date(Math.abs(number) >= 1_000_000_000_000 ? number : number * 1000);
+    }
+
+    return new Date(trimmed);
+  };
+
+  document.getElementById('convert')?.addEventListener('click', () => {
+    render(parseInput(input.value));
+  });
+
+  document.getElementById('now')?.addEventListener('click', () => {
+    const now = new Date();
+    input.value = String(Math.floor(now.getTime() / 1000));
+    render(now);
+  });
+
+  const initial = new Date();
+  input.value = String(Math.floor(initial.getTime() / 1000));
+  render(initial);
+</script>

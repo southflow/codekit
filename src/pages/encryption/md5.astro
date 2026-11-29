@@ -1,0 +1,43 @@
+---
+import Base from '../../layouts/Base.astro';
+import ToolShell from '../../components/ToolShell.astro';
+---
+
+<Base
+  title="MD5 Hash"
+  description="Generate the 128-bit MD5 digest of any text, directly in your browser."
+>
+  <ToolShell
+    title="MD5 Hash"
+    description="Generate the 128-bit MD5 digest of any text. The hash updates as you type."
+    category="encryption"
+    categoryName="Encryption"
+  >
+    <label class="label" for="input">Input</label>
+    <textarea id="input" class="field" rows="7" spellcheck="false" placeholder="Type or paste text…"></textarea>
+
+    <div class="mt-6 flex items-center justify-between">
+      <span class="label mb-0">MD5 (hex)</span>
+      <button id="copy" type="button" class="text-xs font-medium text-slate-500 hover:text-slate-900">Copy</button>
+    </div>
+    <pre id="output" class="output mt-2"></pre>
+
+    <p class="mt-4 text-xs text-slate-400">
+      MD5 is not collision-resistant. Use it for checksums and legacy compatibility only.
+    </p>
+  </ToolShell>
+</Base>
+
+<script>
+  import md5 from 'js-md5';
+  import { bindCopy } from '../../scripts/ui';
+
+  const input = document.getElementById('input') as HTMLTextAreaElement;
+  const output = document.getElementById('output') as HTMLElement;
+
+  input.addEventListener('input', () => {
+    output.textContent = input.value ? md5(input.value) : '';
+  });
+
+  bindCopy('copy', () => output.textContent ?? '');
+</script>

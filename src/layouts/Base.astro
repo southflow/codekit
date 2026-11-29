@@ -1,0 +1,64 @@
+---
+import '../styles/global.css';
+import { categories } from '../data/tools';
+
+interface Props {
+  title: string;
+  description?: string;
+}
+
+const {
+  title,
+  description = 'Free in-browser developer tools for encoding, hashing and everyday utilities.',
+} = Astro.props;
+
+const year = new Date().getFullYear();
+const path = Astro.url.pathname;
+const documentTitle = title === 'CodeKit' ? title : `${title} · CodeKit`;
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{documentTitle}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={new URL(path, Astro.site).href} />
+  </head>
+  <body class="flex min-h-screen flex-col bg-slate-50 text-slate-900 antialiased">
+    <header class="border-b border-slate-200 bg-white">
+      <div class="mx-auto flex h-16 max-w-5xl items-center justify-between px-6">
+        <a href="/" class="text-lg font-bold tracking-tight">CodeKit</a>
+        <nav class="flex items-center gap-1 text-sm">
+          {
+            categories.map((category) => {
+              const active = path === `/${category.id}` || path.startsWith(`/${category.id}/`);
+              return (
+                <a
+                  href={`/${category.id}`}
+                  class:list={[
+                    'rounded-md px-3 py-1.5 font-medium transition',
+                    active ? 'bg-slate-100 text-slate-900' : 'text-slate-600 hover:text-slate-900',
+                  ]}
+                >
+                  {category.name}
+                </a>
+              );
+            })
+          }
+        </nav>
+      </div>
+    </header>
+
+    <main class="flex-1">
+      <slot />
+    </main>
+
+    <footer class="border-t border-slate-200">
+      <div class="mx-auto max-w-5xl px-6 py-8 text-sm text-slate-400">
+        © {year} CodeKit · <a href="https://tool.codekit.uk" class="hover:text-slate-600">tool.codekit.uk</a>
+      </div>
+    </footer>
+  </body>
+</html>
