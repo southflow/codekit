@@ -5,11 +5,11 @@ import ToolShell from '../../components/ToolShell.astro';
 
 <Base
   title="Currency Converter"
-  description="Convert between 30 major currencies and compare exchange rates from the European Central Bank."
+  description="Convert between 160+ currencies and compare daily exchange rates in one table."
 >
   <ToolShell
     title="Currency Converter"
-    description="Convert an amount between 30 major currencies and compare rates in one table. Rates come from the European Central Bank via Frankfurter and update on working days."
+    description="Convert an amount between 160+ currencies and compare rates in one table. Rates come from ExchangeRate-API and update daily."
     category="exchange"
     categoryName="Exchange Rates"
     wide
@@ -48,9 +48,18 @@ import ToolShell from '../../components/ToolShell.astro';
     <div id="status" class="mt-4 text-sm text-slate-500">Loading exchange rates…</div>
 
     <section class="mt-8">
-      <div class="flex flex-wrap items-baseline justify-between gap-2">
+      <div class="flex flex-wrap items-center justify-between gap-2">
         <h2 class="text-lg font-semibold text-slate-900">Compare rates</h2>
-        <span id="table-base" class="text-xs text-slate-400"></span>
+        <div class="flex items-center gap-2">
+          <span id="table-base" class="text-xs text-slate-400"></span>
+          <input
+            id="filter"
+            type="search"
+            class="input-inline w-40 text-xs"
+            placeholder="Filter currencies…"
+            aria-label="Filter currencies"
+          />
+        </div>
       </div>
       <div class="mt-3 overflow-x-auto rounded-lg border border-slate-200 bg-white">
         <table class="w-full text-sm">
@@ -65,9 +74,9 @@ import ToolShell from '../../components/ToolShell.astro';
         </table>
       </div>
       <p class="mt-3 text-xs text-slate-400">
-        Rates are indicative and provided by the European Central Bank via
-        <a href="https://frankfurter.dev/" class="underline underline-offset-2 hover:text-slate-600">Frankfurter</a>.
-        Updated on working days. Click a row to use that currency as the target.
+        Rates are indicative and provided by
+        <a href="https://www.exchangerate-api.com/" class="underline underline-offset-2 hover:text-slate-600" target="_blank" rel="noopener noreferrer">ExchangeRate-API</a>.
+        Updated daily. Click a row to use that currency as the target.
       </p>
     </section>
   </ToolShell>
@@ -76,7 +85,7 @@ import ToolShell from '../../components/ToolShell.astro';
 <script>
   import { rateBetween, formatCurrency, formatRate } from '../../scripts/currency';
 
-  const API = 'https://api.frankfurter.dev/v1';
+  const API = 'https://open.er-api.com/v6/latest/USD';
 
   const amountInput = document.getElementById('amount') as HTMLInputElement;
   const fromSelect = document.getElementById('from') as HTMLSelectElement;
@@ -90,6 +99,7 @@ import ToolShell from '../../components/ToolShell.astro';
   const tableBase = document.getElementById('table-base') as HTMLElement;
   const thBase = document.getElementById('th-base') as HTMLElement;
   const tableBody = document.getElementById('rates-body') as HTMLElement;
+  const filterInput = document.getElementById('filter') as HTMLInputElement;
 
   let rates: Record<string, number> = {};
   let names: Record<string, string> = {};
@@ -98,6 +108,7 @@ import ToolShell from '../../components/ToolShell.astro';
   let base = 'USD';
   let target = 'EUR';
   let amount = 1;
+  let filter = '';
 
   function readAmount(): number {
     const parsed = Number(amountInput.value);
@@ -117,9 +128,18 @@ import ToolShell from '../../components/ToolShell.astro';
 
   function renderTable() {
     const fragment = document.createDocumentFragment();
+    const query = filter;
 
     for (const code of codes) {
       if (code === base) continue;
+      if (
+        query &&
+        !code.toLowerCase().includes(query) &&
+        !(names[code] ?? '').toLowerCase().includes(query)
+      ) {
+        continue;
+      }
+
       const rate = rateBetween(rates, base, code);
       if (rate === null) continue;
 
@@ -127,6 +147,7 @@ import ToolShell from '../../components/ToolShell.astro';
       row.className = `cursor-pointer border-t border-slate-100 hover:bg-slate-50${
         code === target ? ' bg-slate-50' : ''
       }`;
+      row.dataset.code = code;
       row.title = `Use ${code} as the target currency`;
 
       const nameCell = document.createElement('td');
@@ -148,11 +169,6 @@ import ToolShell from '../../components/ToolShell.astro';
       amountCell.textContent = formatCurrency(amount * rate, code);
 
       row.append(nameCell, rateCell, amountCell);
-      row.addEventListener('click', () => {
-        target = code;
-        toSelect.value = code;
-        render();
-      });
       fragment.append(row);
     }
 
@@ -169,7 +185,7 @@ import ToolShell from '../../components/ToolShell.astro';
     resultEl.textContent = formatCurrency(amount * rate, target);
     rateLine.textContent = `1 ${base} = ${formatRate(rate)} ${target}`;
     inverseLine.textContent = `1 ${target} = ${formatRate(1 / rate)} ${base}`;
-    updatedEl.textContent = `Rates as of ${rateDate} · ECB via Frankfurter`;
+    updatedEl.textContent = `Rates as of ${rateDate} · ExchangeRate-API`;
     tableBase.textContent = `1 ${base} equals`;
     thBase.textContent = base;
     renderTable();
@@ -180,21 +196,36 @@ import ToolShell from '../../components/ToolShell.astro';
     statusEl.textContent = 'Loading exchange rates…';
 
     try {
-      const [latestResponse, namesResponse] = await Promise.all([
-        fetch(`${API}/latest?base=USD`),
-        fetch(`${API}/currencies`),
-      ]);
-      if (!latestResponse.ok || !namesResponse.ok) throw new Error('Request failed');
+      const response = await fetch(API);
+      if (!response.ok) throw new Error('Request failed');
 
-      const latest = (await latestResponse.json()) as {
-        date: string;
+      const data = (await response.json()) as {
+        result: string;
+        time_last_update_utc: string;
         rates: Record<string, number>;
       };
-      names = (await namesResponse.json()) as Record<string, string>;
-      if (!names.USD) names.USD = 'United States Dollar';
+      if (data.result !== 'success' || !data.rates) throw new Error('Bad payload');
 
-      rates = { ...latest.rates, USD: 1 };
-      rateDate = latest.date;
+      rates = data.rates;
+      if (!rates.USD) rates.USD = 1;
+
+      const updated = new Date(data.time_last_update_utc);
+      rateDate = Number.isNaN(updated.getTime())
+        ? data.time_last_update_utc
+        : updated.toISOString().slice(0, 10);
+
+      const displayNames = new Intl.DisplayNames(['en'], { type: 'currency' });
+      names = {};
+      for (const code of Object.keys(rates)) {
+        let name = code;
+        try {
+          name = displayNames.of(code) ?? code;
+        } catch {
+          name = code;
+        }
+        names[code] = name;
+      }
+
       codes = Object.keys(names).sort((a, b) =>
         (names[a] ?? a).localeCompare(names[b] ?? b),
       );
@@ -231,6 +262,19 @@ import ToolShell from '../../components/ToolShell.astro';
   swapButton.addEventListener('click', () => {
     [base, target] = [target, base];
     fromSelect.value = base;
+    toSelect.value = target;
+    render();
+  });
+
+  filterInput.addEventListener('input', () => {
+    filter = filterInput.value.trim().toLowerCase();
+    renderTable();
+  });
+
+  tableBody.addEventListener('click', (event) => {
+    const row = (event.target as HTMLElement).closest('tr[data-code]') as HTMLTableRowElement | null;
+    if (!row?.dataset.code) return;
+    target = row.dataset.code;
     toSelect.value = target;
     render();
   });

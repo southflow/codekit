@@ -207,13 +207,13 @@ export const categories: CategoryMeta[] = [
   {
     id: 'exchange',
     name: 'Exchange Rates',
-    tagline: 'Convert and compare currencies with daily ECB reference rates.',
+    tagline: 'Convert and compare currencies with daily exchange rates.',
     href: '/exchange/rate/',
     tools: [
       {
         slug: 'rate',
         name: 'Currency Converter',
-        description: 'Convert between 30 major currencies and compare their rates in one table.',
+        description: 'Convert between 160+ currencies and compare their rates in one table.',
       },
     ],
   },
