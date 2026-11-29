@@ -27,6 +27,7 @@ import ToolShell from '../../components/ToolShell.astro';
       <div class="flex flex-wrap items-center justify-center gap-2 pt-4 text-sm">
         <label for="timezone" class="text-slate-600">Time zone</label>
         <select id="timezone" class="input-inline w-64">
+          <option value="Europe/London" selected>Europe/London (UK)</option>
           <option value="local">Local time zone</option>
           <optgroup label="UTC">
             <option value="UTC">UTC</option>
@@ -41,7 +42,6 @@ import ToolShell from '../../components/ToolShell.astro';
             <option value="Asia/Dubai">Asia/Dubai</option>
           </optgroup>
           <optgroup label="Europe">
-            <option value="Europe/London">Europe/London</option>
             <option value="Europe/Paris">Europe/Paris</option>
             <option value="Europe/Berlin">Europe/Berlin</option>
             <option value="Europe/Istanbul">Europe/Istanbul</option>
