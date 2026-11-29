@@ -1,120 +1,118 @@
 ---
 import Base from '../../layouts/Base.astro';
 import ToolShell from '../../components/ToolShell.astro';
+import { HASH_ALGOS, HMAC_ALGOS } from '../../scripts/hash';
 ---
 
 <Base
-  title="Hash Generator (MD5, SHA, HMAC)"
-  description="Generate MD5, SHA-1, SHA-224, SHA-256, SHA-384, SHA-512 and HMAC digests in your browser."
+  title="Hash Generator"
+  description="Generate MD5, SHA-1, SHA-224/256/384/512 and HMAC digests of any text, all in your browser."
 >
   <ToolShell
     title="Hash Generator"
-    description="Pick a hash or HMAC algorithm. MD5, SHA-1, SHA-224, SHA-256, SHA-384, SHA-512 and their HMAC variants are supported."
+    description="Compute MD5, SHA-1, SHA-2 and HMAC digests of any text. Pick an algorithm and the hash updates as you type — nothing is sent to a server."
     category="encryption"
     categoryName="Encryption"
   >
-    <label class="label" for="secret">Secret key (Hmac algorithms only)</label>
+    <span class="label">Hash</span>
+    <div class="mt-2 flex flex-wrap gap-2">
+      {HASH_ALGOS.map((algo) => (
+        <button type="button" class="btn-ghost" data-algo={algo}>{algo}</button>
+      ))}
+    </div>
+
+    <span class="label mt-6">HMAC (keyed hash)</span>
+    <div class="mt-2 flex flex-wrap gap-2">
+      {HMAC_ALGOS.map((algo) => (
+        <button type="button" class="btn-ghost" data-algo={algo}>{algo}</button>
+      ))}
+    </div>
+
+    <label class="label mt-6" for="key">HMAC key</label>
     <input
-      id="secret"
-      type="password"
-      class="input-inline w-full sm:w-72"
+      id="key"
+      type="text"
+      class="input-inline w-full sm:w-96"
       autocomplete="off"
-      placeholder="Optional…"
+      spellcheck="false"
+      placeholder="Secret key (used by HMAC algorithms only)…"
     />
 
-    <label class="label mt-5" for="input">Input</label>
+    <label class="label mt-6" for="input">Input</label>
     <textarea
       id="input"
       class="field"
       rows="7"
-      maxlength="10000"
+      maxlength="100000"
       spellcheck="false"
-      placeholder="Text to hash…"
+      placeholder="Type or paste text…"
     ></textarea>
-    <div class="mt-2 flex items-center justify-between text-xs text-slate-400">
-      <span>Max 10,000 characters</span>
-      <span id="counter">0 / 10,000</span>
-    </div>
-
-    <div class="mt-5">
-      <span class="label">Hash</span>
-      <div class="flex flex-wrap gap-2">
-        <button type="button" class="btn-ghost" data-algorithm="MD5">MD5</button>
-        <button type="button" class="btn-ghost" data-algorithm="SHA1">SHA1</button>
-        <button type="button" class="btn-ghost" data-algorithm="SHA224">SHA224</button>
-        <button type="button" class="btn-ghost" data-algorithm="SHA256">SHA256</button>
-        <button type="button" class="btn-ghost" data-algorithm="SHA384">SHA384</button>
-        <button type="button" class="btn-ghost" data-algorithm="SHA512">SHA512</button>
-      </div>
-    </div>
-
-    <div class="mt-4">
-      <span class="label">HMAC</span>
-      <div class="flex flex-wrap gap-2">
-        <button type="button" class="btn-ghost" data-algorithm="HmacMD5">HmacMD5</button>
-        <button type="button" class="btn-ghost" data-algorithm="HmacSHA1">HmacSHA1</button>
-        <button type="button" class="btn-ghost" data-algorithm="HmacSHA224">HmacSHA224</button>
-        <button type="button" class="btn-ghost" data-algorithm="HmacSHA256">HmacSHA256</button>
-        <button type="button" class="btn-ghost" data-algorithm="HmacSHA384">HmacSHA384</button>
-        <button type="button" class="btn-ghost" data-algorithm="HmacSHA512">HmacSHA512</button>
-      </div>
-    </div>
-
-    <p id="error" class="mt-3 text-sm text-red-600"></p>
 
     <div class="mt-4 flex items-center justify-between">
-      <span id="result-label" class="label mb-0">Result</span>
-      <button id="copy" type="button" class="text-xs font-medium text-slate-500 hover:text-slate-900">Copy</button>
+      <span id="output-label" class="label mb-0">SHA-256 (hex)</span>
+      <div class="flex items-center gap-3">
+        <button id="clear" type="button" class="text-xs font-medium text-slate-500 hover:text-slate-900">Clear</button>
+        <button id="copy" type="button" class="text-xs font-medium text-slate-500 hover:text-slate-900">Copy</button>
+      </div>
     </div>
-    <pre id="output" class="output mt-2"></pre>
+    <pre id="output" class="output mt-2 break-all"></pre>
+
+    <p class="mt-4 text-xs text-slate-400">
+      MD5 and SHA-1 are broken for collision resistance — use them only for checksums or legacy compatibility.
+      For new work prefer SHA-256 or stronger. All computation happens locally in your browser.
+    </p>
   </ToolShell>
 </Base>
 
 <script>
   import { bindCopy } from '../../scripts/ui';
-  import CryptoJS from 'crypto-js';
+  import { computeHash, type HashAlgo } from '../../scripts/hash';
 
+  const buttons = Array.from(document.querySelectorAll<HTMLButtonElement>('[data-algo]'));
   const input = document.getElementById('input') as HTMLTextAreaElement;
-  const secret = document.getElementById('secret') as HTMLInputElement;
+  const key = document.getElementById('key') as HTMLInputElement;
   const output = document.getElementById('output') as HTMLElement;
-  const error = document.getElementById('error') as HTMLElement;
-  const counter = document.getElementById('counter') as HTMLElement;
-  const resultLabel = document.getElementById('result-label') as HTMLElement;
+  const outputLabel = document.getElementById('output-label') as HTMLElement;
 
-  const algorithms: Record<string, (text: string, key: string) => CryptoJS.lib.WordArray> = {
-    MD5: (text) => CryptoJS.MD5(text),
-    SHA1: (text) => CryptoJS.SHA1(text),
-    SHA224: (text) => CryptoJS.SHA224(text),
-    SHA256: (text) => CryptoJS.SHA256(text),
-    SHA384: (text) => CryptoJS.SHA384(text),
-    SHA512: (text) => CryptoJS.SHA512(text),
-    HmacMD5: (text, key) => CryptoJS.HmacMD5(text, key),
-    HmacSHA1: (text, key) => CryptoJS.HmacSHA1(text, key),
-    HmacSHA224: (text, key) => CryptoJS.HmacSHA224(text, key),
-    HmacSHA256: (text, key) => CryptoJS.HmacSHA256(text, key),
-    HmacSHA384: (text, key) => CryptoJS.HmacSHA384(text, key),
-    HmacSHA512: (text, key) => CryptoJS.HmacSHA512(text, key),
+  let active: HashAlgo = 'SHA256';
+
+  const displayName = (algo: HashAlgo): string =>
+    algo.startsWith('Hmac') ? `HMAC-${algo.slice(4)} (hex)` : `${algo} (hex)`;
+
+  const refresh = () => {
+    if (!input.value) {
+      output.textContent = '';
+      return;
+    }
+    output.textContent = computeHash(active, input.value, key.value);
   };
 
-  document.querySelectorAll<HTMLButtonElement>('[data-algorithm]').forEach((button) => {
-    button.addEventListener('click', () => {
-      const name = button.dataset.algorithm ?? '';
+  const setActive = (algo: HashAlgo) => {
+    active = algo;
+    outputLabel.textContent = displayName(algo);
+    for (const btn of buttons) {
+      const isActive = btn.dataset.algo === algo;
+      btn.classList.toggle('btn', isActive);
+      btn.classList.toggle('btn-ghost', !isActive);
+    }
+    refresh();
+  };
 
-      if (name.startsWith('Hmac') && !secret.value.trim()) {
-        output.textContent = '';
-        error.textContent = 'Enter a secret key to compute an HMAC.';
-        return;
-      }
+  for (const btn of buttons) {
+    btn.addEventListener('click', () => setActive(btn.dataset.algo as HashAlgo));
+  }
 
-      error.textContent = '';
-      resultLabel.textContent = name;
-      output.textContent = algorithms[name](input.value, secret.value).toString(CryptoJS.enc.Hex);
-    });
-  });
+  input.addEventListener('input', refresh);
+  key.addEventListener('input', refresh);
 
-  input.addEventListener('input', () => {
-    counter.textContent = `${input.value.length.toLocaleString()} / 10,000`;
+  document.getElementById('clear')?.addEventListener('click', () => {
+    input.value = '';
+    key.value = '';
+    output.textContent = '';
   });
 
   bindCopy('copy', () => output.textContent ?? '');
+
+  // Initialise active button styling.
+  setActive('SHA256');
 </script>
