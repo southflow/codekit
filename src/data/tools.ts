@@ -1,4 +1,4 @@
-export type CategoryId = 'encoding' | 'encryption' | 'utilities' | 'color';
+export type CategoryId = 'encoding' | 'encryption' | 'utilities' | 'color' | 'text';
 
 export interface ToolMeta {
   slug: string;
@@ -199,6 +199,18 @@ export const categories: CategoryMeta[] = [
         slug: 'hsv-picker',
         name: 'HSV Color Picker',
         description: 'Pick a color with hue presets, a brightness bar and a hue–saturation panel; read and look up hex, RGB and HSV.',
+      },
+    ],
+  },
+  {
+    id: 'text',
+    name: 'Text Compare',
+    tagline: 'Compare two texts and highlight every change.',
+    tools: [
+      {
+        slug: 'diff',
+        name: 'Text Diff',
+        description: 'Compare two texts line by line with word-level highlighting in a side-by-side or inline view.',
       },
     ],
   },

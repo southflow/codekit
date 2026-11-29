@@ -1,0 +1,275 @@
+---
+import Base from '../../layouts/Base.astro';
+import ToolShell from '../../components/ToolShell.astro';
+---
+
+<Base
+  title="Text Compare"
+  description="Compare two texts side by side and highlight added, removed and changed lines with word-level detail."
+>
+  <ToolShell
+    title="Text Compare"
+    description="Paste the original and changed text into the two boxes. The comparison updates as you type, showing added, removed and changed lines with word-level highlighting."
+    category="text"
+    categoryName="Text Compare"
+  >
+    <div class="grid gap-3 md:grid-cols-2">
+      <div>
+        <label for="old" class="label">Original text</label>
+        <textarea
+          id="old"
+          class="field h-56 w-full font-mono text-sm"
+          spellcheck="false"
+          placeholder="Paste the original text here…"></textarea>
+      </div>
+      <div>
+        <label for="new" class="label">Changed text</label>
+        <textarea
+          id="new"
+          class="field h-56 w-full font-mono text-sm"
+          spellcheck="false"
+          placeholder="Paste the changed text here…"></textarea>
+      </div>
+    </div>
+
+    <div class="mt-3 flex flex-wrap items-center gap-2">
+      <button id="swap" type="button" class="btn-ghost">Swap</button>
+      <button id="clear" type="button" class="btn-ghost">Clear</button>
+      <span id="summary" class="ml-auto text-xs text-slate-400"></span>
+    </div>
+
+    <div
+      id="empty"
+      class="mt-8 rounded-lg border border-dashed border-slate-300 p-10 text-center text-sm text-slate-400"
+    >
+      Paste text into both boxes to see the differences.
+    </div>
+
+    <section id="result" class="mt-6 hidden">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <div class="flex flex-wrap items-center gap-3 text-sm">
+          <span class="font-medium text-slate-900">Differences</span>
+          <span id="stats" class="text-xs text-slate-500"></span>
+        </div>
+        <div class="flex gap-2">
+          <button type="button" data-mode="side" class="btn">Side by side</button>
+          <button type="button" data-mode="inline" class="btn-ghost">Inline</button>
+        </div>
+      </div>
+      <div id="diff" class="mt-3 overflow-hidden rounded-lg border border-slate-200 bg-white"></div>
+    </section>
+
+    <p class="mt-6 text-xs text-slate-400">
+      Everything runs in your browser — your text is never uploaded. Red lines were removed, green lines were added,
+      and highlighted words show exactly what changed within a line.
+    </p>
+  </ToolShell>
+</Base>
+
+<script>
+  import { computeDiff, type DiffRow, type DiffSide } from '../../scripts/text-diff';
+
+  const oldInput = document.getElementById('old') as HTMLTextAreaElement;
+  const newInput = document.getElementById('new') as HTMLTextAreaElement;
+  const swapButton = document.getElementById('swap') as HTMLButtonElement;
+  const clearButton = document.getElementById('clear') as HTMLButtonElement;
+  const summary = document.getElementById('summary') as HTMLElement;
+  const empty = document.getElementById('empty') as HTMLElement;
+  const result = document.getElementById('result') as HTMLElement;
+  const statsEl = document.getElementById('stats') as HTMLElement;
+  const diffEl = document.getElementById('diff') as HTMLElement;
+  const modeButtons = Array.from(document.querySelectorAll<HTMLButtonElement>('[data-mode]'));
+
+  let mode: 'side' | 'inline' = 'side';
+  let lastRows: DiffRow[] = [];
+  let timer: number | undefined;
+
+  const numberCell = (lineNo: number | null) => {
+    const cell = document.createElement('div');
+    cell.className =
+      'select-none border-r border-slate-100 bg-slate-50 px-1 py-0.5 text-right font-mono text-[11px] leading-5 text-slate-400';
+    cell.textContent = lineNo === null ? '\u00a0' : String(lineNo);
+    return cell;
+  };
+
+  const contentCell = (side: DiffSide | null, position: 'left' | 'right', kind: DiffRow['kind']) => {
+    const cell = document.createElement('div');
+    const base = 'px-2 py-0.5 font-mono text-xs leading-5 whitespace-pre-wrap break-words';
+
+    if (!side) {
+      cell.className = `${base} bg-slate-50/60`;
+      cell.textContent = '\u00a0';
+      return cell;
+    }
+
+    let background = '';
+    if (position === 'left' && (kind === 'del' || kind === 'change')) background = ' bg-red-50';
+    if (position === 'right' && (kind === 'add' || kind === 'change')) background = ' bg-green-50';
+    cell.className = base + background;
+
+    let hasContent = false;
+    for (const segment of side.segments) {
+      if (segment.value === '') continue;
+      hasContent = true;
+      if (segment.type === 'same') {
+        cell.append(document.createTextNode(segment.value));
+      } else {
+        const mark = document.createElement('span');
+        mark.className =
+          segment.type === 'del'
+            ? 'rounded-sm bg-red-200 text-red-900'
+            : 'rounded-sm bg-green-200 text-green-900';
+        mark.textContent = segment.value;
+        cell.append(mark);
+      }
+    }
+    if (!hasContent) cell.append(document.createTextNode('\u00a0'));
+    return cell;
+  };
+
+  const renderSideBySide = (rows: DiffRow[]) => {
+    const fragment = document.createDocumentFragment();
+    for (const row of rows) {
+      const line = document.createElement('div');
+      line.className = 'border-b border-slate-100 last:border-b-0';
+      line.style.display = 'grid';
+      line.style.gridTemplateColumns = '2.75rem minmax(0, 1fr) 2.75rem minmax(0, 1fr)';
+
+      line.append(
+        numberCell(row.left?.lineNo ?? null),
+        contentCell(row.left, 'left', row.kind),
+        numberCell(row.right?.lineNo ?? null),
+        contentCell(row.right, 'right', row.kind),
+      );
+      fragment.append(line);
+    }
+    diffEl.replaceChildren(fragment);
+  };
+
+  const inlineRow = (
+    oldNo: number | null,
+    newNo: number | null,
+    prefix: string,
+    text: string,
+    background: string,
+  ) => {
+    const row = document.createElement('div');
+    row.className = `border-b border-slate-100 last:border-b-0 ${background}`;
+    row.style.display = 'grid';
+    row.style.gridTemplateColumns = '2.75rem 2.75rem minmax(0, 1fr)';
+
+    const content = document.createElement('div');
+    content.className = 'whitespace-pre-wrap break-words px-2 py-0.5 font-mono text-xs leading-5';
+
+    const marker = document.createElement('span');
+    marker.className = 'mr-1 inline-block w-3 select-none text-slate-400';
+    marker.textContent = prefix;
+
+    content.append(marker, document.createTextNode(text === '' ? '\u00a0' : text));
+    row.append(numberCell(oldNo), numberCell(newNo), content);
+    return row;
+  };
+
+  const renderInline = (rows: DiffRow[]) => {
+    const fragment = document.createDocumentFragment();
+    for (const row of rows) {
+      if (row.kind === 'same' && row.left && row.right) {
+        fragment.append(
+          inlineRow(row.left.lineNo, row.right.lineNo, ' ', row.left.segments.map((s) => s.value).join(''), ''),
+        );
+      } else if (row.kind === 'del' && row.left) {
+        fragment.append(
+          inlineRow(row.left.lineNo, null, '−', row.left.segments.map((s) => s.value).join(''), 'bg-red-50'),
+        );
+      } else if (row.kind === 'add' && row.right) {
+        fragment.append(
+          inlineRow(null, row.right.lineNo, '+', row.right.segments.map((s) => s.value).join(''), 'bg-green-50'),
+        );
+      } else if (row.kind === 'change' && row.left && row.right) {
+        fragment.append(
+          inlineRow(row.left.lineNo, null, '−', row.left.segments.map((s) => s.value).join(''), 'bg-red-50'),
+          inlineRow(null, row.right.lineNo, '+', row.right.segments.map((s) => s.value).join(''), 'bg-green-50'),
+        );
+      }
+    }
+    diffEl.replaceChildren(fragment);
+  };
+
+  const render = () => {
+    if (mode === 'inline') renderInline(lastRows);
+    else renderSideBySide(lastRows);
+  };
+
+  const setMode = (next: 'side' | 'inline') => {
+    mode = next;
+    modeButtons.forEach((button) => {
+      button.className = button.dataset.mode === next ? 'btn' : 'btn-ghost';
+    });
+    render();
+  };
+
+  const compare = () => {
+    const oldText = oldInput.value;
+    const newText = newInput.value;
+
+    if (oldText === '' && newText === '') {
+      empty.classList.remove('hidden');
+      result.classList.add('hidden');
+      summary.textContent = '';
+      lastRows = [];
+      return;
+    }
+
+    const totalLines = oldText.split('\n').length + newText.split('\n').length;
+    if (totalLines > 20000) {
+      empty.classList.add('hidden');
+      result.classList.remove('hidden');
+      statsEl.textContent = 'Text is too large to compare in the browser.';
+      summary.textContent = '';
+      diffEl.replaceChildren();
+      return;
+    }
+
+    const { rows, stats } = computeDiff(oldText, newText);
+    lastRows = rows;
+
+    empty.classList.add('hidden');
+    result.classList.remove('hidden');
+
+    const bits: string[] = [];
+    if (stats.additions > 0) bits.push(`+${stats.additions} addition${stats.additions === 1 ? '' : 's'}`);
+    if (stats.deletions > 0) bits.push(`−${stats.deletions} deletion${stats.deletions === 1 ? '' : 's'}`);
+    statsEl.textContent = bits.length > 0 ? bits.join(' · ') : 'No differences — the texts are identical.';
+
+    summary.textContent = `${oldText.length} → ${newText.length} characters`;
+    render();
+  };
+
+  const schedule = () => {
+    window.clearTimeout(timer);
+    timer = window.setTimeout(compare, 250);
+  };
+
+  oldInput.addEventListener('input', schedule);
+  newInput.addEventListener('input', schedule);
+
+  swapButton.addEventListener('click', () => {
+    const previous = oldInput.value;
+    oldInput.value = newInput.value;
+    newInput.value = previous;
+    compare();
+  });
+
+  clearButton.addEventListener('click', () => {
+    oldInput.value = '';
+    newInput.value = '';
+    compare();
+    oldInput.focus();
+  });
+
+  modeButtons.forEach((button) => {
+    button.addEventListener('click', () => setMode(button.dataset.mode === 'inline' ? 'inline' : 'side'));
+  });
+
+  compare();
+</script>
