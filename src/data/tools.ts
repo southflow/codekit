@@ -35,6 +35,11 @@ export const categories: CategoryMeta[] = [
         description: 'Escape HTML special characters and turn entities back into text.',
       },
       {
+        slug: 'unicode',
+        name: 'Unicode Encode / Decode',
+        description: 'Convert text to and from Unicode escapes, code points and HTML entities.',
+      },
+      {
         slug: 'base-encoders',
         name: 'Base58 / 62 / 85 / 91 / 100',
         description: 'Encode and decode text with Base58, Base62, Base85, Base91 and Base100 (emoji).',
