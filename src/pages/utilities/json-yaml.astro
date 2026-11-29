@@ -1,0 +1,109 @@
+---
+import Base from '../../layouts/Base.astro';
+import ToolShell from '../../components/ToolShell.astro';
+---
+
+<Base
+  title="JSON ↔ YAML Converter"
+  description="Convert JSON to YAML and YAML to JSON directly in your browser."
+>
+  <ToolShell
+    title="JSON ↔ YAML Converter"
+    description="Convert JSON to YAML and back. The conversion updates as you type, and syntax errors are shown inline."
+    category="utilities"
+    categoryName="Utilities"
+    wide
+  >
+    <div class="mb-4 flex flex-wrap gap-2">
+      <button id="to-yaml" type="button" class="btn">JSON → YAML</button>
+      <button id="to-json" type="button" class="btn-ghost">YAML → JSON</button>
+    </div>
+
+    <div class="grid gap-4 lg:grid-cols-2">
+      <div>
+        <div class="flex items-center justify-between">
+          <span id="input-label" class="label mb-0">JSON</span>
+          <button id="clear" type="button" class="text-xs font-medium text-slate-500 hover:text-slate-900">Clear</button>
+        </div>
+        <textarea
+          id="input"
+          class="field mt-2 h-[40vh] min-h-[260px]"
+          spellcheck="false"
+          placeholder='{"hello":"world"}'
+        ></textarea>
+      </div>
+      <div>
+        <div class="flex items-center justify-between">
+          <span id="output-label" class="label mb-0">YAML</span>
+          <button id="copy" type="button" class="text-xs font-medium text-slate-500 hover:text-slate-900">Copy</button>
+        </div>
+        <pre
+          id="output"
+          class="mt-2 h-[40vh] min-h-[260px] overflow-auto rounded-lg border border-slate-200 bg-slate-50 p-3 font-mono text-sm text-slate-800"
+        ></pre>
+      </div>
+    </div>
+
+    <p id="error" class="mt-2 text-sm text-red-600"></p>
+  </ToolShell>
+</Base>
+
+<script>
+  import { bindCopy } from '../../scripts/ui';
+  import { jsonToYaml, yamlToJson } from '../../scripts/json-yaml';
+
+  const input = document.getElementById('input') as HTMLTextAreaElement;
+  const output = document.getElementById('output') as HTMLElement;
+  const error = document.getElementById('error') as HTMLElement;
+  const inputLabel = document.getElementById('input-label') as HTMLElement;
+  const outputLabel = document.getElementById('output-label') as HTMLElement;
+  const toYaml = document.getElementById('to-yaml') as HTMLButtonElement;
+  const toJson = document.getElementById('to-json') as HTMLButtonElement;
+  const clear = document.getElementById('clear') as HTMLButtonElement;
+
+  let mode: 'to-yaml' | 'to-json' = 'to-yaml';
+  let timer: number | undefined;
+
+  const convert = () => {
+    const text = input.value;
+    if (!text.trim()) {
+      output.textContent = '';
+      error.textContent = '';
+      return;
+    }
+    try {
+      output.textContent = mode === 'to-yaml' ? jsonToYaml(text) : yamlToJson(text);
+      error.textContent = '';
+    } catch (exception) {
+      output.textContent = '';
+      error.textContent = exception instanceof Error ? exception.message : 'Conversion failed.';
+    }
+  };
+
+  const setMode = (next: 'to-yaml' | 'to-json') => {
+    mode = next;
+    toYaml.className = next === 'to-yaml' ? 'btn' : 'btn-ghost';
+    toJson.className = next === 'to-json' ? 'btn' : 'btn-ghost';
+    inputLabel.textContent = next === 'to-yaml' ? 'JSON' : 'YAML';
+    outputLabel.textContent = next === 'to-yaml' ? 'YAML' : 'JSON';
+    input.placeholder = next === 'to-yaml' ? '{"hello":"world"}' : 'hello: world';
+    convert();
+  };
+
+  toYaml.addEventListener('click', () => setMode('to-yaml'));
+  toJson.addEventListener('click', () => setMode('to-json'));
+
+  input.addEventListener('input', () => {
+    window.clearTimeout(timer);
+    timer = window.setTimeout(convert, 250);
+  });
+
+  clear.addEventListener('click', () => {
+    input.value = '';
+    output.textContent = '';
+    error.textContent = '';
+    input.focus();
+  });
+
+  bindCopy('copy', () => output.textContent ?? '');
+</script>

@@ -118,7 +118,12 @@ export const categories: CategoryMeta[] = [
       {
         slug: 'json-formatter',
         name: 'JSON Formatter',
-        description: 'Pretty-print or minify JSON and catch syntax errors.',
+        description: 'Pretty-print, minify and validate JSON with instant syntax errors and line/column numbers.',
+      },
+      {
+        slug: 'json-yaml',
+        name: 'JSON ↔ YAML Converter',
+        description: 'Convert JSON to YAML and YAML to JSON with live conversion and inline errors.',
       },
       {
         slug: 'xml-json',
@@ -129,6 +134,11 @@ export const categories: CategoryMeta[] = [
         slug: 'base-converter',
         name: 'Base Converter (2 / 4 / 8 / 10 / 16 / 32)',
         description: 'Convert numbers between binary, quaternary, octal, decimal, hexadecimal and base-32.',
+      },
+      {
+        slug: 'bitwise',
+        name: 'Bitwise Calculator (AND / OR / XOR / NOT)',
+        description: 'Apply AND, OR, XOR, NOT and shifts to integers, with decimal, signed, hex and binary results.',
       },
       {
         slug: 'timestamp',
