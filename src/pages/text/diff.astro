@@ -12,13 +12,14 @@ import ToolShell from '../../components/ToolShell.astro';
     description="Paste the original and changed text into the two boxes. The comparison updates as you type, showing added, removed and changed lines with word-level highlighting."
     category="text"
     categoryName="Text Compare"
+    wide
   >
     <div class="grid gap-3 md:grid-cols-2">
       <div>
         <label for="old" class="label">Original text</label>
         <textarea
           id="old"
-          class="field h-56 w-full font-mono text-sm"
+          class="field h-[45vh] min-h-[300px] md:h-[60vh]"
           spellcheck="false"
           placeholder="Paste the original text here…"></textarea>
       </div>
@@ -26,7 +27,7 @@ import ToolShell from '../../components/ToolShell.astro';
         <label for="new" class="label">Changed text</label>
         <textarea
           id="new"
-          class="field h-56 w-full font-mono text-sm"
+          class="field h-[45vh] min-h-[300px] md:h-[60vh]"
           spellcheck="false"
           placeholder="Paste the changed text here…"></textarea>
       </div>
