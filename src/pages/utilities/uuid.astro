@@ -5,38 +5,106 @@ import ToolShell from '../../components/ToolShell.astro';
 
 <Base
   title="UUID Generator"
-  description="Generate random version 4 UUIDs directly in your browser."
+  description="Generate random version 4 UUIDs, compact UUIDs, Base64url IDs or custom-length hex IDs."
 >
   <ToolShell
     title="UUID Generator"
-    description="Generate a random version 4 UUID using crypto.randomUUID()."
+    description="Generate a version 4 UUID, a compact UUID, a Base64url ID, or a random hex ID of any length."
     category="utilities"
     categoryName="Utilities"
   >
-    <div class="flex flex-wrap gap-2">
-      <button id="generate" type="button" class="btn">Generate</button>
+    <div class="rounded-xl border border-slate-200 bg-white px-5 py-2">
+      <div class="form-row">
+        <label class="form-label" for="format">Format</label>
+        <div class="flex w-full flex-wrap items-center gap-2">
+          <select id="format" class="input-inline w-64">
+            <option value="standard">Standard UUID v4 (36 chars)</option>
+            <option value="compact">UUID without hyphens (32 chars)</option>
+            <option value="base64">Base64url (22 chars)</option>
+            <option value="custom">Custom length (hex)</option>
+          </select>
+
+          <div id="custom-wrap" class="hidden items-center gap-2">
+            <input id="length" type="number" min="4" max="64" value="16" class="input-inline w-20" />
+            <span class="text-xs text-slate-500">characters</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="form-row">
+        <span class="form-label">Output</span>
+        <div class="flex w-full flex-wrap items-center gap-2">
+          <button id="generate" type="button" class="btn">Generate</button>
+          <button id="copy" type="button" class="btn-ghost">Copy</button>
+        </div>
+      </div>
     </div>
 
-    <div class="mt-6 flex items-center justify-between">
-      <span class="label mb-0">UUID v4</span>
-      <button id="copy" type="button" class="text-xs font-medium text-slate-500 hover:text-slate-900">Copy</button>
-    </div>
-    <pre id="output" class="output mt-2"></pre>
+    <pre id="output" class="output mt-6"></pre>
+
+    <p class="mt-4 text-xs text-slate-400">
+      UUID v4 values are always 36 characters. Custom lengths produce a random hexadecimal ID instead.
+    </p>
   </ToolShell>
 </Base>
 
 <script>
   import { bindCopy } from '../../scripts/ui';
 
+  const format = document.getElementById('format') as HTMLSelectElement;
+  const customWrap = document.getElementById('custom-wrap') as HTMLElement;
+  const length = document.getElementById('length') as HTMLInputElement;
   const output = document.getElementById('output') as HTMLElement;
 
+  const toBase64Url = (bytes: Uint8Array) => {
+    let binary = '';
+    for (const byte of bytes) binary += String.fromCharCode(byte);
+    return btoa(binary).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+  };
+
+  const randomHex = (size: number) => {
+    const bytes = crypto.getRandomValues(new Uint8Array(Math.ceil(size / 2)));
+    return Array.from(bytes)
+      .map((byte) => byte.toString(16).padStart(2, '0'))
+      .join('')
+      .slice(0, size);
+  };
+
   const generate = () => {
+    const value = format.value;
+
+    if (value === 'compact') {
+      output.textContent = crypto.randomUUID().replace(/-/g, '');
+      return;
+    }
+
+    if (value === 'base64') {
+      output.textContent = toBase64Url(crypto.getRandomValues(new Uint8Array(16)));
+      return;
+    }
+
+    if (value === 'custom') {
+      const size = Math.min(64, Math.max(4, Number(length.value) || 16));
+      length.value = String(size);
+      output.textContent = randomHex(size);
+      return;
+    }
+
     output.textContent = crypto.randomUUID();
   };
 
+  const syncCustomField = () => {
+    const isCustom = format.value === 'custom';
+    customWrap.classList.toggle('hidden', !isCustom);
+    customWrap.classList.toggle('flex', isCustom);
+    generate();
+  };
+
+  format.addEventListener('change', syncCustomField);
+  length.addEventListener('input', generate);
   document.getElementById('generate')?.addEventListener('click', generate);
 
   bindCopy('copy', () => output.textContent ?? '');
 
-  generate();
+  syncCustomField();
 </script>

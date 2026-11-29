@@ -76,7 +76,7 @@ export const categories: CategoryMeta[] = [
       {
         slug: 'uuid',
         name: 'UUID Generator',
-        description: 'Generate random version 4 UUIDs.',
+        description: 'Generate UUIDs in different formats and custom lengths.',
       },
     ],
   },
