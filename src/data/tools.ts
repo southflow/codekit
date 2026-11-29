@@ -129,6 +129,11 @@ export const categories: CategoryMeta[] = [
         description: 'Convert numbers between binary, quaternary, octal, decimal, hexadecimal and base-32.',
       },
       {
+        slug: 'color-palette',
+        name: 'Online Color Palette',
+        description: 'Pick from an 18 × 12 color grid and preview any hex, rgb or hsl color code.',
+      },
+      {
         slug: 'timestamp',
         name: 'Timestamp Converter',
         description: 'Convert Unix timestamps to dates in any time zone and back.',

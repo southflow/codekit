@@ -1,0 +1,125 @@
+---
+import Base from '../../layouts/Base.astro';
+import ToolShell from '../../components/ToolShell.astro';
+import { hslToHex } from '../../scripts/color';
+
+const COLS = 18;
+const ROWS = 12;
+const palette: string[] = [];
+for (let row = 0; row < ROWS; row++) {
+  for (let col = 0; col < COLS; col++) {
+    const hue = (col * 360) / COLS;
+    const lightness = 90 - row * 7;
+    palette.push(hslToHex(hue, 85, lightness));
+  }
+}
+---
+
+<Base
+  title="Online Color Palette"
+  description="Pick from a 18 × 12 color palette and preview any hex, rgb or hsl color code instantly."
+>
+  <ToolShell
+    title="Online Color Palette"
+    description="Click any of the 18 × 12 color blocks to pick a color, or type a color code below to preview it. Supports hex, rgb() and hsl() values."
+    category="utilities"
+    categoryName="Utilities"
+  >
+    <span class="label">Palette</span>
+    <div class="mt-2 overflow-x-auto">
+      <div
+        class="grid min-w-[560px] gap-1"
+        id="palette"
+        style={`grid-template-columns: repeat(${COLS}, minmax(0, 1fr));`}
+      >
+        {
+          palette.map((color) => (
+            <button
+              type="button"
+              class="palette-cell aspect-square rounded-sm border border-black/10 transition hover:ring-2 hover:ring-slate-900"
+              style={`background:${color}`}
+              data-color={color}
+              title={color}
+              aria-label={`Use color ${color}`}
+            ></button>
+          ))
+        }
+      </div>
+    </div>
+
+    <label class="label mt-6" for="color">Color code</label>
+    <input
+      id="color"
+      type="text"
+      value="#FF6600"
+      autocomplete="off"
+      spellcheck="false"
+      class="input-inline w-full font-mono"
+      placeholder="e.g. #FF6600, rgb(255, 102, 0) or hsl(24, 100%, 50%)" />
+
+    <div class="mt-4 flex items-center gap-4 rounded-lg border border-slate-200 bg-white p-4">
+      <div id="swatch" class="h-20 w-20 shrink-0 rounded-lg border border-slate-200" style="background:#FF6600"></div>
+      <div class="min-w-0 space-y-1 text-sm">
+        <div id="hex-out" class="font-mono text-base font-medium text-slate-900">#FF6600</div>
+        <div id="rgb-out" class="font-mono text-slate-500">rgb(255, 102, 0)</div>
+        <div id="hsl-out" class="font-mono text-slate-500">hsl(24, 100%, 50%)</div>
+      </div>
+    </div>
+    <p id="error" class="mt-2 text-sm text-red-600"></p>
+
+    <p class="mt-4 text-xs text-slate-400">
+      The palette is a grid of 18 hues × 12 tones. Click a block to load its hex value, or type a color code above —
+      three- and six-digit hex, <span class="font-mono">rgb()</span> and <span class="font-mono">hsl()</span> are all accepted.
+    </p>
+  </ToolShell>
+</Base>
+
+<script>
+  import { parseColor, rgbToHex, rgbToHsl } from '../../scripts/color';
+
+  const palette = document.getElementById('palette') as HTMLElement;
+  const input = document.getElementById('color') as HTMLInputElement;
+  const swatch = document.getElementById('swatch') as HTMLElement;
+  const hexOut = document.getElementById('hex-out') as HTMLElement;
+  const rgbOut = document.getElementById('rgb-out') as HTMLElement;
+  const hslOut = document.getElementById('hsl-out') as HTMLElement;
+  const error = document.getElementById('error') as HTMLElement;
+
+  const update = () => {
+    const rgb = parseColor(input.value);
+    if (!rgb) {
+      error.textContent = 'Enter a valid color such as #FF6600, rgb(255, 102, 0) or hsl(24, 100%, 50%).';
+      return;
+    }
+    error.textContent = '';
+    swatch.style.background = `rgb(${rgb.r}, ${rgb.g}, ${rgb.b})`;
+    hexOut.textContent = rgbToHex(rgb);
+    rgbOut.textContent = `rgb(${rgb.r}, ${rgb.g}, ${rgb.b})`;
+    const hsl = rgbToHsl(rgb);
+    hslOut.textContent = `hsl(${hsl.h}, ${hsl.s}%, ${hsl.l}%)`;
+  };
+
+  const selectCell = (cell: HTMLElement) => {
+    palette.querySelectorAll('.palette-cell').forEach((el) => {
+      el.classList.remove('ring-2', 'ring-slate-900', 'ring-offset-1');
+    });
+    cell.classList.add('ring-2', 'ring-slate-900', 'ring-offset-1');
+  };
+
+  palette.addEventListener('click', (event) => {
+    const cell = (event.target as HTMLElement).closest('.palette-cell') as HTMLElement | null;
+    if (!cell) return;
+    input.value = cell.dataset.color ?? '';
+    selectCell(cell);
+    update();
+  });
+
+  input.addEventListener('input', () => {
+    palette.querySelectorAll('.palette-cell').forEach((el) => {
+      el.classList.remove('ring-2', 'ring-slate-900', 'ring-offset-1');
+    });
+    update();
+  });
+
+  update();
+</script>
