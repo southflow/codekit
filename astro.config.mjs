@@ -3,7 +3,7 @@ import sitemap from '@astrojs/sitemap';
 import tailwindcss from '@tailwindcss/vite';
 
 export default defineConfig({
-  site: 'https://tool.codekit.uk',
+  site: 'https://codekit.uk',
   integrations: [sitemap()],
   vite: {
     plugins: [tailwindcss()],
