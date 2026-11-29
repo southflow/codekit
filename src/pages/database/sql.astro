@@ -1,0 +1,122 @@
+---
+import Base from '../../layouts/Base.astro';
+import ToolShell from '../../components/ToolShell.astro';
+import { databases, operations } from '../../data/database-cheatsheet';
+---
+
+<Base
+  title="Database Cheat Sheet"
+  description="Create, read, update and delete data in MySQL, PostgreSQL, SQLite, SQL Server, Oracle and MongoDB with copy-ready commands."
+>
+  <ToolShell
+    wide
+    category="database"
+    categoryName="Database"
+    title="Database Cheat Sheet"
+    description="Common SQL and MongoDB commands for six mainstream databases. Click any snippet to copy it."
+  >
+    <div class="space-y-4">
+      <p class="text-sm text-slate-600">
+        Replace
+        <code class="rounded bg-slate-100 px-1 py-0.5 font-mono text-xs text-slate-700">users</code>
+        and
+        <code class="rounded bg-slate-100 px-1 py-0.5 font-mono text-xs text-slate-700">mydb</code>
+        with your own names. These are syntax examples — CodeKit does not connect to your database.
+      </p>
+
+      <div class="overflow-x-auto rounded-xl border border-slate-200 bg-white">
+        <table id="cheatsheet" class="w-full min-w-[1100px] border-collapse text-left">
+          <thead>
+            <tr class="bg-slate-50 text-xs uppercase tracking-wide text-slate-500">
+              <th class="sticky left-0 z-20 w-48 min-w-[180px] border-b border-r border-slate-200 bg-slate-50 px-3 py-3 font-medium">
+                Operation
+              </th>
+              {
+                databases.map((db) => (
+                  <th class="min-w-[150px] border-b border-slate-200 px-3 py-3 font-medium">{db.name}</th>
+                ))
+              }
+            </tr>
+          </thead>
+          <tbody>
+            {
+              operations.map((row) => (
+                <tr class="align-top">
+                  <td class="sticky left-0 z-10 w-48 min-w-[180px] border-b border-r border-slate-100 bg-white px-3 py-3">
+                    <span class="text-sm font-medium text-slate-900">{row.operation}</span>
+                    <p class="mt-1 text-xs text-slate-500">{row.description}</p>
+                  </td>
+                  {databases.map((db) => (
+                    <td class="border-b border-slate-100 p-0 align-top">
+                      <button
+                        type="button"
+                        class="block h-full w-full px-3 py-3 text-left transition hover:bg-slate-50 focus-visible:bg-slate-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-slate-900/20"
+                        data-sql={row.sql[db.id]}
+                        data-label={`${db.name} · ${row.operation}`}
+                        title={`Copy ${db.name} ${row.operation}`}
+                        aria-label={`Copy ${db.name} ${row.operation} example`}
+                      >
+                        <span class="block whitespace-pre-wrap break-words font-mono text-xs leading-relaxed text-slate-700">
+                          {row.sql[db.id]}
+                        </span>
+                      </button>
+                    </td>
+                  ))}
+                </tr>
+              ))
+            }
+          </tbody>
+        </table>
+      </div>
+
+      <p class="text-xs text-slate-500">
+        Syntax varies by version. Always check the documentation for your database.
+      </p>
+    </div>
+
+    <div
+      id="toast"
+      class="pointer-events-none fixed bottom-6 left-1/2 z-50 -translate-x-1/2 rounded-md bg-slate-900 px-3 py-2 text-xs font-medium text-white opacity-0 transition-opacity"
+      role="status"
+      aria-live="polite"
+    ></div>
+  </ToolShell>
+
+  <script>
+    const toast = document.getElementById('toast');
+    let toastTimer: number | undefined;
+
+    function showToast(message: string) {
+      if (!toast) return;
+      toast.textContent = message;
+      toast.classList.remove('opacity-0');
+      window.clearTimeout(toastTimer);
+      toastTimer = window.setTimeout(() => toast.classList.add('opacity-0'), 1600);
+    }
+
+    async function copyText(text: string) {
+      try {
+        await navigator.clipboard.writeText(text);
+        return true;
+      } catch {
+        const area = document.createElement('textarea');
+        area.value = text;
+        area.style.position = 'fixed';
+        area.style.opacity = '0';
+        document.body.append(area);
+        area.select();
+        const copied = document.execCommand('copy');
+        area.remove();
+        return copied;
+      }
+    }
+
+    document.getElementById('cheatsheet')?.addEventListener('click', async (event) => {
+      const button = (event.target as HTMLElement).closest('button[data-sql]') as HTMLButtonElement | null;
+      if (!button) return;
+
+      const copied = await copyText(button.dataset.sql ?? '');
+      showToast(copied ? `Copied ${button.dataset.label ?? 'snippet'}` : 'Copy failed');
+    });
+  </script>
+</Base>

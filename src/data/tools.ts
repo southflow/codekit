@@ -1,4 +1,4 @@
-export type CategoryId = 'encoding' | 'encryption' | 'utilities' | 'color' | 'exchange' | 'text';
+export type CategoryId = 'encoding' | 'encryption' | 'utilities' | 'color' | 'exchange' | 'text' | 'database';
 
 export interface ToolMeta {
   slug: string;
@@ -237,6 +237,20 @@ export const categories: CategoryMeta[] = [
         slug: 'diff',
         name: 'Text Diff',
         description: 'Compare two texts line by line with word-level highlighting in a side-by-side or inline view.',
+      },
+    ],
+  },
+  {
+    id: 'database',
+    name: 'Database',
+    tagline: 'Common SQL and NoSQL commands for six mainstream databases.',
+    href: '/database/sql/',
+    tools: [
+      {
+        slug: 'sql',
+        name: 'Database Cheat Sheet',
+        description:
+          'Create, read, update and delete data with copy-ready commands for MySQL, PostgreSQL, SQLite, SQL Server, Oracle and MongoDB.',
       },
     ],
   },
