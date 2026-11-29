@@ -124,6 +124,11 @@ export const categories: CategoryMeta[] = [
         description: 'Convert XML to JSON and JSON to XML with attributes, arrays and validation.',
       },
       {
+        slug: 'base-converter',
+        name: 'Base Converter (2 / 4 / 8 / 10 / 16 / 32)',
+        description: 'Convert numbers between binary, quaternary, octal, decimal, hexadecimal and base-32.',
+      },
+      {
         slug: 'timestamp',
         name: 'Timestamp Converter',
         description: 'Convert Unix timestamps to dates in any time zone and back.',

@@ -1,0 +1,144 @@
+---
+import Base from '../../layouts/Base.astro';
+import ToolShell from '../../components/ToolShell.astro';
+---
+
+<Base
+  title="Base Converter (2 / 4 / 8 / 10 / 16 / 32)"
+  description="Convert numbers between binary, quaternary, octal, decimal, hexadecimal and base-32, with arbitrary-precision integers."
+>
+  <ToolShell
+    title="Base Converter"
+    description="Convert a number between binary (2), quaternary (4), octal (8), decimal (10), hexadecimal (16) and base-32. Handles arbitrarily large integers."
+    category="utilities"
+    categoryName="Utilities"
+  >
+    <div class="grid grid-cols-1 gap-4 sm:grid-cols-3">
+      <div class="sm:col-span-2">
+        <label class="label" for="value">Value</label>
+        <input
+          id="value"
+          type="text"
+          value="255"
+          autocomplete="off"
+          spellcheck="false"
+          class="input-inline w-full font-mono text-base"
+          placeholder="Enter a number…" />
+      </div>
+      <div>
+        <label class="label" for="base">Input base</label>
+        <select id="base" class="input-inline w-full">
+          <option value="2">2 · Binary</option>
+          <option value="4">4 · Quaternary</option>
+          <option value="8">8 · Octal</option>
+          <option value="10" selected>10 · Decimal</option>
+          <option value="16">16 · Hexadecimal</option>
+          <option value="32">32 · Base-32</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="mt-3 flex items-center justify-between">
+      <span class="label mb-0">Conversions</span>
+      <button id="clear" type="button" class="text-xs font-medium text-slate-500 hover:text-slate-900">Clear</button>
+    </div>
+
+    <div id="results" class="mt-2 divide-y divide-slate-100 rounded-lg border border-slate-200 bg-white px-4"></div>
+    <p id="error" class="mt-2 text-sm text-red-600"></p>
+
+    <p class="mt-4 text-xs text-slate-400">
+      Digits above 9 use letters: hexadecimal uses A–F, base-32 uses A–V (case-insensitive on input). Only whole
+      integers are supported; a leading <span class="font-mono">-</span> produces a negative result.
+    </p>
+  </ToolShell>
+</Base>
+
+<script>
+  import { BASES, parseToBigInt, toBase } from '../../scripts/radix';
+
+  const LABELS: Record<number, string> = {
+    2: 'Binary',
+    4: 'Quaternary',
+    8: 'Octal',
+    10: 'Decimal',
+    16: 'Hexadecimal',
+    32: 'Base-32',
+  };
+
+  const valueInput = document.getElementById('value') as HTMLInputElement;
+  const baseSelect = document.getElementById('base') as HTMLSelectElement;
+  const results = document.getElementById('results') as HTMLElement;
+  const error = document.getElementById('error') as HTMLElement;
+
+  const render = () => {
+    error.textContent = '';
+    results.innerHTML = '';
+
+    const raw = valueInput.value;
+    if (!raw.trim()) {
+      const hint = document.createElement('p');
+      hint.className = 'py-3 text-sm text-slate-400';
+      hint.textContent = 'Enter a value to see conversions.';
+      results.append(hint);
+      return;
+    }
+
+    let value: bigint;
+    try {
+      value = parseToBigInt(raw, Number(baseSelect.value));
+    } catch (e) {
+      error.textContent = e instanceof Error ? e.message : 'Invalid input.';
+      return;
+    }
+
+    for (const base of BASES) {
+      const row = document.createElement('div');
+      row.className = 'flex flex-col gap-1 py-2.5 sm:flex-row sm:items-center sm:gap-4';
+
+      const label = document.createElement('span');
+      label.className = 'shrink-0 text-xs font-medium uppercase tracking-wide text-slate-500 sm:w-40';
+      label.textContent = `Base ${base} · ${LABELS[base]}`;
+
+      const output = document.createElement('code');
+      output.className = 'flex-1 break-all font-mono text-sm text-slate-800';
+      output.textContent = toBase(value, base);
+
+      const copy = document.createElement('button');
+      copy.type = 'button';
+      copy.className = 'shrink-0 self-start text-xs font-medium text-slate-500 hover:text-slate-900 sm:self-auto';
+      copy.textContent = 'Copy';
+      copy.dataset.copy = output.textContent;
+
+      row.append(label, output, copy);
+      results.append(row);
+    }
+  };
+
+  results.addEventListener('click', async (event) => {
+    const button = (event.target as HTMLElement).closest('button[data-copy]') as HTMLButtonElement | null;
+    if (!button) return;
+    const text = button.dataset.copy ?? '';
+    if (!text) return;
+    const original = button.textContent;
+    try {
+      await navigator.clipboard.writeText(text);
+      button.textContent = 'Copied';
+    } catch {
+      button.textContent = 'Copy failed';
+    }
+    setTimeout(() => {
+      button.textContent = original;
+    }, 1200);
+  });
+
+  valueInput.addEventListener('input', render);
+  baseSelect.addEventListener('change', render);
+
+  document.getElementById('clear')?.addEventListener('click', () => {
+    valueInput.value = '';
+    render();
+    valueInput.focus();
+  });
+
+  render();
+</script>
