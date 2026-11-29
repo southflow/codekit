@@ -7,13 +7,30 @@ interface Props {
 }
 
 const { title, description, category, categoryName } = Astro.props;
+
+const breadcrumbSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'BreadcrumbList',
+  itemListElement: [
+    { '@type': 'ListItem', position: 1, name: 'Home', item: new URL('/', Astro.site).href },
+    {
+      '@type': 'ListItem',
+      position: 2,
+      name: categoryName,
+      item: new URL(`/${category}/`, Astro.site).href,
+    },
+    { '@type': 'ListItem', position: 3, name: title },
+  ],
+};
 ---
+
+<script type="application/ld+json" set:html={JSON.stringify(breadcrumbSchema)} />
 
 <div class="mx-auto max-w-3xl px-6 py-10">
   <nav class="flex items-center gap-2 text-sm text-slate-500">
     <a href="/" class="hover:text-slate-900">Home</a>
     <span>/</span>
-    <a href={`/${category}`} class="hover:text-slate-900">{categoryName}</a>
+    <a href={`/${category}/`} class="hover:text-slate-900">{categoryName}</a>
     <span>/</span>
     <span class="text-slate-700">{title}</span>
   </nav>

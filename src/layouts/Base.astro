@@ -15,6 +15,14 @@ const {
 const year = new Date().getFullYear();
 const path = Astro.url.pathname;
 const documentTitle = title === 'CodeKit' ? title : `${title} · CodeKit`;
+const canonical = new URL(path, Astro.site);
+const websiteSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'WebSite',
+  name: 'CodeKit',
+  url: Astro.site?.href,
+  description,
+};
 ---
 
 <!doctype html>
@@ -24,7 +32,19 @@ const documentTitle = title === 'CodeKit' ? title : `${title} · CodeKit`;
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{documentTitle}</title>
     <meta name="description" content={description} />
-    <link rel="canonical" href={new URL(path, Astro.site).href} />
+    <link rel="canonical" href={canonical.href} />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="CodeKit" />
+    <meta property="og:title" content={documentTitle} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical.href} />
+    <meta name="twitter:card" content="summary" />
+    <meta name="twitter:title" content={documentTitle} />
+    <meta name="twitter:description" content={description} />
+
+    <script type="application/ld+json" set:html={JSON.stringify(websiteSchema)} />
   </head>
   <body class="flex min-h-screen flex-col bg-slate-50 text-slate-900 antialiased">
     <header class="border-b border-slate-200 bg-white">
@@ -33,10 +53,10 @@ const documentTitle = title === 'CodeKit' ? title : `${title} · CodeKit`;
         <nav class="flex items-center gap-1 text-sm">
           {
             categories.map((category) => {
-              const active = path === `/${category.id}` || path.startsWith(`/${category.id}/`);
+              const active = path.startsWith(`/${category.id}/`);
               return (
                 <a
-                  href={`/${category.id}`}
+                  href={`/${category.id}/`}
                   class:list={[
                     'rounded-md px-3 py-1.5 font-medium transition',
                     active ? 'bg-slate-100 text-slate-900' : 'text-slate-600 hover:text-slate-900',
