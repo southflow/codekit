@@ -190,6 +190,11 @@ export const categories: CategoryMeta[] = [
         name: 'Web Safe Colors',
         description: 'Browse web-safe colors by family with hex and RGB values, including earth, soft and grayscale sets.',
       },
+      {
+        slug: 'color-selector',
+        name: 'Web Color Selector',
+        description: 'Pick a CSS named color from circular swatches and preview it full width with names, hex and RGB.',
+      },
     ],
   },
 ];
