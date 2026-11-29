@@ -26,7 +26,7 @@ import ToolShell from '../../components/ToolShell.astro';
 
       <div class="flex flex-wrap items-center justify-center gap-2 pt-4 text-sm">
         <label for="timezone" class="text-slate-600">Time zone</label>
-        <select id="timezone" class="input-inline w-64">
+        <select id="timezone" class="input-inline w-64" autocomplete="off">
           <option value="Europe/London" selected>Europe/London (UK)</option>
           <option value="local">Local time zone</option>
           <optgroup label="UTC">
@@ -281,6 +281,8 @@ import ToolShell from '../../components/ToolShell.astro';
     convertParts();
   });
 
+  // Enforce the UK default even when the browser restores a previous selection.
+  zoneSelect.value = 'Europe/London';
   tsInput.value = String(Math.floor(Date.now() / 1000));
   fillFromNow();
   updateLive();
