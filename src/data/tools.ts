@@ -103,6 +103,26 @@ export const categories: CategoryMeta[] = [
         name: 'UUID Generator',
         description: 'Generate UUIDs in different formats and custom lengths.',
       },
+      {
+        slug: 'qr-code',
+        name: 'QR Code Generator',
+        description: 'Turn text or a URL into a downloadable QR code PNG.',
+      },
+      {
+        slug: 'calculator',
+        name: 'Calculator',
+        description: 'A scientific calculator with trig, logs, powers and constants.',
+      },
+      {
+        slug: 'unit-converter',
+        name: 'Unit Converter',
+        description: 'Convert length, weight, temperature, area, volume and more.',
+      },
+      {
+        slug: 'password-generator',
+        name: 'Password Generator',
+        description: 'Generate strong random passwords with a custom length.',
+      },
     ],
   },
 ];

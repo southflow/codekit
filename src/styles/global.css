@@ -52,4 +52,17 @@
   .btn-xs {
     @apply inline-flex items-center justify-center rounded-md border border-slate-300 bg-white px-3 py-1 text-xs font-medium text-slate-600 transition hover:border-slate-400 hover:text-slate-900 disabled:cursor-not-allowed disabled:opacity-40;
   }
+
+  .calc-key {
+    @apply rounded-lg border border-slate-300 bg-white px-2 py-3 text-center font-mono text-base font-medium text-slate-700 transition hover:border-slate-400 hover:bg-slate-100 active:scale-95 sm:text-lg;
+  }
+  .calc-num {
+    @apply text-slate-900;
+  }
+  .calc-op {
+    @apply bg-slate-100 text-slate-700;
+  }
+  .calc-eq {
+    @apply bg-slate-900 text-white hover:bg-slate-700;
+  }
 }

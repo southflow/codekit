@@ -1,0 +1,200 @@
+---
+import Base from '../../layouts/Base.astro';
+import ToolShell from '../../components/ToolShell.astro';
+---
+
+<Base
+  title="Calculator"
+  description="A scientific calculator with trig, logarithms, powers, factorials and constants — works offline in your browser."
+>
+  <ToolShell
+    title="Calculator"
+    description="A scientific calculator that supports basic arithmetic, trigonometry, logarithms, powers, factorials and constants. Type or click — the result updates live."
+    category="utilities"
+    categoryName="Utilities"
+  >
+    <div class="rounded-xl border border-slate-200 bg-slate-50 p-4">
+      <div class="flex items-center justify-between">
+        <div class="flex items-center gap-1 rounded-lg border border-slate-300 bg-white p-0.5 text-xs">
+          <button id="deg" type="button" class="calc-angle rounded-md px-2 py-1 font-medium text-slate-900">DEG</button>
+          <button id="rad" type="button" class="calc-angle rounded-md px-2 py-1 font-medium text-slate-400">RAD</button>
+        </div>
+        <button id="clear" type="button" class="text-xs font-medium text-slate-500 hover:text-slate-900">Clear</button>
+      </div>
+
+      <input
+        id="expr"
+        type="text"
+        inputmode="text"
+        autocomplete="off"
+        spellcheck="false"
+        class="mt-3 w-full bg-transparent text-right font-mono text-3xl text-slate-900 focus:outline-none"
+        placeholder="0"
+      />
+      <div id="result" class="mt-1 min-h-[1.5rem] text-right font-mono text-lg text-slate-500"></div>
+    </div>
+
+    <div class="mt-4 grid grid-cols-5 gap-2 sm:grid-cols-6">
+      <!-- Scientific functions -->
+      <button type="button" class="calc-key" data-insert="sin(">sin</button>
+      <button type="button" class="calc-key" data-insert="cos(">cos</button>
+      <button type="button" class="calc-key" data-insert="tan(">tan</button>
+      <button type="button" class="calc-key" data-insert="log(">log</button>
+      <button type="button" class="calc-key" data-insert="ln(">ln</button>
+      <button type="button" class="calc-key" data-insert="sqrt(">√</button>
+
+      <button type="button" class="calc-key" data-insert="asin(">sin⁻¹</button>
+      <button type="button" class="calc-key" data-insert="acos(">cos⁻¹</button>
+      <button type="button" class="calc-key" data-insert="atan(">tan⁻¹</button>
+      <button type="button" class="calc-key" data-insert="^">xʸ</button>
+      <button type="button" class="calc-key" data-action="square">x²</button>
+      <button type="button" class="calc-key" data-insert="!">n!</button>
+
+      <button type="button" class="calc-key" data-insert="pi">π</button>
+      <button type="button" class="calc-key" data-insert="e">e</button>
+      <button type="button" class="calc-key" data-insert="(">(</button>
+      <button type="button" class="calc-key" data-insert=")">)</button>
+      <button type="button" class="calc-key" data-insert="%">mod</button>
+      <button type="button" class="calc-key" data-action="backspace">⌫</button>
+
+      <!-- Number pad -->
+      <button type="button" class="calc-key calc-num" data-insert="7">7</button>
+      <button type="button" class="calc-key calc-num" data-insert="8">8</button>
+      <button type="button" class="calc-key calc-num" data-insert="9">9</button>
+      <button type="button" class="calc-key calc-op" data-insert="/">÷</button>
+      <button type="button" class="calc-key calc-op" data-insert="*">×</button>
+      <button type="button" class="calc-key calc-op" data-action="backspace">⌫</button>
+
+      <button type="button" class="calc-key calc-num" data-insert="4">4</button>
+      <button type="button" class="calc-key calc-num" data-insert="5">5</button>
+      <button type="button" class="calc-key calc-num" data-insert="6">6</button>
+      <button type="button" class="calc-key calc-op" data-insert="-">−</button>
+      <button type="button" class="calc-key calc-num" data-insert="1">1</button>
+      <button type="button" class="calc-key calc-num" data-insert="2">2</button>
+
+      <button type="button" class="calc-key calc-num" data-insert="3">3</button>
+      <button type="button" class="calc-key calc-op" data-insert="+">+</button>
+      <button type="button" class="calc-key calc-num" data-insert="0">0</button>
+      <button type="button" class="calc-key calc-num" data-insert=".">.</button>
+      <button type="button" class="calc-key calc-eq col-span-2" data-action="equals">=</button>
+    </div>
+
+    <p class="mt-4 text-xs text-slate-400">
+      Tip: type directly or use the buttons. Implicit multiplication is supported (try <span class="font-mono">2pi</span> or <span class="font-mono">2(3+4)</span>).
+    </p>
+  </ToolShell>
+</Base>
+
+<script>
+  import { evaluate, formatNumber } from '../../scripts/calculator';
+
+  const expr = document.getElementById('expr') as HTMLInputElement;
+  const result = document.getElementById('result') as HTMLElement;
+  const degBtn = document.getElementById('deg') as HTMLButtonElement;
+  const radBtn = document.getElementById('rad') as HTMLButtonElement;
+
+  let useDeg = true;
+
+  // Append enough closing parentheses to balance the expression.
+  const balanced = (s: string): string => {
+    let depth = 0;
+    for (const ch of s) {
+      if (ch === '(') depth++;
+      else if (ch === ')') depth = Math.max(0, depth - 1);
+    }
+    return s + ')'.repeat(depth);
+  };
+
+  const compute = () => {
+    const raw = expr.value.trim();
+    if (!raw) {
+      result.textContent = '';
+      return;
+    }
+    try {
+      const value = evaluate(balanced(raw), useDeg);
+      result.textContent = `= ${formatNumber(value)}`;
+    } catch {
+      result.textContent = '';
+    }
+  };
+
+  const insert = (text: string) => {
+    const start = expr.selectionStart ?? expr.value.length;
+    const end = expr.selectionEnd ?? expr.value.length;
+    expr.value = expr.value.slice(0, start) + text + expr.value.slice(end);
+    const pos = start + text.length;
+    expr.focus();
+    expr.setSelectionRange(pos, pos);
+    compute();
+  };
+
+  const square = () => insert('^2');
+
+  const backspace = () => {
+    const start = expr.selectionStart ?? expr.value.length;
+    const end = expr.selectionEnd ?? expr.value.length;
+    if (start !== end) {
+      expr.value = expr.value.slice(0, start) + expr.value.slice(end);
+      expr.setSelectionRange(start, start);
+    } else if (start > 0) {
+      expr.value = expr.value.slice(0, start - 1) + expr.value.slice(start);
+      expr.setSelectionRange(start - 1, start - 1);
+    }
+    compute();
+  };
+
+  const equals = () => {
+    const raw = expr.value.trim();
+    if (!raw) return;
+    try {
+      const value = evaluate(balanced(raw), useDeg);
+      const formatted = formatNumber(value);
+      expr.value = formatted;
+      result.textContent = '';
+    } catch (e) {
+      result.textContent = e instanceof Error ? e.message : 'Error';
+    }
+  };
+
+  document.querySelectorAll<HTMLButtonElement>('.calc-key').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const ins = btn.dataset.insert;
+      const action = btn.dataset.action;
+      if (ins !== undefined) insert(ins);
+      else if (action === 'square') square();
+      else if (action === 'backspace') backspace();
+      else if (action === 'equals') equals();
+    });
+  });
+
+  document.getElementById('clear')?.addEventListener('click', () => {
+    expr.value = '';
+    result.textContent = '';
+    expr.focus();
+  });
+
+  const setAngle = (deg: boolean) => {
+    useDeg = deg;
+    degBtn.classList.toggle('text-slate-900', deg);
+    degBtn.classList.toggle('text-slate-400', !deg);
+    degBtn.classList.toggle('bg-slate-100', deg);
+    radBtn.classList.toggle('text-slate-900', !deg);
+    radBtn.classList.toggle('text-slate-400', deg);
+    radBtn.classList.toggle('bg-slate-100', !deg);
+    compute();
+  };
+
+  degBtn.addEventListener('click', () => setAngle(true));
+  radBtn.addEventListener('click', () => setAngle(false));
+
+  expr.addEventListener('input', compute);
+  expr.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter') {
+      e.preventDefault();
+      equals();
+    }
+  });
+
+  setAngle(true);
+</script>

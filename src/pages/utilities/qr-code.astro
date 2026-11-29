@@ -1,0 +1,135 @@
+---
+import Base from '../../layouts/Base.astro';
+import ToolShell from '../../components/ToolShell.astro';
+---
+
+<Base
+  title="QR Code Generator"
+  description="Create a QR code from any text or URL. Pick size and error-correction level, then download a PNG."
+>
+  <ToolShell
+    title="QR Code Generator"
+    description="Turn any text or URL into a scannable QR code. Adjust the size and error-correction level, then download a PNG — all generated locally in your browser."
+    category="utilities"
+    categoryName="Utilities"
+  >
+    <label class="label" for="text">Content</label>
+    <textarea
+      id="text"
+      class="field"
+      rows="4"
+      maxlength="4000"
+      spellcheck="false"
+      placeholder="Type a URL or any text…"
+    ></textarea>
+
+    <div class="mt-5 grid grid-cols-1 gap-4 sm:grid-cols-3">
+      <div>
+        <label class="label" for="size">Size (px)</label>
+        <select id="size" class="input-inline w-full">
+          <option value="128">128</option>
+          <option value="256" selected>256</option>
+          <option value="512">512</option>
+        </select>
+      </div>
+      <div>
+        <label class="label" for="ecl">Error correction</label>
+        <select id="ecl" class="input-inline w-full">
+          <option value="L">L (7%)</option>
+          <option value="M" selected>M (15%)</option>
+          <option value="Q">Q (25%)</option>
+          <option value="H">H (30%)</option>
+        </select>
+      </div>
+      <div>
+        <label class="label" for="margin">Margin (modules)</label>
+        <input id="margin" type="number" min="0" max="20" value="4" class="input-inline w-full" />
+      </div>
+    </div>
+
+    <div class="mt-5 flex items-center justify-between">
+      <span class="label mb-0">Preview</span>
+      <div class="flex items-center gap-3">
+        <button id="copy-img" type="button" class="text-xs font-medium text-slate-500 hover:text-slate-900">Copy image</button>
+        <a id="download" class="text-xs font-medium text-slate-500 hover:text-slate-900" download="qrcode.png">Download PNG</a>
+      </div>
+    </div>
+
+    <div class="mt-2 flex min-h-[260px] items-center justify-center rounded-lg border border-slate-200 bg-slate-50 p-4">
+      <img id="qr" alt="Generated QR code" class="hidden max-h-[320px] max-w-full" />
+      <span id="placeholder" class="text-sm text-slate-400">Enter text to generate a QR code.</span>
+    </div>
+
+    <p id="error" class="mt-3 text-sm text-red-600"></p>
+
+    <p class="mt-4 text-xs text-slate-400">
+      Higher error correction makes the QR code more resilient to damage but stores less data.
+      Very long text may exceed the QR capacity — shorten the input if generation fails.
+    </p>
+  </ToolShell>
+</Base>
+
+<script>
+  import { bindCopy } from '../../scripts/ui';
+  import QRCode from 'qrcode';
+
+  const text = document.getElementById('text') as HTMLTextAreaElement;
+  const size = document.getElementById('size') as HTMLSelectElement;
+  const ecl = document.getElementById('ecl') as HTMLSelectElement;
+  const margin = document.getElementById('margin') as HTMLInputElement;
+  const img = document.getElementById('qr') as HTMLImageElement;
+  const placeholder = document.getElementById('placeholder') as HTMLElement;
+  const download = document.getElementById('download') as HTMLAnchorElement;
+  const error = document.getElementById('error') as HTMLElement;
+
+  let timer: number | undefined;
+
+  const generate = async () => {
+    const value = text.value;
+    if (!value.trim()) {
+      img.src = '';
+      img.classList.add('hidden');
+      placeholder.classList.remove('hidden');
+      download.removeAttribute('href');
+      error.textContent = '';
+      return;
+    }
+    try {
+      const dataUrl = await QRCode.toDataURL(value, {
+        width: Number(size.value),
+        margin: Math.min(20, Math.max(0, Number(margin.value) || 0)),
+        errorCorrectionLevel: ecl.value as 'L' | 'M' | 'Q' | 'H',
+      });
+      img.src = dataUrl;
+      img.classList.remove('hidden');
+      placeholder.classList.add('hidden');
+      download.href = dataUrl;
+      error.textContent = '';
+    } catch (e) {
+      error.textContent = 'Could not generate QR code — the input is too long or invalid.';
+      img.classList.add('hidden');
+      placeholder.classList.remove('hidden');
+    }
+  };
+
+  const schedule = () => {
+    window.clearTimeout(timer);
+    timer = window.setTimeout(generate, 300);
+  };
+
+  text.addEventListener('input', schedule);
+  size.addEventListener('change', generate);
+  ecl.addEventListener('change', generate);
+  margin.addEventListener('input', schedule);
+
+  document.getElementById('copy-img')?.addEventListener('click', async () => {
+    if (!img.src) return;
+    try {
+      const blob = await (await fetch(img.src)).blob();
+      await navigator.clipboard.write([new ClipboardItem({ [blob.type]: blob })]);
+    } catch {
+      // Clipboard API may be unavailable; fall back to downloading.
+      download.click();
+    }
+  });
+</script>
