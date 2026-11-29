@@ -55,6 +55,11 @@ export const categories: CategoryMeta[] = [
         description: 'Encode text to hex bytes or decode hex back, with UTF-8, GB2312, GBK, Big5 and more.',
       },
       {
+        slug: 'html-url',
+        name: 'HTML + URL Encode / Decode',
+        description: 'HTML-escape text and encode URL addresses, including non-ASCII characters, then decode back.',
+      },
+      {
         slug: 'base-encoders',
         name: 'Base58 / 62 / 85 / 91 / 100',
         description: 'Encode and decode text with Base58, Base62, Base85, Base91 and Base100 (emoji).',
