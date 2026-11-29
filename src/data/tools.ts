@@ -170,6 +170,11 @@ export const categories: CategoryMeta[] = [
         name: 'Password Generator',
         description: 'Generate strong random passwords with a custom length.',
       },
+      {
+        slug: 'token-generator',
+        name: 'Token Generator',
+        description: 'Generate random tokens with custom character sets and a length from 1 to 1024.',
+      },
     ],
   },
   {

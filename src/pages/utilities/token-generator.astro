@@ -1,0 +1,122 @@
+---
+import Base from '../../layouts/Base.astro';
+import ToolShell from '../../components/ToolShell.astro';
+---
+
+<Base
+  title="Token Generator"
+  description="Generate random tokens with uppercase, lowercase, numbers and/or symbols. Custom length from 1 to 1024 characters, generated locally in your browser."
+>
+  <ToolShell
+    category="utilities"
+    categoryName="Utilities"
+    title="Token Generator"
+    description="Generate random string with the chars you want, uppercase or lowercase letters, numbers and/or symbols."
+  >
+    <div class="space-y-5">
+      <div class="grid gap-3 sm:grid-cols-2">
+        <label class="flex cursor-pointer items-center justify-between gap-3 rounded-lg border border-slate-200 bg-white px-4 py-3">
+          <span class="text-sm text-slate-700">Uppercase (ABC...)</span>
+          <input id="uppercase" type="checkbox" class="peer sr-only" checked />
+          <span
+            class="relative h-6 w-11 shrink-0 rounded-full bg-slate-300 transition after:absolute after:left-0.5 after:top-0.5 after:h-5 after:w-5 after:rounded-full after:bg-white after:transition peer-checked:bg-slate-900 peer-checked:after:translate-x-5"
+          ></span>
+        </label>
+        <label class="flex cursor-pointer items-center justify-between gap-3 rounded-lg border border-slate-200 bg-white px-4 py-3">
+          <span class="text-sm text-slate-700">Lowercase (abc...)</span>
+          <input id="lowercase" type="checkbox" class="peer sr-only" checked />
+          <span
+            class="relative h-6 w-11 shrink-0 rounded-full bg-slate-300 transition after:absolute after:left-0.5 after:top-0.5 after:h-5 after:w-5 after:rounded-full after:bg-white after:transition peer-checked:bg-slate-900 peer-checked:after:translate-x-5"
+          ></span>
+        </label>
+        <label class="flex cursor-pointer items-center justify-between gap-3 rounded-lg border border-slate-200 bg-white px-4 py-3">
+          <span class="text-sm text-slate-700">Numbers (123...)</span>
+          <input id="numbers" type="checkbox" class="peer sr-only" checked />
+          <span
+            class="relative h-6 w-11 shrink-0 rounded-full bg-slate-300 transition after:absolute after:left-0.5 after:top-0.5 after:h-5 after:w-5 after:rounded-full after:bg-white after:transition peer-checked:bg-slate-900 peer-checked:after:translate-x-5"
+          ></span>
+        </label>
+        <label class="flex cursor-pointer items-center justify-between gap-3 rounded-lg border border-slate-200 bg-white px-4 py-3">
+          <span class="text-sm text-slate-700">Symbols (!-;...)</span>
+          <input id="symbols" type="checkbox" class="peer sr-only" />
+          <span
+            class="relative h-6 w-11 shrink-0 rounded-full bg-slate-300 transition after:absolute after:left-0.5 after:top-0.5 after:h-5 after:w-5 after:rounded-full after:bg-white after:transition peer-checked:bg-slate-900 peer-checked:after:translate-x-5"
+          ></span>
+        </label>
+      </div>
+
+      <div>
+        <div class="flex items-center justify-between">
+          <label for="length" class="label">Length</label>
+          <span id="length-value" class="font-mono text-sm text-slate-600">64</span>
+        </div>
+        <input id="length" type="range" min="1" max="1024" value="64" class="mt-2 w-full accent-slate-900" />
+        <div class="mt-1 flex justify-between text-xs text-slate-400">
+          <span>1</span>
+          <span>1024</span>
+        </div>
+      </div>
+
+      <div>
+        <label for="token" class="label">Token</label>
+        <textarea id="token" class="field font-mono text-sm" rows="4" readonly></textarea>
+      </div>
+
+      <p id="hint" class="hidden text-sm text-amber-600">Enable at least one character set to generate a token.</p>
+
+      <div class="flex gap-2">
+        <button id="copy" class="btn" type="button">Copy</button>
+        <button id="refresh" class="btn-ghost" type="button">Refresh</button>
+      </div>
+    </div>
+  </ToolShell>
+
+  <script>
+    import { generateToken } from '../../scripts/token-generator';
+    import { bindCopy } from '../../scripts/ui';
+
+    const tokenEl = document.getElementById('token') as HTMLTextAreaElement;
+    const lengthEl = document.getElementById('length') as HTMLInputElement;
+    const lengthValue = document.getElementById('length-value') as HTMLElement;
+    const hint = document.getElementById('hint') as HTMLElement;
+    const uppercaseEl = document.getElementById('uppercase') as HTMLInputElement;
+    const lowercaseEl = document.getElementById('lowercase') as HTMLInputElement;
+    const numbersEl = document.getElementById('numbers') as HTMLInputElement;
+    const symbolsEl = document.getElementById('symbols') as HTMLInputElement;
+
+    const regenerate = () => {
+      const anySet = uppercaseEl.checked || lowercaseEl.checked || numbersEl.checked || symbolsEl.checked;
+      hint.classList.toggle('hidden', anySet);
+      tokenEl.value = anySet
+        ? generateToken(Number(lengthEl.value), {
+            uppercase: uppercaseEl.checked,
+            lowercase: lowercaseEl.checked,
+            numbers: numbersEl.checked,
+            symbols: symbolsEl.checked,
+          })
+        : '';
+    };
+
+    // Toggling a character set refreshes the token twice so the change is visible.
+    let toggleTimer: number | undefined;
+    const onToggle = () => {
+      regenerate();
+      window.clearTimeout(toggleTimer);
+      toggleTimer = window.setTimeout(regenerate, 150);
+    };
+
+    for (const el of [uppercaseEl, lowercaseEl, numbersEl, symbolsEl]) {
+      el.addEventListener('change', onToggle);
+    }
+
+    lengthEl.addEventListener('input', () => {
+      lengthValue.textContent = lengthEl.value;
+      regenerate();
+    });
+
+    document.getElementById('refresh')?.addEventListener('click', regenerate);
+    bindCopy('copy', () => tokenEl.value);
+
+    regenerate();
+  </script>
+</Base>
