@@ -50,6 +50,11 @@ export const categories: CategoryMeta[] = [
         description: 'Convert native text to ASCII Unicode escapes and back, keeping letters and digits if you like.',
       },
       {
+        slug: 'hex',
+        name: 'Hex Encode / Decode',
+        description: 'Encode text to hex bytes or decode hex back, with UTF-8, GB2312, GBK, Big5 and more.',
+      },
+      {
         slug: 'base-encoders',
         name: 'Base58 / 62 / 85 / 91 / 100',
         description: 'Encode and decode text with Base58, Base62, Base85, Base91 and Base100 (emoji).',
