@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630">
+  <rect width="1200" height="630" fill="#0f172a" />
+
+  <path d="M116 104l-32 46 32 46" fill="none" stroke="#0FDC78" stroke-width="14" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M180 104l32 46-32 46" fill="none" stroke="#ffffff" stroke-width="14" stroke-linecap="round" stroke-linejoin="round" />
+
+  <text x="80" y="316" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="104" font-weight="700" fill="#f8fafc">CodeKit</text>
+  <text x="84" y="380" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="34" fill="#94a3b8">Encoding, encryption and everyday developer tools</text>
+
+  <rect x="80" y="438" width="184" height="60" rx="30" fill="none" stroke="#334155" stroke-width="2" />
+  <text x="108" y="477" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="26" fill="#e2e8f0">Encoding</text>
+
+  <rect x="284" y="438" width="204" height="60" rx="30" fill="none" stroke="#334155" stroke-width="2" />
+  <text x="312" y="477" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="26" fill="#e2e8f0">Encryption</text>
+
+  <rect x="508" y="438" width="176" height="60" rx="30" fill="none" stroke="#334155" stroke-width="2" />
+  <text x="536" y="477" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="26" fill="#e2e8f0">Utilities</text>
+
+  <text x="80" y="576" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="24" fill="#64748b">tool.codekit.uk</text>
+</svg>

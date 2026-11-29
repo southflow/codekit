@@ -16,6 +16,7 @@ const year = new Date().getFullYear();
 const path = Astro.url.pathname;
 const documentTitle = title === 'CodeKit' ? title : `${title} · CodeKit`;
 const canonical = new URL(path, Astro.site);
+const socialImage = new URL('/og.png', Astro.site).href;
 const websiteSchema = {
   '@context': 'https://schema.org',
   '@type': 'WebSite',
@@ -40,9 +41,14 @@ const websiteSchema = {
     <meta property="og:title" content={documentTitle} />
     <meta property="og:description" content={description} />
     <meta property="og:url" content={canonical.href} />
-    <meta name="twitter:card" content="summary" />
+    <meta property="og:image" content={socialImage} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="CodeKit — encoding, encryption and everyday developer tools" />
+    <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content={documentTitle} />
     <meta name="twitter:description" content={description} />
+    <meta name="twitter:image" content={socialImage} />
 
     <script type="application/ld+json" set:html={JSON.stringify(websiteSchema)} />
   </head>
