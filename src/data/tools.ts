@@ -1,4 +1,4 @@
-export type CategoryId = 'encoding' | 'encryption' | 'utilities';
+export type CategoryId = 'encoding' | 'encryption' | 'utilities' | 'color';
 
 export interface ToolMeta {
   slug: string;
@@ -129,16 +129,6 @@ export const categories: CategoryMeta[] = [
         description: 'Convert numbers between binary, quaternary, octal, decimal, hexadecimal and base-32.',
       },
       {
-        slug: 'color-palette',
-        name: 'Online Color Palette',
-        description: 'Pick from an 18 × 12 color grid and preview any hex, rgb or hsl color code.',
-      },
-      {
-        slug: 'color-combinations',
-        name: 'Web Color Combinations',
-        description: 'Browse web color palettes grouped by primary hue and by mood, with one-click hex copy.',
-      },
-      {
         slug: 'timestamp',
         name: 'Timestamp Converter',
         description: 'Convert Unix timestamps to dates in any time zone and back.',
@@ -167,6 +157,23 @@ export const categories: CategoryMeta[] = [
         slug: 'password-generator',
         name: 'Password Generator',
         description: 'Generate strong random passwords with a custom length.',
+      },
+    ],
+  },
+  {
+    id: 'color',
+    name: 'Color',
+    tagline: 'Pick colors and explore ready-made web color palettes.',
+    tools: [
+      {
+        slug: 'color-palette',
+        name: 'Online Color Palette',
+        description: 'Pick from an 18 × 12 color grid and preview any hex, rgb or hsl color code.',
+      },
+      {
+        slug: 'color-combinations',
+        name: 'Web Color Combinations',
+        description: 'Browse web color palettes grouped by primary hue and by mood, with one-click hex copy.',
       },
     ],
   },
