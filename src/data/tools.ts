@@ -180,6 +180,11 @@ export const categories: CategoryMeta[] = [
         name: 'British & American Traditional Colors',
         description: 'Browse British Standard BS 381 and US FS 595C traditional colors with names, codes and hex values.',
       },
+      {
+        slug: 'image-picker',
+        name: 'Image Color Picker',
+        description: 'Upload an image to extract its dominant colors and a full palette, with click-to-copy hex values.',
+      },
     ],
   },
 ];
