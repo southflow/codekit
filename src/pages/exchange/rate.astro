@@ -1,0 +1,239 @@
+---
+import Base from '../../layouts/Base.astro';
+import ToolShell from '../../components/ToolShell.astro';
+---
+
+<Base
+  title="Currency Converter"
+  description="Convert between 30 major currencies and compare exchange rates from the European Central Bank."
+>
+  <ToolShell
+    title="Currency Converter"
+    description="Convert an amount between 30 major currencies and compare rates in one table. Rates come from the European Central Bank via Frankfurter and update on working days."
+    category="exchange"
+    categoryName="Exchange Rates"
+    wide
+  >
+    <div class="rounded-xl border border-slate-200 bg-white p-5">
+      <div class="grid gap-3 sm:grid-cols-[1fr_1fr_auto_1fr] sm:items-end">
+        <div>
+          <label class="label" for="amount">Amount</label>
+          <input id="amount" type="number" min="0" step="any" value="1" class="field" />
+        </div>
+        <div>
+          <label class="label" for="from">From</label>
+          <select id="from" class="field"></select>
+        </div>
+        <button
+          id="swap"
+          type="button"
+          class="btn-ghost h-11 w-full sm:w-auto"
+          title="Swap currencies"
+          aria-label="Swap currencies"
+        >⇄</button>
+        <div>
+          <label class="label" for="to">To</label>
+          <select id="to" class="field"></select>
+        </div>
+      </div>
+
+      <div class="mt-5 rounded-lg bg-slate-50 p-4">
+        <div id="result" class="text-3xl font-semibold tracking-tight text-slate-900 sm:text-4xl">—</div>
+        <div id="rate-line" class="mt-1 text-sm text-slate-600"></div>
+        <div id="inverse-line" class="text-xs text-slate-400"></div>
+        <div id="updated" class="mt-2 text-xs text-slate-400"></div>
+      </div>
+    </div>
+
+    <div id="status" class="mt-4 text-sm text-slate-500">Loading exchange rates…</div>
+
+    <section class="mt-8">
+      <div class="flex flex-wrap items-baseline justify-between gap-2">
+        <h2 class="text-lg font-semibold text-slate-900">Compare rates</h2>
+        <span id="table-base" class="text-xs text-slate-400"></span>
+      </div>
+      <div class="mt-3 overflow-x-auto rounded-lg border border-slate-200 bg-white">
+        <table class="w-full text-sm">
+          <thead class="bg-slate-50 text-left text-xs uppercase tracking-wide text-slate-400">
+            <tr>
+              <th class="px-3 py-2 font-medium">Currency</th>
+              <th class="px-3 py-2 text-right font-medium">1 <span id="th-base">USD</span></th>
+              <th class="px-3 py-2 text-right font-medium">Amount</th>
+            </tr>
+          </thead>
+          <tbody id="rates-body"></tbody>
+        </table>
+      </div>
+      <p class="mt-3 text-xs text-slate-400">
+        Rates are indicative and provided by the European Central Bank via
+        <a href="https://frankfurter.dev/" class="underline underline-offset-2 hover:text-slate-600">Frankfurter</a>.
+        Updated on working days. Click a row to use that currency as the target.
+      </p>
+    </section>
+  </ToolShell>
+</Base>
+
+<script>
+  import { rateBetween, formatCurrency, formatRate } from '../../scripts/currency';
+
+  const API = 'https://api.frankfurter.dev/v1';
+
+  const amountInput = document.getElementById('amount') as HTMLInputElement;
+  const fromSelect = document.getElementById('from') as HTMLSelectElement;
+  const toSelect = document.getElementById('to') as HTMLSelectElement;
+  const swapButton = document.getElementById('swap') as HTMLButtonElement;
+  const resultEl = document.getElementById('result') as HTMLElement;
+  const rateLine = document.getElementById('rate-line') as HTMLElement;
+  const inverseLine = document.getElementById('inverse-line') as HTMLElement;
+  const updatedEl = document.getElementById('updated') as HTMLElement;
+  const statusEl = document.getElementById('status') as HTMLElement;
+  const tableBase = document.getElementById('table-base') as HTMLElement;
+  const thBase = document.getElementById('th-base') as HTMLElement;
+  const tableBody = document.getElementById('rates-body') as HTMLElement;
+
+  let rates: Record<string, number> = {};
+  let names: Record<string, string> = {};
+  let codes: string[] = [];
+  let rateDate = '';
+  let base = 'USD';
+  let target = 'EUR';
+  let amount = 1;
+
+  function readAmount(): number {
+    const parsed = Number(amountInput.value);
+    return Number.isFinite(parsed) && parsed >= 0 ? parsed : 0;
+  }
+
+  function fillSelect(select: HTMLSelectElement) {
+    select.replaceChildren(
+      ...codes.map((code) => {
+        const option = document.createElement('option');
+        option.value = code;
+        option.textContent = `${code} — ${names[code] ?? code}`;
+        return option;
+      }),
+    );
+  }
+
+  function renderTable() {
+    const fragment = document.createDocumentFragment();
+
+    for (const code of codes) {
+      if (code === base) continue;
+      const rate = rateBetween(rates, base, code);
+      if (rate === null) continue;
+
+      const row = document.createElement('tr');
+      row.className = `cursor-pointer border-t border-slate-100 hover:bg-slate-50${
+        code === target ? ' bg-slate-50' : ''
+      }`;
+      row.title = `Use ${code} as the target currency`;
+
+      const nameCell = document.createElement('td');
+      nameCell.className = 'px-3 py-2';
+      const codeEl = document.createElement('span');
+      codeEl.className = 'font-medium text-slate-900';
+      codeEl.textContent = code;
+      const nameEl = document.createElement('span');
+      nameEl.className = 'ml-2 hidden text-xs text-slate-500 sm:inline';
+      nameEl.textContent = names[code] ?? '';
+      nameCell.append(codeEl, nameEl);
+
+      const rateCell = document.createElement('td');
+      rateCell.className = 'px-3 py-2 text-right font-mono text-slate-600';
+      rateCell.textContent = formatRate(rate);
+
+      const amountCell = document.createElement('td');
+      amountCell.className = 'px-3 py-2 text-right font-mono text-slate-900';
+      amountCell.textContent = formatCurrency(amount * rate, code);
+
+      row.append(nameCell, rateCell, amountCell);
+      row.addEventListener('click', () => {
+        target = code;
+        toSelect.value = code;
+        render();
+      });
+      fragment.append(row);
+    }
+
+    tableBody.replaceChildren(fragment);
+  }
+
+  function render() {
+    if (!codes.length) return;
+
+    amount = readAmount();
+    const rate = rateBetween(rates, base, target);
+    if (rate === null) return;
+
+    resultEl.textContent = formatCurrency(amount * rate, target);
+    rateLine.textContent = `1 ${base} = ${formatRate(rate)} ${target}`;
+    inverseLine.textContent = `1 ${target} = ${formatRate(1 / rate)} ${base}`;
+    updatedEl.textContent = `Rates as of ${rateDate} · ECB via Frankfurter`;
+    tableBase.textContent = `1 ${base} equals`;
+    thBase.textContent = base;
+    renderTable();
+  }
+
+  async function loadRates() {
+    statusEl.hidden = false;
+    statusEl.textContent = 'Loading exchange rates…';
+
+    try {
+      const [latestResponse, namesResponse] = await Promise.all([
+        fetch(`${API}/latest?base=USD`),
+        fetch(`${API}/currencies`),
+      ]);
+      if (!latestResponse.ok || !namesResponse.ok) throw new Error('Request failed');
+
+      const latest = (await latestResponse.json()) as {
+        date: string;
+        rates: Record<string, number>;
+      };
+      names = (await namesResponse.json()) as Record<string, string>;
+      if (!names.USD) names.USD = 'United States Dollar';
+
+      rates = { ...latest.rates, USD: 1 };
+      rateDate = latest.date;
+      codes = Object.keys(names).sort((a, b) =>
+        (names[a] ?? a).localeCompare(names[b] ?? b),
+      );
+
+      fillSelect(fromSelect);
+      fillSelect(toSelect);
+      base = 'USD';
+      target = names.EUR ? 'EUR' : (codes.find((code) => code !== base) ?? base);
+      fromSelect.value = base;
+      toSelect.value = target;
+
+      statusEl.hidden = true;
+      render();
+    } catch {
+      statusEl.replaceChildren(document.createTextNode('Could not load exchange rates. '));
+      const retry = document.createElement('button');
+      retry.type = 'button';
+      retry.className = 'btn-xs ml-1';
+      retry.textContent = 'Retry';
+      retry.addEventListener('click', loadRates);
+      statusEl.append(retry);
+    }
+  }
+
+  amountInput.addEventListener('input', render);
+  fromSelect.addEventListener('change', () => {
+    base = fromSelect.value;
+    render();
+  });
+  toSelect.addEventListener('change', () => {
+    target = toSelect.value;
+    render();
+  });
+  swapButton.addEventListener('click', () => {
+    [base, target] = [target, base];
+    fromSelect.value = base;
+    toSelect.value = target;
+    render();
+  });
+
+  loadRates();
+</script>

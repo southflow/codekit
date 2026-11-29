@@ -4,7 +4,7 @@ import Base from '../layouts/Base.astro';
 
 <Base
   title="Privacy Policy"
-  description="How CodeKit handles your data. All tools run locally in your browser — no uploads, no tracking, no advertising."
+  description="How CodeKit handles your data. Most tools run locally in your browser — no uploads, no tracking, no advertising."
 >
   <div class="mx-auto max-w-3xl px-6 py-12">
     <h1 class="text-3xl font-bold tracking-tight">Privacy Policy</h1>
@@ -20,10 +20,11 @@ import Base from '../layouts/Base.astro';
         <h2 class="text-lg font-semibold text-slate-900">1. Information we collect</h2>
         <p class="mt-2">
           CodeKit is a collection of free, browser-based developer tools. All processing — encoding, hashing,
-          encryption, unit conversion and so on — happens locally in your browser. The text or data you enter into
-          a tool is never uploaded to, stored on, or transmitted to our servers. We do not ask you to create an
-          account and we do not collect personal information such as your name or email address unless you choose
-          to contact us.
+          encryption, unit conversion and so on — happens locally in your browser. The only exception is the
+          Currency Converter, which downloads public exchange-rate data from a third-party API (see section 3);
+          the amount you enter is never sent. The text or data you enter into a tool is never uploaded to, stored
+          on, or transmitted to our servers. We do not ask you to create an account and we do not collect
+          personal information such as your name or email address unless you choose to contact us.
         </p>
       </section>
 
@@ -45,6 +46,13 @@ import Base from '../layouts/Base.astro';
           This processing is governed by
           <a href="https://www.cloudflare.com/privacypolicy/" class="text-slate-900 underline underline-offset-2 hover:text-slate-600">Cloudflare's privacy policy</a>
           and is outside our direct control. We do not receive or store any personal data from these logs ourselves.
+        </p>
+        <p class="mt-2">
+          The Currency Converter downloads reference rates from
+          <a href="https://frankfurter.dev/" class="text-slate-900 underline underline-offset-2 hover:text-slate-600">Frankfurter</a>
+          (api.frankfurter.dev), a free service that publishes European Central Bank data. The request contains
+          only the base currency code; neither the amount you enter nor any other input is sent. As with any web
+          request, Frankfurter can see your IP address when the rates are loaded.
         </p>
       </section>
 

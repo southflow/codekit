@@ -1,4 +1,4 @@
-export type CategoryId = 'encoding' | 'encryption' | 'utilities' | 'color' | 'text';
+export type CategoryId = 'encoding' | 'encryption' | 'utilities' | 'color' | 'exchange' | 'text';
 
 export interface ToolMeta {
   slug: string;
@@ -201,6 +201,19 @@ export const categories: CategoryMeta[] = [
         slug: 'hsv-picker',
         name: 'HSV Color Picker',
         description: 'Pick a color with hue presets, a brightness bar and a hue–saturation panel; read and look up hex, RGB and HSV.',
+      },
+    ],
+  },
+  {
+    id: 'exchange',
+    name: 'Exchange Rates',
+    tagline: 'Convert and compare currencies with daily ECB reference rates.',
+    href: '/exchange/rate/',
+    tools: [
+      {
+        slug: 'rate',
+        name: 'Currency Converter',
+        description: 'Convert between 30 major currencies and compare their rates in one table.',
       },
     ],
   },
