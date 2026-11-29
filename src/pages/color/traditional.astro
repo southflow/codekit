@@ -1,0 +1,98 @@
+---
+import Base from '../../layouts/Base.astro';
+import ToolShell from '../../components/ToolShell.astro';
+import { americanColors, britishColors } from '../../data/traditional-colors';
+
+const luminance = (hex: string) => {
+  const channel = (start: number) => {
+    const value = parseInt(hex.slice(start, start + 2), 16) / 255;
+    return value <= 0.03928 ? value / 12.92 : Math.pow((value + 0.055) / 1.055, 2.4);
+  };
+  return 0.2126 * channel(1) + 0.7152 * channel(3) + 0.0722 * channel(5);
+};
+
+const ink = (hex: string) => (luminance(hex) > 0.55 ? '#0f172a' : '#ffffff');
+
+const tabs = [
+  {
+    id: 'british',
+    label: 'British Traditional Colors',
+    caption: 'British Standard BS 381',
+    colors: britishColors,
+  },
+  {
+    id: 'american',
+    label: 'American Traditional Colors',
+    caption: 'US Federal Standard FS 595C',
+    colors: americanColors,
+  },
+];
+---
+
+<Base
+  title="British & American Traditional Colors"
+  description="Browse traditional British (BS 381) and American (FS 595C) colors with names, reference codes and hex values."
+>
+  <ToolShell
+    title="British & American Traditional Colors"
+    description="Traditional color charts for the UK and the US. Each swatch shows the color name, its reference code and hex value, filled with the corresponding color."
+    category="color"
+    categoryName="Color"
+  >
+    <div class="flex flex-wrap gap-2">
+      <button id="tab-british" type="button" class="btn">British Traditional Colors</button>
+      <button id="tab-american" type="button" class="btn-ghost">American Traditional Colors</button>
+    </div>
+
+    {
+      tabs.map((tab, index) => (
+        <section id={`panel-${tab.id}`} class={index === 0 ? 'mt-6' : 'mt-6 hidden'}>
+          <div class="flex flex-wrap items-baseline justify-between gap-2">
+            <h2 class="text-lg font-semibold text-slate-900">{tab.label}</h2>
+            <span class="text-xs text-slate-400">
+              {tab.caption} · {tab.colors.length} colors
+            </span>
+          </div>
+
+          <div class="mt-3 grid grid-cols-2 gap-2 sm:grid-cols-3 md:grid-cols-4">
+            {tab.colors.map((color) => (
+              <article
+                class="flex min-h-[92px] flex-col justify-between rounded-lg border border-black/10 p-3"
+                style={`background:${color.hex};color:${ink(color.hex)}`}
+                title={`${color.name} · ${color.code} · ${color.hex.toUpperCase()}`}
+              >
+                <span class="text-sm font-medium leading-snug">{color.name}</span>
+                <span class="mt-2 font-mono text-[11px] leading-tight opacity-80">
+                  {color.code} · {color.hex.toUpperCase()}
+                </span>
+              </article>
+            ))}
+          </div>
+        </section>
+      ))
+    }
+
+    <p class="mt-8 text-xs text-slate-400">
+      The British chart follows BS 381 and the American chart follows FS 595C. Hex values are approximate RGB
+      equivalents intended for on-screen use and may differ slightly from the printed standards.
+    </p>
+  </ToolShell>
+</Base>
+
+<script>
+  const britishTab = document.getElementById('tab-british') as HTMLButtonElement;
+  const americanTab = document.getElementById('tab-american') as HTMLButtonElement;
+  const britishPanel = document.getElementById('panel-british') as HTMLElement;
+  const americanPanel = document.getElementById('panel-american') as HTMLElement;
+
+  const setTab = (tab: 'british' | 'american') => {
+    const isBritish = tab === 'british';
+    britishTab.className = isBritish ? 'btn' : 'btn-ghost';
+    americanTab.className = isBritish ? 'btn-ghost' : 'btn';
+    britishPanel.classList.toggle('hidden', !isBritish);
+    americanPanel.classList.toggle('hidden', isBritish);
+  };
+
+  britishTab.addEventListener('click', () => setTab('british'));
+  americanTab.addEventListener('click', () => setTab('american'));
+</script>

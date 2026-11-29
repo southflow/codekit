@@ -175,6 +175,11 @@ export const categories: CategoryMeta[] = [
         name: 'Web Color Combinations',
         description: 'Browse web color palettes grouped by primary hue and by mood, with one-click hex copy.',
       },
+      {
+        slug: 'traditional',
+        name: 'British & American Traditional Colors',
+        description: 'Browse British Standard BS 381 and US FS 595C traditional colors with names, codes and hex values.',
+      },
     ],
   },
 ];
