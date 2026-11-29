@@ -108,6 +108,11 @@ export const categories: CategoryMeta[] = [
         name: 'Hill Cipher',
         description: 'Encrypt and decrypt A–Z text with a 2×2 Hill key matrix.',
       },
+      {
+        slug: 'rsa-key-pair',
+        name: 'RSA Key Pair Generator',
+        description: 'Generate a random RSA public/private PEM key pair with a custom key size.',
+      },
     ],
   },
   {

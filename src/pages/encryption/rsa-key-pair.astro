@@ -1,0 +1,129 @@
+---
+import Base from '../../layouts/Base.astro';
+import ToolShell from '../../components/ToolShell.astro';
+---
+
+<Base
+  title="RSA Key Pair Generator"
+  description="Generate a new random RSA private and public PEM key pair locally in your browser. Custom key size from 256 to 16384 bits."
+>
+  <ToolShell
+    category="encryption"
+    categoryName="Encryption"
+    title="RSA Key Pair Generator"
+    description="Generate a new random RSA private and public pem certificate key pair."
+  >
+    <div class="space-y-5">
+      <div>
+        <label for="bits" class="label">Bits</label>
+        <div class="flex gap-2">
+          <button id="bits-minus" class="btn-ghost px-4" type="button" aria-label="Decrease bits by 8">−</button>
+          <input
+            id="bits"
+            class="field flex-1 font-mono"
+            type="text"
+            inputmode="numeric"
+            value="2048"
+            placeholder="Please Input"
+            autocomplete="off"
+            spellcheck="false"
+          />
+          <button id="bits-plus" class="btn-ghost px-4" type="button" aria-label="Increase bits by 8">+</button>
+        </div>
+        <div id="bits-preview" class="mt-2 hidden font-mono text-sm text-slate-700"></div>
+        <p id="bits-error" class="mt-2 hidden text-sm text-red-600">
+          Bits should be 256 &lt;= bits &lt;= 16384 and be a multiple of 8
+        </p>
+      </div>
+
+      <div>
+        <button id="generate" class="btn disabled:cursor-not-allowed disabled:opacity-50" type="button">
+          Generate key pair
+        </button>
+        <p id="pair-error" class="mt-2 hidden text-sm text-red-600"></p>
+      </div>
+
+      <div class="grid gap-4 md:grid-cols-2">
+        <div>
+          <label for="public-key" class="label">Public key</label>
+          <textarea id="public-key" class="field font-mono text-xs" rows="12" readonly></textarea>
+          <button id="copy-public" class="btn-ghost mt-2" type="button">Copy</button>
+        </div>
+        <div>
+          <label for="private-key" class="label">Private key</label>
+          <textarea id="private-key" class="field font-mono text-xs" rows="12" readonly></textarea>
+          <button id="copy-private" class="btn-ghost mt-2" type="button">Copy</button>
+        </div>
+      </div>
+    </div>
+  </ToolShell>
+
+  <script>
+    import { generateRsaKeyPair, validateBits, stepBits, BITS_ERROR } from '../../scripts/rsa-keypair';
+    import { bindCopy } from '../../scripts/ui';
+
+    const bitsEl = document.getElementById('bits') as HTMLInputElement;
+    const bitsPreview = document.getElementById('bits-preview') as HTMLElement;
+    const bitsError = document.getElementById('bits-error') as HTMLElement;
+    const generateBtn = document.getElementById('generate') as HTMLButtonElement;
+    const pairError = document.getElementById('pair-error') as HTMLElement;
+    const publicEl = document.getElementById('public-key') as HTMLTextAreaElement;
+    const privateEl = document.getElementById('private-key') as HTMLTextAreaElement;
+
+    const validate = () => {
+      const raw = bitsEl.value;
+      const error = validateBits(raw);
+
+      // Non-digit characters stay visible but are struck through.
+      const hasInvalidChars = /\D/.test(raw);
+      bitsPreview.classList.toggle('hidden', !hasInvalidChars);
+      if (hasInvalidChars) {
+        bitsPreview.innerHTML = '';
+        for (const char of raw) {
+          const span = document.createElement('span');
+          span.textContent = char;
+          if (/\D/.test(char)) span.className = 'line-through text-red-500';
+          bitsPreview.append(span);
+        }
+      }
+
+      bitsError.textContent = error ?? BITS_ERROR;
+      bitsError.classList.toggle('hidden', !error);
+      generateBtn.disabled = Boolean(error);
+      return !error;
+    };
+
+    const generate = async () => {
+      if (!validate()) return;
+      generateBtn.disabled = true;
+      generateBtn.textContent = 'Generating…';
+      pairError.classList.add('hidden');
+      try {
+        const pair = await generateRsaKeyPair(Number(bitsEl.value));
+        publicEl.value = pair.publicKey;
+        privateEl.value = pair.privateKey;
+      } catch (error) {
+        pairError.textContent = `Failed to generate keys: ${error instanceof Error ? error.message : String(error)}`;
+        pairError.classList.remove('hidden');
+      } finally {
+        generateBtn.disabled = false;
+        generateBtn.textContent = 'Generate key pair';
+      }
+    };
+
+    bitsEl.addEventListener('input', validate);
+    document.getElementById('bits-minus')?.addEventListener('click', () => {
+      bitsEl.value = stepBits(bitsEl.value, -8);
+      validate();
+    });
+    document.getElementById('bits-plus')?.addEventListener('click', () => {
+      bitsEl.value = stepBits(bitsEl.value, 8);
+      validate();
+    });
+    generateBtn.addEventListener('click', generate);
+    bindCopy('copy-public', () => publicEl.value);
+    bindCopy('copy-private', () => privateEl.value);
+
+    generate();
+  </script>
+</Base>
