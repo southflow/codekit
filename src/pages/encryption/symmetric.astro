@@ -1,0 +1,121 @@
+---
+import Base from '../../layouts/Base.astro';
+import ToolShell from '../../components/ToolShell.astro';
+---
+
+<Base
+  title="Symmetric Encryption"
+  description="Encrypt and decrypt text with AES, DES, TripleDES, RC4 or Rabbit using a password."
+>
+  <ToolShell
+    title="Symmetric Encryption"
+    description="Encrypt or decrypt text with a password. Choose AES, DES, TripleDES, RC4 or Rabbit."
+    category="encryption"
+    categoryName="Encryption"
+  >
+    <label class="label" for="algorithm">Algorithm</label>
+    <select id="algorithm" class="input-inline w-full sm:w-64">
+      <option value="AES">AES</option>
+      <option value="DES">DES</option>
+      <option value="TripleDES">TripleDES</option>
+      <option value="RC4">RC4</option>
+      <option value="Rabbit">Rabbit</option>
+    </select>
+
+    <label class="label mt-5" for="password">Password</label>
+    <input
+      id="password"
+      type="password"
+      class="input-inline w-full sm:w-72"
+      autocomplete="new-password"
+      placeholder="Enter a password…"
+    />
+
+    <label class="label mt-5" for="input">Input</label>
+    <textarea
+      id="input"
+      class="field"
+      rows="7"
+      maxlength="10000"
+      spellcheck="false"
+      placeholder="Plain text or encrypted Base64…"
+    ></textarea>
+    <div class="mt-2 flex items-center justify-between text-xs text-slate-400">
+      <span>Max 10,000 characters</span>
+      <span id="counter">0 / 10,000</span>
+    </div>
+
+    <div class="mt-3 flex flex-wrap gap-2">
+      <button id="encrypt" type="button" class="btn">Encrypt</button>
+      <button id="decrypt" type="button" class="btn-ghost">Decrypt</button>
+    </div>
+
+    <p id="error" class="mt-3 text-sm text-red-600"></p>
+
+    <div class="mt-4 flex items-center justify-between">
+      <span class="label mb-0">Result</span>
+      <button id="copy" type="button" class="text-xs font-medium text-slate-500 hover:text-slate-900">Copy</button>
+    </div>
+    <pre id="output" class="output mt-2"></pre>
+
+    <p class="mt-4 text-xs text-slate-400">
+      Output uses the OpenSSL-compatible salted Base64 format (same as CryptoJS). A wrong password cannot be detected
+      reliably — decryption may fail or return unreadable text.
+    </p>
+  </ToolShell>
+</Base>
+
+<script>
+  import { bindCopy } from '../../scripts/ui';
+  import CryptoJS from 'crypto-js';
+
+  const algorithm = document.getElementById('algorithm') as HTMLSelectElement;
+  const password = document.getElementById('password') as HTMLInputElement;
+  const input = document.getElementById('input') as HTMLTextAreaElement;
+  const output = document.getElementById('output') as HTMLElement;
+  const error = document.getElementById('error') as HTMLElement;
+  const counter = document.getElementById('counter') as HTMLElement;
+
+  const ciphers = {
+    AES: CryptoJS.AES,
+    DES: CryptoJS.DES,
+    TripleDES: CryptoJS.TripleDES,
+    RC4: CryptoJS.RC4,
+    Rabbit: CryptoJS.Rabbit,
+  };
+
+  const currentCipher = () => ciphers[algorithm.value as keyof typeof ciphers];
+
+  const requirePassword = () => {
+    if (!password.value) {
+      error.textContent = 'Enter a password first.';
+      output.textContent = '';
+      return false;
+    }
+    error.textContent = '';
+    return true;
+  };
+
+  document.getElementById('encrypt')?.addEventListener('click', () => {
+    if (!requirePassword()) return;
+    output.textContent = currentCipher().encrypt(input.value, password.value).toString();
+  });
+
+  document.getElementById('decrypt')?.addEventListener('click', () => {
+    if (!requirePassword()) return;
+    try {
+      output.textContent = currentCipher()
+        .decrypt(input.value.trim(), password.value)
+        .toString(CryptoJS.enc.Utf8);
+    } catch {
+      output.textContent = '';
+      error.textContent = 'Decryption failed: wrong password or corrupted input.';
+    }
+  });
+
+  input.addEventListener('input', () => {
+    counter.textContent = `${input.value.length.toLocaleString()} / 10,000`;
+  });
+
+  bindCopy('copy', () => output.textContent ?? '');
+</script>

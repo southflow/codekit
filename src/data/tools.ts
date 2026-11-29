@@ -39,6 +39,11 @@ export const categories: CategoryMeta[] = [
         name: 'Base58 / 62 / 85 / 91 / 100',
         description: 'Encode and decode text with Base58, Base62, Base85, Base91 and Base100 (emoji).',
       },
+      {
+        slug: 'morse',
+        name: 'Morse Code Encode / Decode',
+        description: 'Translate text to Morse code and decode Morse code back to text.',
+      },
     ],
   },
   {
@@ -60,6 +65,16 @@ export const categories: CategoryMeta[] = [
         slug: 'aes',
         name: 'AES Encrypt / Decrypt',
         description: 'AES-256-GCM encryption with a passphrase, salt and random IV.',
+      },
+      {
+        slug: 'symmetric',
+        name: 'Symmetric Encryption',
+        description: 'Encrypt and decrypt with AES, DES, TripleDES, RC4 or Rabbit using a password.',
+      },
+      {
+        slug: 'hill',
+        name: 'Hill Cipher',
+        description: 'Encrypt and decrypt A–Z text with a 2×2 Hill key matrix.',
       },
     ],
   },
