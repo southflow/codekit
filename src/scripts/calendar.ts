@@ -10,6 +10,8 @@ export interface CalendarDay {
   isToday: boolean;
   isWeekend: boolean;
   holidays: string[];
+  /** Chinese lunar date or solar term, only filled for the China region. */
+  lunar?: string;
 }
 
 export interface MonthHoliday {
@@ -184,6 +186,23 @@ function cnHolidays(year: number): HolidayMap {
 
 const holidayCache = new Map<string, HolidayMap>();
 
+function lunarLabel(year: number, month: number, day: number): string | undefined {
+  let info;
+  try {
+    info = solarLunar.solar2lunar(year, month, day);
+  } catch {
+    return undefined;
+  }
+  if (!info) return undefined;
+
+  if (info.isTerm && info.term) return info.term;
+  if (info.lDay === 1) {
+    const monthName = info.monthCn;
+    return info.isLeap && !monthName.startsWith('闰') ? `闰${monthName}` : monthName;
+  }
+  return info.dayCn;
+}
+
 function getHolidayMap(year: number, region: CalendarRegion): HolidayMap {
   const key = `${region}:${year}`;
   const cached = holidayCache.get(key);
@@ -234,6 +253,7 @@ export function buildMonth(
       isToday: dateKey(cellYear, cellMonth, cellDay) === todayKey,
       isWeekend: cell.getDay() === 0 || cell.getDay() === 6,
       holidays: getHolidayMap(cellYear, region).get(dateKey(cellYear, cellMonth, cellDay)) ?? [],
+      lunar: region === 'cn' ? lunarLabel(cellYear, cellMonth, cellDay) : undefined,
     });
   }
 
