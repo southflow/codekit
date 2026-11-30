@@ -1,0 +1,107 @@
+---
+import Base from '../../layouts/Base.astro';
+import ToolShell from '../../components/ToolShell.astro';
+---
+
+<Base
+  title="IPv4 Range Expander"
+  description="Given start and end IPv4 addresses, calculate the smallest valid IPv4 network that covers the range using CIDR notation."
+>
+  <ToolShell
+    category="utilities"
+    categoryName="Utilities"
+    title="IPv4 Range Expander"
+    description="Calculate the smallest CIDR network that covers every address between the start and end IPv4 addresses."
+  >
+    <div class="space-y-5">
+      <div class="grid gap-4 md:grid-cols-2">
+        <div>
+          <label for="start-address" class="label">Start address</label>
+          <input
+            id="start-address"
+            class="field font-mono"
+            type="text"
+            value="192.168.1.1"
+            placeholder="192.168.1.1"
+            autocomplete="off"
+            spellcheck="false"
+          />
+        </div>
+        <div>
+          <label for="end-address" class="label">End address</label>
+          <input
+            id="end-address"
+            class="field font-mono"
+            type="text"
+            value="192.168.6.255"
+            placeholder="192.168.6.255"
+            autocomplete="off"
+            spellcheck="false"
+          />
+        </div>
+      </div>
+
+      <p id="input-error" class="hidden text-sm text-red-600">
+        Enter two valid IPv4 addresses, with the start address less than or equal to the end address.
+      </p>
+
+      <div id="results" class="overflow-x-auto rounded-xl border border-slate-200 bg-white">
+        <table class="w-full min-w-[480px] border-collapse text-left text-sm">
+          <thead class="bg-slate-50 text-xs tracking-wide text-slate-500 uppercase">
+            <tr>
+              <th class="w-1/3 px-4 py-2.5 font-medium"></th>
+              <th class="w-1/3 px-4 py-2.5 font-medium">Old value</th>
+              <th class="w-1/3 px-4 py-2.5 font-medium">New value</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-slate-100">
+            <tr>
+              <th scope="row" class="px-4 py-3 font-medium text-slate-600">Start address</th>
+              <td id="result-oldStartAddress" class="px-4 py-3 font-mono text-slate-500">—</td>
+              <td id="result-newStartAddress" class="px-4 py-3 font-mono text-slate-900">—</td>
+            </tr>
+            <tr>
+              <th scope="row" class="px-4 py-3 font-medium text-slate-600">End address</th>
+              <td id="result-oldEndAddress" class="px-4 py-3 font-mono text-slate-500">—</td>
+              <td id="result-newEndAddress" class="px-4 py-3 font-mono text-slate-900">—</td>
+            </tr>
+            <tr>
+              <th scope="row" class="px-4 py-3 font-medium text-slate-600">Addresses in range</th>
+              <td id="result-oldAddressCount" class="px-4 py-3 font-mono text-slate-500">—</td>
+              <td id="result-newAddressCount" class="px-4 py-3 font-mono text-slate-900">—</td>
+            </tr>
+            <tr>
+              <th scope="row" class="px-4 py-3 font-medium text-slate-600">CIDR</th>
+              <td id="result-cidr" colspan="2" class="px-4 py-3 font-mono font-semibold text-slate-900">—</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </ToolShell>
+
+  <script>
+    import { expandIpv4Range } from '../../scripts/ipv4-range-expander';
+
+    const startInput = document.getElementById('start-address') as HTMLInputElement;
+    const endInput = document.getElementById('end-address') as HTMLInputElement;
+    const results = document.getElementById('results') as HTMLElement;
+    const inputError = document.getElementById('input-error') as HTMLElement;
+
+    const update = () => {
+      const expansion = expandIpv4Range(startInput.value, endInput.value);
+      results.classList.toggle('hidden', !expansion);
+      inputError.classList.toggle('hidden', Boolean(expansion));
+      if (!expansion) return;
+
+      for (const [key, value] of Object.entries(expansion)) {
+        const el = document.getElementById(`result-${key}`);
+        if (el) el.textContent = typeof value === 'number' ? value.toLocaleString('en-US') : value;
+      }
+    };
+
+    startInput.addEventListener('input', update);
+    endInput.addEventListener('input', update);
+    update();
+  </script>
+</Base>

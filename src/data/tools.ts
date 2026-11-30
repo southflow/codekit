@@ -210,6 +210,11 @@ export const categories: CategoryMeta[] = [
         name: 'IPv4 Address Converter',
         description: 'Convert an IPv4 address to decimal, hexadecimal, binary and IPv6 formats.',
       },
+      {
+        slug: 'ipv4-range-expander',
+        name: 'IPv4 Range Expander',
+        description: 'Calculate the smallest CIDR network that covers a start and end IPv4 address.',
+      },
     ],
   },
   {
