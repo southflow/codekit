@@ -60,13 +60,14 @@ import ToolShell from '../../components/ToolShell.astro';
     </section>
 
     <p class="mt-6 text-xs text-slate-400">
-      Weeks start on Monday. Holidays are calculated locally in your browser; no data is sent anywhere.
+      Weeks start on Monday. Today follows the selected region's time zone — London, New York or Shanghai — and all
+      holidays are calculated locally in your browser.
     </p>
   </ToolShell>
 </Base>
 
 <script>
-  import { buildMonth, MIN_YEAR, MAX_YEAR, type CalendarRegion } from '../../scripts/calendar';
+  import { buildMonth, todayInRegion, MIN_YEAR, MAX_YEAR, type CalendarRegion } from '../../scripts/calendar';
 
   const grid = document.getElementById('grid') as HTMLElement;
   const yearLabel = document.getElementById('year-label') as HTMLElement;
@@ -86,10 +87,10 @@ import ToolShell from '../../components/ToolShell.astro';
   );
   const monthShort = monthNames.map((name) => name.slice(0, 3));
 
-  const now = new Date();
-  let year = now.getFullYear();
-  let month = now.getMonth() + 1;
   let region: CalendarRegion = 'uk';
+  const initial = todayInRegion(region);
+  let year = initial.year;
+  let month = initial.month;
 
   const render = () => {
     const data = buildMonth(year, month, region);
@@ -192,9 +193,9 @@ import ToolShell from '../../components/ToolShell.astro';
   nextMonth.addEventListener('click', () => step(0, 1));
 
   todayButton.addEventListener('click', () => {
-    const current = new Date();
-    year = current.getFullYear();
-    month = current.getMonth() + 1;
+    const current = todayInRegion(region);
+    year = current.year;
+    month = current.month;
     render();
   });
 

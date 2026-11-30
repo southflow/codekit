@@ -27,6 +27,19 @@ export interface CalendarMonth {
 export const MIN_YEAR = 1900;
 export const MAX_YEAR = 2100;
 
+/** The calendar marks "today" in the selected region's time zone. */
+export const REGION_TIME_ZONES: Record<CalendarRegion, string> = {
+  uk: 'Europe/London',
+  us: 'America/New_York',
+  cn: 'Asia/Shanghai',
+};
+
+export interface CalendarDate {
+  year: number;
+  month: number;
+  day: number;
+}
+
 type HolidayMap = Map<string, string[]>;
 
 const pad = (value: number) => String(value).padStart(2, '0');
@@ -181,17 +194,30 @@ function getHolidayMap(year: number, region: CalendarRegion): HolidayMap {
   return map;
 }
 
+export function todayInRegion(region: CalendarRegion, now: Date = new Date()): CalendarDate {
+  const parts = new Intl.DateTimeFormat('en-CA', {
+    timeZone: REGION_TIME_ZONES[region],
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit',
+  }).formatToParts(now);
+
+  const read = (type: string) => Number(parts.find((part) => part.type === type)?.value);
+  return { year: read('year'), month: read('month'), day: read('day') };
+}
+
 export function buildMonth(
   year: number,
   month: number,
   region: CalendarRegion,
-  today: Date = new Date(),
+  now: Date = new Date(),
 ): CalendarMonth {
+  const today = todayInRegion(region, now);
   const first = new Date(year, month - 1, 1);
   const offset = (first.getDay() + 6) % 7;
   const daysInMonth = new Date(year, month, 0).getDate();
   const cellCount = Math.ceil((offset + daysInMonth) / 7) * 7;
-  const todayKey = dateKey(today.getFullYear(), today.getMonth() + 1, today.getDate());
+  const todayKey = dateKey(today.year, today.month, today.day);
 
   const days: CalendarDay[] = [];
   for (let index = 0; index < cellCount; index++) {
