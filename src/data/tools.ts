@@ -225,6 +225,11 @@ export const categories: CategoryMeta[] = [
         name: 'MAC Address Generator',
         description: 'Generate random MAC addresses with a custom quantity, prefix, case and separator.',
       },
+      {
+        slug: 'ipv6-ula-generator',
+        name: 'IPv6 ULA Generator',
+        description: 'Generate a local IPv6 ULA from the current timestamp and a MAC address according to RFC 4193.',
+      },
     ],
   },
   {
