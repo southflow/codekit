@@ -215,6 +215,11 @@ export const categories: CategoryMeta[] = [
         name: 'IPv4 Range Expander',
         description: 'Calculate the smallest CIDR network that covers a start and end IPv4 address.',
       },
+      {
+        slug: 'mac-address-lookup',
+        name: 'MAC Address Lookup',
+        description: 'Find the vendor and manufacturer of a device from its MAC address using local IEEE OUI data.',
+      },
     ],
   },
   {
