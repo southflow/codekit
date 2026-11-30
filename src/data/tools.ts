@@ -262,6 +262,11 @@ export const categories: CategoryMeta[] = [
         name: 'Numeronym Generator',
         description: 'Abbreviate a word with numbers, like i18n for internationalization.',
       },
+      {
+        slug: 'string-obfuscator',
+        name: 'String Obfuscator',
+        description: 'Mask the middle of a secret, IBAN or token while keeping the first and last characters recognizable.',
+      },
     ],
   },
   {

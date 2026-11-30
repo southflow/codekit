@@ -1,0 +1,80 @@
+---
+import Base from '../../layouts/Base.astro';
+import ToolShell from '../../components/ToolShell.astro';
+---
+
+<Base
+  title="String Obfuscator"
+  description="Obfuscate a string like a secret, IBAN or token so it stays shareable and recognizable without revealing its content."
+>
+  <ToolShell
+    category="text"
+    categoryName="Text"
+    title="String Obfuscator"
+    description="Obfuscate a string (like a secret, IBAN or token) so it can be shared and identified without revealing its content."
+  >
+    <div class="space-y-4">
+      <div>
+        <label for="input" class="label">String to obfuscate</label>
+        <input
+          id="input"
+          class="field"
+          type="text"
+          placeholder="Lorem ipsum dolor sit amet"
+          autocomplete="off"
+          spellcheck="false"
+        />
+      </div>
+
+      <div class="flex flex-wrap items-center gap-4">
+        <div class="flex items-center gap-2">
+          <label for="keep-first" class="text-sm text-slate-600">Keep first:</label>
+          <input id="keep-first" type="number" min="0" value="4" class="input-inline w-24" />
+        </div>
+        <div class="flex items-center gap-2">
+          <label for="keep-last" class="text-sm text-slate-600">Keep last:</label>
+          <input id="keep-last" type="number" min="0" value="4" class="input-inline w-24" />
+        </div>
+        <label class="flex cursor-pointer items-center gap-2 text-sm text-slate-600">
+          <input id="keep-spaces" type="checkbox" checked class="h-4 w-4 accent-slate-900" />
+          Keep spaces
+        </label>
+      </div>
+
+      <div>
+        <label for="obfuscated" class="label">Obfuscated string</label>
+        <input id="obfuscated" class="field font-mono" type="text" readonly />
+      </div>
+
+      <div>
+        <button id="copy" class="btn-ghost" type="button">Copy</button>
+      </div>
+    </div>
+  </ToolShell>
+
+  <script>
+    import { obfuscateString } from '../../scripts/string-obfuscator';
+    import { bindCopy } from '../../scripts/ui';
+
+    const input = document.getElementById('input') as HTMLInputElement;
+    const keepFirst = document.getElementById('keep-first') as HTMLInputElement;
+    const keepLast = document.getElementById('keep-last') as HTMLInputElement;
+    const keepSpaces = document.getElementById('keep-spaces') as HTMLInputElement;
+    const output = document.getElementById('obfuscated') as HTMLInputElement;
+
+    const update = () => {
+      output.value = obfuscateString(input.value, {
+        keepFirst: Number(keepFirst.value) || 0,
+        keepLast: Number(keepLast.value) || 0,
+        keepSpaces: keepSpaces.checked,
+      });
+    };
+
+    for (const el of [input, keepFirst, keepLast, keepSpaces]) {
+      el.addEventListener('input', update);
+      el.addEventListener('change', update);
+    }
+    bindCopy('copy', () => output.value);
+    update();
+  </script>
+</Base>
