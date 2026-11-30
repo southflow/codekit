@@ -239,14 +239,18 @@ export const categories: CategoryMeta[] = [
   },
   {
     id: 'text',
-    name: 'Text Compare',
-    tagline: 'Compare two texts and highlight every change.',
-    href: '/text/diff/',
+    name: 'Text',
+    tagline: 'Compare, count and analyze text.',
     tools: [
       {
         slug: 'diff',
-        name: 'Text Diff',
+        name: 'Text Compare',
         description: 'Compare two texts line by line with word-level highlighting in a side-by-side or inline view.',
+      },
+      {
+        slug: 'text-statistics',
+        name: 'Text Statistics',
+        description: 'Get character, word and line counts plus the byte size of a text.',
       },
     ],
   },
