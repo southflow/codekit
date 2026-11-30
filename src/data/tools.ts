@@ -180,6 +180,11 @@ export const categories: CategoryMeta[] = [
         name: 'Token Generator',
         description: 'Generate random tokens with custom character sets and a length from 1 to 1024.',
       },
+      {
+        slug: 'emoji-picker',
+        name: 'Emoji Picker',
+        description: 'Copy and paste emojis and get their unicode and code points values.',
+      },
     ],
   },
   {
