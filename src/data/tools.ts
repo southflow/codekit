@@ -1,4 +1,12 @@
-export type CategoryId = 'encoding' | 'encryption' | 'utilities' | 'color' | 'exchange' | 'text' | 'database';
+export type CategoryId =
+  | 'encoding'
+  | 'encryption'
+  | 'utilities'
+  | 'color'
+  | 'calendar'
+  | 'exchange'
+  | 'text'
+  | 'database';
 
 export interface ToolMeta {
   slug: string;
@@ -271,6 +279,20 @@ export const categories: CategoryMeta[] = [
         slug: 'hsv-picker',
         name: 'HSV Color Picker',
         description: 'Pick a color with hue presets, a brightness bar and a hue–saturation panel; read and look up hex, RGB and HSV.',
+      },
+    ],
+  },
+  {
+    id: 'calendar',
+    name: 'Calendar',
+    tagline: 'Browse months with week rows and UK, US or Chinese public holidays.',
+    href: '/calendar/',
+    tools: [
+      {
+        slug: 'calendar',
+        name: 'Calendar',
+        description:
+          'Step through months and years in a seven-day week grid, with public holidays for the UK, US or China.',
       },
     ],
   },
