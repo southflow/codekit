@@ -1,0 +1,78 @@
+---
+import Base from '../../layouts/Base.astro';
+import ToolShell from '../../components/ToolShell.astro';
+import type { Ipv4Conversion } from '../../scripts/ipv4-converter';
+
+const rows: { key: keyof Ipv4Conversion; label: string }[] = [
+  { key: 'decimal', label: 'Decimal' },
+  { key: 'hexadecimal', label: 'Hexadecimal' },
+  { key: 'binary', label: 'Binary' },
+  { key: 'ipv6', label: 'IPv6' },
+  { key: 'ipv6Short', label: 'IPv6 (short)' },
+];
+---
+
+<Base
+  title="IPv4 Address Converter"
+  description="Convert an IPv4 address to decimal, hexadecimal, binary and full or shortened IPv6-mapped formats."
+>
+  <ToolShell
+    category="utilities"
+    categoryName="Utilities"
+    title="IPv4 Address Converter"
+    description="Convert an IPv4 address to decimal, binary, hexadecimal and IPv6 formats."
+  >
+    <div class="space-y-4">
+      <div>
+        <label for="ipv4-input" class="label">The IPv4 address</label>
+        <input
+          id="ipv4-input"
+          class="field font-mono"
+          type="text"
+          value="192.168.1.1"
+          placeholder="192.168.1.1"
+          autocomplete="off"
+          spellcheck="false"
+        />
+        <p id="input-error" class="mt-2 hidden text-sm text-red-600">
+          Enter a valid IPv4 address, e.g. 192.168.1.1.
+        </p>
+      </div>
+
+      <div id="results" class="divide-y divide-slate-100 rounded-xl border border-slate-200 bg-white">
+        {
+          rows.map((row) => (
+            <div class="flex flex-col gap-1 px-4 py-2.5 text-sm sm:flex-row sm:items-baseline sm:justify-between sm:gap-4">
+              <span class="shrink-0 text-slate-500">{row.label}</span>
+              <code id={`result-${row.key}`} class="break-all font-mono text-slate-900 sm:text-right">
+                —
+              </code>
+            </div>
+          ))
+        }
+      </div>
+    </div>
+  </ToolShell>
+
+  <script>
+    import { convertIpv4 } from '../../scripts/ipv4-converter';
+
+    const input = document.getElementById('ipv4-input') as HTMLInputElement;
+    const results = document.getElementById('results') as HTMLElement;
+    const inputError = document.getElementById('input-error') as HTMLElement;
+
+    const update = () => {
+      const conversion = convertIpv4(input.value);
+      results.classList.toggle('hidden', !conversion);
+      inputError.classList.toggle('hidden', Boolean(conversion));
+      if (!conversion) return;
+      for (const [key, value] of Object.entries(conversion)) {
+        const el = document.getElementById(`result-${key}`);
+        if (el) el.textContent = String(value);
+      }
+    };
+
+    input.addEventListener('input', update);
+    update();
+  </script>
+</Base>

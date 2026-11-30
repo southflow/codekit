@@ -205,6 +205,11 @@ export const categories: CategoryMeta[] = [
         name: 'IPv4 Subnet Calculator',
         description: 'Parse an IPv4 CIDR block and get the network address, mask, size, broadcast and more.',
       },
+      {
+        slug: 'ipv4-address-converter',
+        name: 'IPv4 Address Converter',
+        description: 'Convert an IPv4 address to decimal, hexadecimal, binary and IPv6 formats.',
+      },
     ],
   },
   {
