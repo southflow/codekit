@@ -238,6 +238,12 @@ export const categories: CategoryMeta[] = [
         name: 'IPv6 ULA Generator',
         description: 'Generate a local IPv6 ULA from the current timestamp and a MAC address according to RFC 4193.',
       },
+      {
+        slug: 'process-port-commands',
+        name: 'Process & Port Commands',
+        description:
+          'Copy-ready commands to list processes, map ports to processes and check port usage on Linux, macOS and Windows.',
+      },
     ],
   },
   {
