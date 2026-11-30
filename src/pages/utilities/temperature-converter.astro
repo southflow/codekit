@@ -1,0 +1,65 @@
+---
+import Base from '../../layouts/Base.astro';
+import ToolShell from '../../components/ToolShell.astro';
+import { TEMPERATURE_UNITS } from '../../scripts/temperature';
+---
+
+<Base
+  title="Temperature Converter"
+  description="Convert between Kelvin, Celsius, Fahrenheit, Rankine, Delisle, Newton, Réaumur and Rømer temperature degrees, locally in your browser."
+>
+  <ToolShell
+    category="utilities"
+    categoryName="Utilities"
+    title="Temperature Converter"
+    description="Convert between Kelvin, Celsius, Fahrenheit, Rankine, Delisle, Newton, Réaumur and Rømer temperature degrees. Edit any field and the others update instantly."
+  >
+    <div class="grid grid-cols-2 gap-3 md:grid-cols-4">
+      {
+        TEMPERATURE_UNITS.map((unit) => (
+          <div class="rounded-xl border border-slate-200 bg-white p-4">
+            <label for={`unit-${unit.id}`} class="text-sm font-medium text-slate-700">
+              {unit.name} <span class="text-slate-400">{unit.symbol}</span>
+            </label>
+            <input
+              id={`unit-${unit.id}`}
+              data-unit={unit.id}
+              type="text"
+              inputmode="decimal"
+              class="field mt-2 font-mono text-sm"
+              value={unit.id === 'kelvin' ? '0' : ''}
+              autocomplete="off"
+              spellcheck="false"
+            />
+          </div>
+        ))
+      }
+    </div>
+  </ToolShell>
+
+  <script>
+    import { convertTemperature, formatTemperature, type TemperatureUnit } from '../../scripts/temperature';
+
+    const inputs = Array.from(document.querySelectorAll('input[data-unit]')) as HTMLInputElement[];
+
+    const render = (source: TemperatureUnit, value: number) => {
+      for (const input of inputs) {
+        const unit = input.dataset.unit as TemperatureUnit;
+        if (unit === source) continue;
+        input.value = formatTemperature(convertTemperature(value, source, unit));
+      }
+    };
+
+    for (const input of inputs) {
+      input.addEventListener('input', () => {
+        const raw = input.value.trim();
+        if (raw === '') return;
+        const value = Number(raw);
+        if (Number.isNaN(value)) return;
+        render(input.dataset.unit as TemperatureUnit, value);
+      });
+    }
+
+    render('kelvin', 0);
+  </script>
+</Base>

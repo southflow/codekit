@@ -190,6 +190,11 @@ export const categories: CategoryMeta[] = [
         name: 'Stopwatch',
         description: 'Monitor the duration of things with millisecond precision.',
       },
+      {
+        slug: 'temperature-converter',
+        name: 'Temperature Converter',
+        description: 'Convert between Kelvin, Celsius, Fahrenheit, Rankine, Delisle, Newton, Réaumur and Rømer.',
+      },
     ],
   },
   {
