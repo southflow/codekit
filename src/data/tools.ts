@@ -257,6 +257,11 @@ export const categories: CategoryMeta[] = [
         name: 'Text Statistics',
         description: 'Get character, word and line counts plus the byte size of a text.',
       },
+      {
+        slug: 'numeronym-generator',
+        name: 'Numeronym Generator',
+        description: 'Abbreviate a word with numbers, like i18n for internationalization.',
+      },
     ],
   },
   {

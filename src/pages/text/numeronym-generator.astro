@@ -1,0 +1,61 @@
+---
+import Base from '../../layouts/Base.astro';
+import ToolShell from '../../components/ToolShell.astro';
+---
+
+<Base
+  title="Numeronym Generator"
+  description="Generate numeronyms like i18n for internationalization. A numeronym abbreviates a word with the number of letters between its first and last letter."
+>
+  <ToolShell
+    category="text"
+    categoryName="Text"
+    title="Numeronym Generator"
+    description="A numeronym is a word abbreviated with numbers. For example, i18n is the numeronym of internationalization, where 18 is the number of letters between the first i and the last n."
+  >
+    <div class="space-y-4">
+      <div>
+        <label for="word" class="label">Word</label>
+        <input
+          id="word"
+          class="field"
+          type="text"
+          placeholder="Enter a word, e.g. 'internationalization'"
+          autocomplete="off"
+          spellcheck="false"
+        />
+      </div>
+
+      <div>
+        <label for="numeronym" class="label">Numeronym</label>
+        <input
+          id="numeronym"
+          class="field font-mono"
+          type="text"
+          readonly
+          placeholder="Your numeronym will be here e.g. 'i18n'"
+        />
+      </div>
+
+      <div>
+        <button id="copy" class="btn-ghost" type="button">Copy</button>
+      </div>
+    </div>
+  </ToolShell>
+
+  <script>
+    import { numeronymize } from '../../scripts/numeronym';
+    import { bindCopy } from '../../scripts/ui';
+
+    const input = document.getElementById('word') as HTMLInputElement;
+    const output = document.getElementById('numeronym') as HTMLInputElement;
+
+    const update = () => {
+      output.value = numeronymize(input.value);
+    };
+
+    input.addEventListener('input', update);
+    bindCopy('copy', () => output.value);
+    update();
+  </script>
+</Base>
