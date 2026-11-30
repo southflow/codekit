@@ -200,6 +200,11 @@ export const categories: CategoryMeta[] = [
         name: 'Math Evaluator',
         description: 'Evaluate math expressions with functions like sqrt, cos, sin and abs.',
       },
+      {
+        slug: 'ipv4-subnet-calculator',
+        name: 'IPv4 Subnet Calculator',
+        description: 'Parse an IPv4 CIDR block and get the network address, mask, size, broadcast and more.',
+      },
     ],
   },
   {
