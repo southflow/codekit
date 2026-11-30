@@ -1,0 +1,72 @@
+---
+import Base from '../../layouts/Base.astro';
+import ToolShell from '../../components/ToolShell.astro';
+---
+
+<Base
+  title="Stopwatch"
+  description="Monitor how long things take with a simple online stopwatch. Start, pause, resume and reset, with millisecond precision, right in your browser."
+>
+  <ToolShell
+    category="utilities"
+    categoryName="Utilities"
+    title="Stopwatch"
+    description="Monitor the duration of things. Basically a timer with simple stopwatch functionality."
+  >
+    <div class="rounded-xl border border-slate-200 bg-white px-5 py-10 text-center">
+      <div id="display" class="font-mono text-5xl font-semibold tabular-nums text-slate-900 sm:text-6xl">
+        00:00.000
+      </div>
+      <div class="mt-6 flex justify-center gap-3">
+        <button id="start" class="btn w-28" type="button">Start</button>
+        <button id="reset" class="btn-ghost w-28" type="button">Reset</button>
+      </div>
+    </div>
+  </ToolShell>
+
+  <script>
+    import { formatStopwatch } from '../../scripts/stopwatch';
+
+    const display = document.getElementById('display') as HTMLElement;
+    const startBtn = document.getElementById('start') as HTMLButtonElement;
+
+    let accumulated = 0;
+    let startedAt = 0;
+    let running = false;
+    let timer: number | null = null;
+
+    const render = () => {
+      const elapsed = accumulated + (running ? performance.now() - startedAt : 0);
+      display.textContent = formatStopwatch(elapsed);
+    };
+
+    const start = () => {
+      if (running) return;
+      running = true;
+      startedAt = performance.now();
+      timer = window.setInterval(render, 33);
+      startBtn.textContent = 'Pause';
+    };
+
+    const pause = () => {
+      if (!running) return;
+      accumulated += performance.now() - startedAt;
+      running = false;
+      if (timer !== null) window.clearInterval(timer);
+      timer = null;
+      render();
+      startBtn.textContent = 'Resume';
+    };
+
+    startBtn.addEventListener('click', () => (running ? pause() : start()));
+
+    document.getElementById('reset')?.addEventListener('click', () => {
+      pause();
+      accumulated = 0;
+      render();
+      startBtn.textContent = 'Start';
+    });
+
+    render();
+  </script>
+</Base>

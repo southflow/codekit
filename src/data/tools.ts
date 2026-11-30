@@ -185,6 +185,11 @@ export const categories: CategoryMeta[] = [
         name: 'Emoji Picker',
         description: 'Copy and paste emojis and get their unicode and code points values.',
       },
+      {
+        slug: 'stopwatch',
+        name: 'Stopwatch',
+        description: 'Monitor the duration of things with millisecond precision.',
+      },
     ],
   },
   {
