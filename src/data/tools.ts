@@ -220,6 +220,11 @@ export const categories: CategoryMeta[] = [
         name: 'MAC Address Lookup',
         description: 'Find the vendor and manufacturer of a device from its MAC address using local IEEE OUI data.',
       },
+      {
+        slug: 'mac-address-generator',
+        name: 'MAC Address Generator',
+        description: 'Generate random MAC addresses with a custom quantity, prefix, case and separator.',
+      },
     ],
   },
   {

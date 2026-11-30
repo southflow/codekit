@@ -1,0 +1,100 @@
+---
+import Base from '../../layouts/Base.astro';
+import ToolShell from '../../components/ToolShell.astro';
+---
+
+<Base
+  title="MAC Address Generator"
+  description="Generate random MAC addresses with a custom quantity, prefix, uppercase or lowercase letters, and separator."
+>
+  <ToolShell
+    category="utilities"
+    categoryName="Utilities"
+    title="MAC Address Generator"
+    description="Enter a quantity and prefix, then generate MAC addresses in your chosen case and separator format."
+  >
+    <div class="space-y-5">
+      <div class="grid gap-4 sm:grid-cols-2">
+        <div>
+          <label for="quantity" class="label">Quantity</label>
+          <input id="quantity" class="field" type="number" min="1" max="100" step="1" value="1" />
+        </div>
+        <div>
+          <label for="prefix" class="label">MAC address prefix</label>
+          <input
+            id="prefix"
+            class="field font-mono"
+            type="text"
+            value="64:16:7F"
+            placeholder="64:16:7F"
+            autocomplete="off"
+            spellcheck="false"
+          />
+        </div>
+        <div>
+          <label for="letter-case" class="label">Case</label>
+          <select id="letter-case" class="field">
+            <option value="uppercase" selected>Uppercase</option>
+            <option value="lowercase">Lowercase</option>
+          </select>
+        </div>
+        <div>
+          <label for="separator" class="label">Separator</label>
+          <select id="separator" class="field font-mono">
+            <option value=":" selected>:</option>
+            <option value="-">-</option>
+            <option value=".">.</option>
+            <option value="none">None</option>
+          </select>
+        </div>
+      </div>
+
+      <p id="input-error" class="hidden text-sm text-red-600" role="alert">
+        Enter a quantity from 1 to 100 and a valid prefix containing up to 6 whole hexadecimal bytes.
+      </p>
+
+      <div>
+        <label for="addresses" class="label">Generated MAC addresses</label>
+        <textarea id="addresses" class="field resize-y font-mono text-sm" rows="8" readonly></textarea>
+      </div>
+
+      <button id="refresh" type="button" class="btn disabled:cursor-not-allowed disabled:opacity-50">Refresh</button>
+    </div>
+  </ToolShell>
+
+  <script>
+    import {
+      generateMacAddresses,
+      type MacAddressCase,
+      type MacAddressSeparator,
+    } from '../../scripts/mac-address-generator';
+
+    const quantityInput = document.getElementById('quantity') as HTMLInputElement;
+    const prefixInput = document.getElementById('prefix') as HTMLInputElement;
+    const caseSelect = document.getElementById('letter-case') as HTMLSelectElement;
+    const separatorSelect = document.getElementById('separator') as HTMLSelectElement;
+    const output = document.getElementById('addresses') as HTMLTextAreaElement;
+    const inputError = document.getElementById('input-error') as HTMLElement;
+    const refreshButton = document.getElementById('refresh') as HTMLButtonElement;
+
+    const generate = () => {
+      const addresses = generateMacAddresses({
+        quantity: Number(quantityInput.value),
+        prefix: prefixInput.value,
+        letterCase: caseSelect.value as MacAddressCase,
+        separator: separatorSelect.value as MacAddressSeparator,
+      });
+
+      inputError.classList.toggle('hidden', addresses !== null);
+      output.value = addresses?.join('\n') ?? '';
+      refreshButton.disabled = addresses === null;
+    };
+
+    quantityInput.addEventListener('input', generate);
+    prefixInput.addEventListener('input', generate);
+    caseSelect.addEventListener('change', generate);
+    separatorSelect.addEventListener('change', generate);
+    refreshButton.addEventListener('click', generate);
+    generate();
+  </script>
+</Base>
