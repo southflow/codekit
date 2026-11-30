@@ -88,6 +88,41 @@ use mydb`,
     },
   },
   {
+    operation: 'Select columns',
+    description: 'Return only the fields you need.',
+    sql: {
+      mysql: `SELECT id, name FROM users;`,
+      postgresql: `SELECT id, name FROM users;`,
+      sqlite: `SELECT id, name FROM users;`,
+      sqlserver: `SELECT id, name FROM users;`,
+      oracle: `SELECT id, name FROM users;`,
+      mongodb: `db.users.find(
+  {},
+  { _id: 1, name: 1 }
+);`,
+    },
+  },
+  {
+    operation: 'Sort rows',
+    description: 'Order by one or more fields, ascending or descending.',
+    sql: {
+      mysql: `SELECT id, name FROM users
+ORDER BY name ASC, id DESC;`,
+      postgresql: `SELECT id, name FROM users
+ORDER BY name ASC, id DESC;`,
+      sqlite: `SELECT id, name FROM users
+ORDER BY name ASC, id DESC;`,
+      sqlserver: `SELECT id, name FROM users
+ORDER BY name ASC, id DESC;`,
+      oracle: `SELECT id, name FROM users
+ORDER BY name ASC, id DESC;`,
+      mongodb: `db.users.find(
+  {},
+  { _id: 1, name: 1 }
+).sort({ name: 1, _id: -1 });`,
+    },
+  },
+  {
     operation: 'Update',
     description: 'Modify one record by id.',
     sql: {
@@ -187,6 +222,96 @@ FETCH NEXT 10 ROWS ONLY;`,
       sqlserver: `SELECT COUNT(*) FROM users;`,
       oracle: `SELECT COUNT(*) FROM users;`,
       mongodb: `db.users.countDocuments({});`,
+    },
+  },
+  {
+    operation: 'Create index',
+    description: 'Index one field to speed up matching and sorting.',
+    sql: {
+      mysql: `CREATE INDEX idx_users_name
+ON users (name);`,
+      postgresql: `CREATE INDEX idx_users_name
+ON users (name);`,
+      sqlite: `CREATE INDEX idx_users_name
+ON users (name);`,
+      sqlserver: `CREATE INDEX idx_users_name
+ON users (name);`,
+      oracle: `CREATE INDEX idx_users_name
+ON users (name);`,
+      mongodb: `db.users.createIndex(
+  { name: 1 },
+  { name: "idx_users_name" }
+);`,
+    },
+  },
+  {
+    operation: 'Create unique index',
+    description: 'Index a field and reject duplicate values.',
+    sql: {
+      mysql: `CREATE UNIQUE INDEX idx_users_name_unique
+ON users (name);`,
+      postgresql: `CREATE UNIQUE INDEX idx_users_name_unique
+ON users (name);`,
+      sqlite: `CREATE UNIQUE INDEX idx_users_name_unique
+ON users (name);`,
+      sqlserver: `CREATE UNIQUE INDEX idx_users_name_unique
+ON users (name);`,
+      oracle: `CREATE UNIQUE INDEX idx_users_name_unique
+ON users (name);`,
+      mongodb: `db.users.createIndex(
+  { name: 1 },
+  { unique: true, name: "idx_users_name_unique" }
+);`,
+    },
+  },
+  {
+    operation: 'Create composite index',
+    description: 'Index multiple fields; field order matters for queries.',
+    sql: {
+      mysql: `CREATE INDEX idx_users_name_id
+ON users (name, id);`,
+      postgresql: `CREATE INDEX idx_users_name_id
+ON users (name, id);`,
+      sqlite: `CREATE INDEX idx_users_name_id
+ON users (name, id);`,
+      sqlserver: `CREATE INDEX idx_users_name_id
+ON users (name, id);`,
+      oracle: `CREATE INDEX idx_users_name_id
+ON users (name, id);`,
+      mongodb: `db.users.createIndex(
+  { name: 1, _id: -1 },
+  { name: "idx_users_name_id" }
+);`,
+    },
+  },
+  {
+    operation: 'List indexes',
+    description: 'Inspect the indexes defined on a table or collection.',
+    sql: {
+      mysql: `SHOW INDEX FROM users;`,
+      postgresql: `SELECT indexname, indexdef
+FROM pg_indexes
+WHERE tablename = 'users';`,
+      sqlite: `PRAGMA index_list('users');`,
+      sqlserver: `SELECT i.name, i.type_desc
+FROM sys.indexes AS i
+WHERE i.object_id = OBJECT_ID('users');`,
+      oracle: `SELECT index_name, index_type
+FROM user_indexes
+WHERE table_name = 'USERS';`,
+      mongodb: `db.users.getIndexes();`,
+    },
+  },
+  {
+    operation: 'Drop index',
+    description: 'Remove an index by name without dropping the table.',
+    sql: {
+      mysql: `DROP INDEX idx_users_name ON users;`,
+      postgresql: `DROP INDEX idx_users_name;`,
+      sqlite: `DROP INDEX idx_users_name;`,
+      sqlserver: `DROP INDEX idx_users_name ON users;`,
+      oracle: `DROP INDEX idx_users_name;`,
+      mongodb: `db.users.dropIndex("idx_users_name");`,
     },
   },
   {

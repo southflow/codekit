@@ -6,14 +6,14 @@ import { databases, operations } from '../../data/database-cheatsheet';
 
 <Base
   title="Database Cheat Sheet"
-  description="Create, read, update and delete data in MySQL, PostgreSQL, SQLite, SQL Server, Oracle and MongoDB with copy-ready commands."
+  description="Create, read, update, sort and delete data, select fields and manage indexes in MySQL, PostgreSQL, SQLite, SQL Server, Oracle and MongoDB."
 >
   <ToolShell
     wide
     category="database"
     categoryName="Database"
     title="Database Cheat Sheet"
-    description="Common SQL and MongoDB commands for six mainstream databases. Click any snippet to copy it."
+    description="Common SQL and MongoDB commands for six mainstream databases, including field selection, sorting and index management. Click any snippet to copy it."
   >
     <div class="space-y-4">
       <p class="text-sm text-slate-600">
@@ -70,7 +70,8 @@ import { databases, operations } from '../../data/database-cheatsheet';
       </div>
 
       <p class="text-xs text-slate-500">
-        Syntax varies by version. Always check the documentation for your database.
+        Indexes can speed up reads and sorting, but consume storage and add work to writes. Syntax varies by version;
+        always check the documentation and query plan for your database.
       </p>
     </div>
 

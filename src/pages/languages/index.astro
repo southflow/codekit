@@ -1,0 +1,123 @@
+---
+import Base from '../../layouts/Base.astro';
+import ToolShell from '../../components/ToolShell.astro';
+import { languages, languageOperations } from '../../data/language-cheatsheet';
+---
+
+<Base
+  title="Programming Language Cheat Sheet"
+  description="Compare variables, conditions, loops, memory management, threads, coroutines and pointers across ten mainstream programming languages."
+>
+  <ToolShell
+    wide
+    category="languages"
+    categoryName="Languages"
+    title="Programming Language Cheat Sheet"
+    description="Compare ten mainstream languages side by side. Scroll horizontally to see every language, and click any snippet to copy it."
+  >
+    <div class="space-y-4">
+      <p class="text-sm text-slate-600">
+        Examples cover variables, control flow, functions, memory management, concurrency and pointers. Snippets are
+        intentionally compact; some require imports, an async runtime, a worker environment, compiler flags or optional
+        extensions.
+      </p>
+
+      <div class="overflow-x-auto rounded-xl border border-slate-200 bg-white">
+        <table id="language-cheatsheet" class="w-full min-w-[2100px] border-collapse text-left">
+          <thead>
+            <tr class="bg-slate-50 text-xs uppercase tracking-wide text-slate-500">
+              <th
+                class="sticky left-0 z-20 w-52 min-w-[190px] border-b border-r border-slate-200 bg-slate-50 px-3 py-3 font-medium"
+              >
+                Concept
+              </th>
+              {
+                languages.map((language) => (
+                  <th class="min-w-[190px] border-b border-slate-200 px-3 py-3 font-medium">{language.name}</th>
+                ))
+              }
+            </tr>
+          </thead>
+          <tbody>
+            {
+              languageOperations.map((row) => (
+                <tr class="align-top">
+                  <td class="sticky left-0 z-10 w-52 min-w-[190px] border-b border-r border-slate-100 bg-white px-3 py-3">
+                    <span class="text-sm font-medium text-slate-900">{row.operation}</span>
+                    <p class="mt-1 text-xs text-slate-500">{row.description}</p>
+                  </td>
+                  {languages.map((language) => (
+                    <td class="border-b border-slate-100 p-0 align-top">
+                      <button
+                        type="button"
+                        class="block h-full w-full px-3 py-3 text-left transition hover:bg-slate-50 focus-visible:bg-slate-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-slate-900/20"
+                        data-code={row.code[language.id]}
+                        data-label={`${language.name} · ${row.operation}`}
+                        title={`Copy ${language.name} ${row.operation}`}
+                        aria-label={`Copy ${language.name} ${row.operation} example`}
+                      >
+                        <span class="block whitespace-pre-wrap break-words font-mono text-xs leading-relaxed text-slate-700">
+                          {row.code[language.id]}
+                        </span>
+                      </button>
+                    </td>
+                  ))}
+                </tr>
+              ))
+            }
+          </tbody>
+        </table>
+      </div>
+
+      <p class="text-xs text-slate-500">
+        Syntax and standard libraries vary by language version. Managed languages reclaim unreachable memory
+        automatically; manual and ownership-based examples show their explicit cleanup mechanism.
+      </p>
+    </div>
+
+    <div
+      id="toast"
+      class="pointer-events-none fixed bottom-6 left-1/2 z-50 -translate-x-1/2 rounded-md bg-slate-900 px-3 py-2 text-xs font-medium text-white opacity-0 transition-opacity"
+      role="status"
+      aria-live="polite"
+    ></div>
+  </ToolShell>
+
+  <script>
+    const toast = document.getElementById('toast');
+    let toastTimer: number | undefined;
+
+    const showToast = (message: string) => {
+      if (!toast) return;
+      toast.textContent = message;
+      toast.classList.remove('opacity-0');
+      window.clearTimeout(toastTimer);
+      toastTimer = window.setTimeout(() => toast.classList.add('opacity-0'), 1600);
+    };
+
+    const copyText = async (text: string) => {
+      try {
+        await navigator.clipboard.writeText(text);
+        return true;
+      } catch {
+        const area = document.createElement('textarea');
+        area.value = text;
+        area.style.position = 'fixed';
+        area.style.opacity = '0';
+        document.body.append(area);
+        area.select();
+        const copied = document.execCommand('copy');
+        area.remove();
+        return copied;
+      }
+    };
+
+    document.getElementById('language-cheatsheet')?.addEventListener('click', async (event) => {
+      const button = (event.target as HTMLElement).closest('button[data-code]') as HTMLButtonElement | null;
+      if (!button) return;
+
+      const copied = await copyText(button.dataset.code ?? '');
+      showToast(copied ? `Copied ${button.dataset.label ?? 'snippet'}` : 'Copy failed');
+    });
+  </script>
+</Base>

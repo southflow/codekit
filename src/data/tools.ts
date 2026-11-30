@@ -6,7 +6,8 @@ export type CategoryId =
   | 'calendar'
   | 'exchange'
   | 'text'
-  | 'database';
+  | 'database'
+  | 'languages';
 
 export interface ToolMeta {
   slug: string;
@@ -352,7 +353,21 @@ export const categories: CategoryMeta[] = [
         slug: 'sql',
         name: 'Database Cheat Sheet',
         description:
-          'Create, read, update and delete data with copy-ready commands for MySQL, PostgreSQL, SQLite, SQL Server, Oracle and MongoDB.',
+          'Select fields, sort rows, modify data and manage indexes with copy-ready commands for six mainstream databases.',
+      },
+    ],
+  },
+  {
+    id: 'languages',
+    name: 'Languages',
+    tagline: 'Compare syntax, memory management and concurrency across ten mainstream languages.',
+    href: '/languages/',
+    tools: [
+      {
+        slug: 'cheat-sheet',
+        name: 'Programming Language Cheat Sheet',
+        description:
+          'Compare variables, control flow, memory, threads, coroutines and pointers across ten mainstream languages.',
       },
     ],
   },
