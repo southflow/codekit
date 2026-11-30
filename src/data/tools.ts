@@ -195,6 +195,11 @@ export const categories: CategoryMeta[] = [
         name: 'Temperature Converter',
         description: 'Convert between Kelvin, Celsius, Fahrenheit, Rankine, Delisle, Newton, Réaumur and Rømer.',
       },
+      {
+        slug: 'math-evaluator',
+        name: 'Math Evaluator',
+        description: 'Evaluate math expressions with functions like sqrt, cos, sin and abs.',
+      },
     ],
   },
   {

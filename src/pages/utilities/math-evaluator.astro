@@ -1,0 +1,74 @@
+---
+import Base from '../../layouts/Base.astro';
+import ToolShell from '../../components/ToolShell.astro';
+---
+
+<Base
+  title="Math Evaluator"
+  description="Evaluate mathematical expressions with functions like sqrt, cos, sin, abs and more. Computed locally in your browser, no eval."
+>
+  <ToolShell
+    category="utilities"
+    categoryName="Utilities"
+    title="Math Evaluator"
+    description="A calculator for evaluating mathematical expressions. You can use functions like sqrt, cos, sin, abs and more."
+  >
+    <div class="space-y-4">
+      <div>
+        <label for="expression" class="label">Expression</label>
+        <input
+          id="expression"
+          class="field font-mono"
+          type="text"
+          placeholder="Your math expression (ex: 2*sqrt(6) )..."
+          autocomplete="off"
+          spellcheck="false"
+        />
+      </div>
+
+      <div>
+        <label for="result" class="label">Result</label>
+        <input id="result" class="field font-mono" type="text" readonly />
+        <p id="error" class="mt-2 hidden text-sm text-red-600"></p>
+      </div>
+
+      <div>
+        <button id="copy" class="btn-ghost" type="button">Copy</button>
+      </div>
+
+      <p class="text-xs text-slate-400">
+        Supports + − × ÷, %, ^, !, parentheses, pi and e, and sqrt, sin, cos, tan, asin, acos, atan, log, ln, log2,
+        exp, abs. Trigonometric functions use radians.
+      </p>
+    </div>
+  </ToolShell>
+
+  <script>
+    import { evaluate, formatNumber } from '../../scripts/calculator';
+    import { bindCopy } from '../../scripts/ui';
+
+    const input = document.getElementById('expression') as HTMLInputElement;
+    const result = document.getElementById('result') as HTMLInputElement;
+    const error = document.getElementById('error') as HTMLElement;
+
+    const update = () => {
+      const raw = input.value.trim();
+      error.classList.add('hidden');
+      if (!raw) {
+        result.value = '';
+        return;
+      }
+      try {
+        result.value = formatNumber(evaluate(raw));
+      } catch (err) {
+        result.value = '';
+        error.textContent = err instanceof Error ? err.message : 'Invalid expression';
+        error.classList.remove('hidden');
+      }
+    };
+
+    input.addEventListener('input', update);
+    bindCopy('copy', () => result.value);
+    update();
+  </script>
+</Base>
