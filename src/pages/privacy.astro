@@ -8,7 +8,7 @@ import Base from '../layouts/Base.astro';
 >
   <div class="mx-auto max-w-3xl px-6 py-12">
     <h1 class="text-3xl font-bold tracking-tight">Privacy Policy</h1>
-    <p class="mt-2 text-sm text-slate-400">Last updated: November 29, 2026</p>
+    <p class="mt-2 text-sm text-slate-400">Last updated: December 1, 2026</p>
 
     <div class="mt-8 space-y-6 text-sm leading-relaxed text-slate-700">
       <p>
@@ -20,12 +20,13 @@ import Base from '../layouts/Base.astro';
         <h2 class="text-lg font-semibold text-slate-900">1. Information we collect</h2>
         <p class="mt-2">
           CodeKit is a collection of free, browser-based developer tools. All processing — encoding, hashing,
-          encryption, unit conversion and so on — happens locally in your browser. Two things are loaded from
-          third parties: the Currency Converter downloads public exchange-rate data (see section 3), and Google
-          AdSense loads advertising (see section 4). The amount you enter is never sent. The text or data you
-          enter into a tool is never uploaded to, stored on, or transmitted to our servers. We do not ask you to
-          create an account and we do not collect personal information such as your name or email address unless
-          you choose to contact us.
+          encryption, unit conversion and so on — happens locally in your browser. Three things are loaded from
+          third parties: the Currency Converter downloads public exchange-rate data (see section 3), the IP
+          Lookup tool queries a public geolocation service (see section 3), and Google AdSense loads advertising
+          (see section 4). The amount you enter into the Currency Converter is never sent. The text or data you
+          enter into any other tool is never uploaded to, stored on, or transmitted to our servers. We do not ask
+          you to create an account and we do not collect personal information such as your name or email address
+          unless you choose to contact us.
         </p>
       </section>
 
@@ -54,6 +55,15 @@ import Base from '../layouts/Base.astro';
           (open.er-api.com). The request contains only the base currency code; neither the amount you enter nor
           any other input is sent. As with any web request, ExchangeRate-API can see your IP address when the
           rates are loaded.
+        </p>
+        <p class="mt-2">
+          The IP Lookup tool queries
+          <a href="https://ipwho.is/" class="text-slate-900 underline underline-offset-2 hover:text-slate-600">ipwho.is</a>
+          to return geolocation and network information. When you look up an address, that IP address is sent to
+          ipwho.is; when the field is left empty, ipwho.is sees your own public IP address and returns its
+          details. CodeKit does not store the address or the results. This processing is governed by
+          <a href="https://ipwho.is/privacy" class="text-slate-900 underline underline-offset-2 hover:text-slate-600">ipwho.is's privacy policy</a>
+          and is outside our direct control.
         </p>
       </section>
 

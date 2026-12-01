@@ -7,7 +7,8 @@ export type CategoryId =
   | 'exchange'
   | 'text'
   | 'database'
-  | 'languages';
+  | 'languages'
+  | 'geo';
 
 export interface ToolMeta {
   slug: string;
@@ -368,6 +369,20 @@ export const categories: CategoryMeta[] = [
         name: 'Programming Language Cheat Sheet',
         description:
           'Compare variables, control flow, memory, threads, coroutines and pointers across ten mainstream languages.',
+      },
+    ],
+  },
+  {
+    id: 'geo',
+    name: 'Geo IP',
+    tagline: 'Look up the location, ISP and network details of any IPv4 or IPv6 address.',
+    href: '/geo/ip-lookup/',
+    tools: [
+      {
+        slug: 'ip-lookup',
+        name: 'IP Lookup',
+        description:
+          'Find the country, region, city, ISP, ASN and timezone of an IP address, or detect your own public IP.',
       },
     ],
   },

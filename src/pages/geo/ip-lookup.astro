@@ -1,0 +1,268 @@
+---
+import Base from '../../layouts/Base.astro';
+import ToolShell from '../../components/ToolShell.astro';
+
+const rows = [
+  { key: 'ip', label: 'IP address' },
+  { key: 'type', label: 'Type' },
+  { key: 'country', label: 'Country' },
+  { key: 'continent', label: 'Continent' },
+  { key: 'region', label: 'Region' },
+  { key: 'city', label: 'City' },
+  { key: 'postal', label: 'Postal code' },
+  { key: 'coordinates', label: 'Coordinates' },
+  { key: 'isp', label: 'ISP' },
+  { key: 'org', label: 'Organization' },
+  { key: 'asn', label: 'ASN' },
+  { key: 'domain', label: 'Domain' },
+  { key: 'timezone', label: 'Timezone' },
+  { key: 'callingCode', label: 'Calling code' },
+  { key: 'capital', label: 'Capital' },
+  { key: 'borders', label: 'Borders' },
+  { key: 'eu', label: 'EU member' },
+];
+---
+
+<Base
+  title="IP Lookup"
+  description="Look up the country, region, city, ISP, ASN and timezone of any IPv4 or IPv6 address, or detect your own public IP."
+>
+  <ToolShell
+    title="IP Lookup"
+    description="Find the location and network details of an IP address, or detect your own public IP. Leave the field empty to look up your current address."
+    category="geo"
+    categoryName="Geo IP"
+  >
+    <div class="rounded-xl border border-slate-200 bg-white p-5">
+      <div class="flex flex-col gap-2 sm:flex-row sm:items-end">
+        <div class="flex-1">
+          <label class="label" for="ip-input">IP address</label>
+          <input
+            id="ip-input"
+            type="text"
+            class="field"
+            inputmode="text"
+            spellcheck="false"
+            autocomplete="off"
+            placeholder="Leave empty to look up your own IP, e.g. 8.8.8.8"
+          />
+        </div>
+        <button id="lookup-btn" type="button" class="btn sm:h-11">Lookup</button>
+        <button id="my-ip-btn" type="button" class="btn-ghost sm:h-11">My IP</button>
+      </div>
+
+      <div id="status" class="mt-3 text-sm text-slate-500">Looking up your IP…</div>
+    </div>
+
+    <div id="result-card" class="mt-6 hidden rounded-xl border border-slate-200 bg-white">
+      <dl class="divide-y divide-slate-100">
+        {
+          rows.map((row) => (
+            <div class="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 px-5 py-3">
+              <dt class="text-sm text-slate-500">{row.label}</dt>
+              <dd class="flex items-center gap-2 text-right">
+                <span id={`value-${row.key}`} class="break-all font-mono text-sm text-slate-900">—</span>
+                {row.key === 'coordinates' && (
+                  <a
+                    id="map-link"
+                    href="#"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    class="hidden shrink-0 text-xs text-slate-500 underline underline-offset-2 hover:text-slate-900"
+                  >
+                    Map
+                  </a>
+                )}
+                <button
+                  id={`copy-${row.key}`}
+                  type="button"
+                  class="shrink-0 rounded border border-slate-200 px-2 py-0.5 text-[11px] text-slate-400 transition hover:border-slate-400 hover:text-slate-700 disabled:cursor-not-allowed disabled:opacity-40"
+                  disabled
+                  title={`Copy ${row.label}`}
+                >
+                  Copy
+                </button>
+              </dd>
+            </div>
+          ))
+        }
+      </dl>
+    </div>
+
+    <p class="mt-6 text-xs text-slate-400">
+      Geolocation and network data is provided by
+      <a
+        href="https://ipwho.is/"
+        class="underline underline-offset-2 hover:text-slate-600"
+        target="_blank"
+        rel="noopener noreferrer"
+      >
+        ipwho.is
+      </a>
+      . When you look up an IP, that address is sent to ipwho.is over HTTPS. CodeKit stores nothing.
+    </p>
+  </ToolShell>
+</Base>
+
+<script>
+  import { bindCopy } from '../../scripts/ui';
+
+  interface IpWhoResult {
+    ip: string;
+    success: boolean;
+    message?: string;
+    type?: string;
+    continent?: string;
+    country?: string;
+    country_code?: string;
+    region?: string;
+    city?: string;
+    latitude?: number;
+    longitude?: number;
+    is_eu?: boolean;
+    postal?: string;
+    calling_code?: string;
+    capital?: string;
+    borders?: string;
+    flag?: { emoji?: string };
+    connection?: { asn?: number; org?: string; isp?: string; domain?: string };
+    timezone?: { id?: string; utc?: string };
+  }
+
+  const API = 'https://ipwho.is/';
+
+  const input = document.getElementById('ip-input') as HTMLInputElement;
+  const lookupBtn = document.getElementById('lookup-btn') as HTMLButtonElement;
+  const myIpBtn = document.getElementById('my-ip-btn') as HTMLButtonElement;
+  const statusEl = document.getElementById('status') as HTMLElement;
+  const resultCard = document.getElementById('result-card') as HTMLElement;
+  const mapLink = document.getElementById('map-link') as HTMLAnchorElement;
+
+  const values: Record<string, string> = {};
+
+  const rowKeys = [
+    'ip',
+    'type',
+    'country',
+    'continent',
+    'region',
+    'city',
+    'postal',
+    'coordinates',
+    'isp',
+    'org',
+    'asn',
+    'domain',
+    'timezone',
+    'callingCode',
+    'capital',
+    'borders',
+    'eu',
+  ];
+
+  for (const key of rowKeys) {
+    bindCopy(`copy-${key}`, () => values[key] ?? '');
+  }
+
+  function setValue(key: string, text: string) {
+    const valueEl = document.getElementById(`value-${key}`);
+    const copyBtn = document.getElementById(`copy-${key}`) as HTMLButtonElement | null;
+    if (!valueEl) return;
+    values[key] = text;
+    if (text) {
+      valueEl.textContent = text;
+      valueEl.classList.remove('text-slate-400');
+      valueEl.classList.add('text-slate-900');
+      copyBtn?.removeAttribute('disabled');
+    } else {
+      valueEl.textContent = '—';
+      valueEl.classList.add('text-slate-400');
+      valueEl.classList.remove('text-slate-900');
+      copyBtn?.setAttribute('disabled', 'true');
+    }
+  }
+
+  function setError(message: string) {
+    resultCard.classList.add('hidden');
+    statusEl.classList.remove('text-slate-500');
+    statusEl.classList.add('text-red-600');
+    statusEl.textContent = message;
+  }
+
+  function setBusy(message: string) {
+    statusEl.classList.remove('text-red-600');
+    statusEl.classList.add('text-slate-500');
+    statusEl.textContent = message;
+  }
+
+  async function lookup(target: string) {
+    const ip = target.trim();
+    setBusy(ip ? `Looking up ${ip}…` : 'Looking up your IP…');
+    lookupBtn.disabled = true;
+    myIpBtn.disabled = true;
+
+    try {
+      const response = await fetch(`${API}${encodeURIComponent(ip)}`);
+      if (!response.ok) throw new Error('Request failed');
+      const data = (await response.json()) as IpWhoResult;
+      if (!data.success) {
+        setError(data.message ?? 'Could not look up this IP address.');
+        return;
+      }
+
+      const flag = data.flag?.emoji ?? '';
+      const country = data.country ? `${flag} ${data.country}${data.country_code ? ` (${data.country_code})` : ''}` : '';
+      const lat = data.latitude;
+      const lon = data.longitude;
+      const coordinates = typeof lat === 'number' && typeof lon === 'number' ? `${lat}, ${lon}` : '';
+      const tz = data.timezone
+        ? `${data.timezone.id ?? ''}${data.timezone.utc ? ` (UTC${data.timezone.utc})` : ''}`.trim()
+        : '';
+      const borders = data.borders ?? '';
+
+      setValue('ip', data.ip ?? '');
+      setValue('type', data.type ?? '');
+      setValue('country', country);
+      setValue('continent', data.continent ?? '');
+      setValue('region', data.region ?? '');
+      setValue('city', data.city ?? '');
+      setValue('postal', data.postal ?? '');
+      setValue('coordinates', coordinates);
+      setValue('isp', data.connection?.isp ?? '');
+      setValue('org', data.connection?.org ?? '');
+      setValue('asn', data.connection?.asn != null ? `AS${data.connection.asn}` : '');
+      setValue('domain', data.connection?.domain ?? '');
+      setValue('timezone', tz);
+      setValue('callingCode', data.calling_code ? `+${data.calling_code}` : '');
+      setValue('capital', data.capital ?? '');
+      setValue('borders', borders);
+      setValue('eu', typeof data.is_eu === 'boolean' ? (data.is_eu ? 'Yes' : 'No') : '');
+
+      if (coordinates) {
+        mapLink.href = `https://www.openstreetmap.org/?mlat=${lat}&mlon=${lon}#map=10/${lat}/${lon}`;
+        mapLink.classList.remove('hidden');
+      } else {
+        mapLink.classList.add('hidden');
+      }
+
+      resultCard.classList.remove('hidden');
+      setBusy('');
+    } catch {
+      setError('Could not reach the IP lookup service. Please try again.');
+    } finally {
+      lookupBtn.disabled = false;
+      myIpBtn.disabled = false;
+    }
+  }
+
+  lookupBtn.addEventListener('click', () => lookup(input.value));
+  myIpBtn.addEventListener('click', () => {
+    input.value = '';
+    lookup('');
+  });
+  input.addEventListener('keydown', (event) => {
+    if (event.key === 'Enter') lookup(input.value);
+  });
+
+  lookup('');
+</script>
