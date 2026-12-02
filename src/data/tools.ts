@@ -156,6 +156,11 @@ export const categories: CategoryMeta[] = [
         description: 'Convert numbers between binary, quaternary, octal, decimal, hexadecimal and base-32.',
       },
       {
+        slug: 'roman-numeral-converter',
+        name: 'Roman Numeral Converter',
+        description: 'Convert Arabic numbers to Roman numerals and back, with validation from 1 to 3999.',
+      },
+      {
         slug: 'bitwise',
         name: 'Bitwise Calculator (AND / OR / XOR / NOT)',
         description: 'Apply AND, OR, XOR, NOT and shifts to integers, with decimal, signed, hex and binary results.',

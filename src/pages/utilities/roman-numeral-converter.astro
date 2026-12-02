@@ -1,0 +1,92 @@
+---
+import Base from '../../layouts/Base.astro';
+import ToolShell from '../../components/ToolShell.astro';
+---
+
+<Base
+  title="Roman Numeral Converter"
+  description="Convert Roman numerals to Arabic numbers and Arabic numbers to Roman numerals, from 1 to 3999."
+>
+  <ToolShell
+    title="Roman Numeral Converter"
+    description="Convert Roman numerals to numbers and numbers to Roman numerals. Both directions update as you type."
+    category="utilities"
+    categoryName="Utilities"
+  >
+    <div class="grid gap-5 md:grid-cols-2">
+      <section class="rounded-xl border border-slate-200 bg-white p-5">
+        <h2 class="text-base font-semibold text-slate-900">Arabic to Roman</h2>
+        <label class="label mt-4" for="arabic-input">Number (1–3999)</label>
+        <input
+          id="arabic-input"
+          type="text"
+          inputmode="numeric"
+          class="field"
+          value="42"
+          autocomplete="off"
+        />
+        <div class="mt-4 flex items-center justify-between gap-3">
+          <span class="label mb-0">Roman numeral</span>
+          <button id="copy-roman" type="button" class="text-xs font-medium text-slate-500 hover:text-slate-900">Copy</button>
+        </div>
+        <output id="roman-output" class="output mt-2 block">XLII</output>
+        <p id="arabic-error" class="mt-2 hidden text-sm text-red-600">Enter a whole number from 1 to 3999.</p>
+      </section>
+
+      <section class="rounded-xl border border-slate-200 bg-white p-5">
+        <h2 class="text-base font-semibold text-slate-900">Roman to Arabic</h2>
+        <label class="label mt-4" for="roman-input">Roman numeral</label>
+        <input
+          id="roman-input"
+          type="text"
+          class="field font-mono uppercase"
+          value="XLII"
+          autocomplete="off"
+          spellcheck="false"
+        />
+        <div class="mt-4 flex items-center justify-between gap-3">
+          <span class="label mb-0">Arabic number</span>
+          <button id="copy-arabic" type="button" class="text-xs font-medium text-slate-500 hover:text-slate-900">Copy</button>
+        </div>
+        <output id="arabic-output" class="output mt-2 block">42</output>
+        <p id="roman-error" class="mt-2 hidden text-sm text-red-600">Enter a valid Roman numeral from I to MMMCMXCIX.</p>
+      </section>
+    </div>
+
+    <p class="mt-4 text-xs text-slate-400">All conversions run locally in your browser.</p>
+  </ToolShell>
+</Base>
+
+<script>
+  import { fromRoman, toRoman } from '../../scripts/roman-numeral';
+  import { bindCopy } from '../../scripts/ui';
+
+  const arabicInput = document.getElementById('arabic-input') as HTMLInputElement;
+  const romanInput = document.getElementById('roman-input') as HTMLInputElement;
+  const romanOutput = document.getElementById('roman-output') as HTMLOutputElement;
+  const arabicOutput = document.getElementById('arabic-output') as HTMLOutputElement;
+  const arabicError = document.getElementById('arabic-error') as HTMLElement;
+  const romanError = document.getElementById('roman-error') as HTMLElement;
+
+  const updateRoman = () => {
+    const raw = arabicInput.value.trim();
+    const result = /^\d+$/.test(raw) ? toRoman(Number(raw)) : null;
+    romanOutput.textContent = result ?? '';
+    arabicError.classList.toggle('hidden', raw === '' || result !== null);
+  };
+
+  const updateArabic = () => {
+    const raw = romanInput.value.trim();
+    const result = raw ? fromRoman(raw) : null;
+    arabicOutput.textContent = result === null ? '' : String(result);
+    romanError.classList.toggle('hidden', raw === '' || result !== null);
+  };
+
+  arabicInput.addEventListener('input', updateRoman);
+  romanInput.addEventListener('input', updateArabic);
+  bindCopy('copy-roman', () => romanOutput.textContent ?? '');
+  bindCopy('copy-arabic', () => arabicOutput.textContent ?? '');
+
+  updateRoman();
+  updateArabic();
+</script>
