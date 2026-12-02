@@ -89,9 +89,9 @@ export const categories: CategoryMeta[] = [
     tagline: 'Hashes and symmetric encryption that never leave your browser.',
     tools: [
       {
-        slug: 'md5',
-        name: 'MD5 Hash',
-        description: 'Generate the 128-bit MD5 digest of any text.',
+        slug: 'hash-text',
+        name: 'Hash Text',
+        description: 'Hash text with MD5, SHA-1, SHA-2, SHA3 or RIPEMD160, directly in your browser.',
       },
       {
         slug: 'hash',

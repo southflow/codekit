@@ -1,0 +1,64 @@
+---
+import Base from '../../layouts/Base.astro';
+import ToolShell from '../../components/ToolShell.astro';
+import { HASH_TEXT_ALGOS } from '../../scripts/hash';
+---
+
+<Base
+  title="Hash Text"
+  description="Hash a text string with MD5, SHA1, SHA256, SHA224, SHA512, SHA384, SHA3 or RIPEMD160, directly in your browser."
+>
+  <ToolShell
+    title="Hash Text"
+    description="Hash a text string using the function you need. The hexadecimal digest updates as you type and never leaves your browser."
+    category="encryption"
+    categoryName="Encryption"
+  >
+    <label class="label" for="algorithm">Hash function</label>
+    <select id="algorithm" class="field" autocomplete="off">
+      {HASH_TEXT_ALGOS.map((algo) => <option value={algo}>{algo}</option>)}
+    </select>
+
+    <label class="label mt-6" for="input">Text to hash</label>
+    <textarea
+      id="input"
+      class="field"
+      rows="7"
+      spellcheck="false"
+      placeholder="Your text to hash…"
+    ></textarea>
+
+    <div class="mt-6 flex items-center justify-between">
+      <span id="output-label" class="label mb-0">MD5 (hex)</span>
+      <button id="copy" type="button" class="text-xs font-medium text-slate-500 hover:text-slate-900">Copy</button>
+    </div>
+    <pre id="output" class="output mt-2 break-all"></pre>
+
+    <p class="mt-4 text-xs text-slate-400">
+      SHA3 uses a 512-bit digest. MD5 and SHA1 are not collision-resistant; use them only for checksums or legacy
+      compatibility. All hashing runs locally in your browser.
+    </p>
+  </ToolShell>
+</Base>
+
+<script>
+  import { computeHash, type HashAlgo } from '../../scripts/hash';
+  import { bindCopy } from '../../scripts/ui';
+
+  const algorithm = document.getElementById('algorithm') as HTMLSelectElement;
+  const input = document.getElementById('input') as HTMLTextAreaElement;
+  const output = document.getElementById('output') as HTMLElement;
+  const outputLabel = document.getElementById('output-label') as HTMLElement;
+
+  const refresh = () => {
+    const active = algorithm.value as HashAlgo;
+    outputLabel.textContent = `${active === 'SHA3' ? 'SHA3-512' : active} (hex)`;
+    output.textContent = input.value ? computeHash(active, input.value) : '';
+  };
+
+  algorithm.addEventListener('change', refresh);
+  input.addEventListener('input', refresh);
+  bindCopy('copy', () => output.textContent ?? '');
+
+  refresh();
+</script>

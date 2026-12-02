@@ -1,4 +1,5 @@
 import CryptoJS from 'crypto-js';
+import { sha3_512 } from 'js-sha3';
 
 export type HashAlgo =
   | 'MD5'
@@ -7,6 +8,8 @@ export type HashAlgo =
   | 'SHA256'
   | 'SHA384'
   | 'SHA512'
+  | 'SHA3'
+  | 'RIPEMD160'
   | 'HmacMD5'
   | 'HmacSHA1'
   | 'HmacSHA224'
@@ -21,6 +24,17 @@ export const HASH_ALGOS: HashAlgo[] = [
   'SHA256',
   'SHA384',
   'SHA512',
+];
+
+export const HASH_TEXT_ALGOS: HashAlgo[] = [
+  'MD5',
+  'SHA1',
+  'SHA256',
+  'SHA224',
+  'SHA512',
+  'SHA384',
+  'SHA3',
+  'RIPEMD160',
 ];
 
 export const HMAC_ALGOS: HashAlgo[] = [
@@ -55,6 +69,10 @@ export function computeHash(algo: HashAlgo, message: string, key = ''): string {
       return CryptoJS.SHA384(message).toString();
     case 'SHA512':
       return CryptoJS.SHA512(message).toString();
+    case 'SHA3':
+      return sha3_512(message);
+    case 'RIPEMD160':
+      return CryptoJS.RIPEMD160(message).toString();
     case 'HmacMD5':
       return CryptoJS.HmacMD5(message, key).toString();
     case 'HmacSHA1':
