@@ -1,0 +1,68 @@
+---
+import Base from '../../layouts/Base.astro';
+import ToolShell from '../../components/ToolShell.astro';
+import { CASE_FORMATS, convertCase } from '../../scripts/case-converter';
+
+const sample = 'lorem ipsum dolor sit amet';
+---
+
+<Base
+  title="Case Converter"
+  description="Change the case of a string and choose between lowercase, uppercase, camelCase, snake_case and ten other formats."
+>
+  <ToolShell
+    title="Case Converter"
+    description="Change the case of a string and choose between different formats. Every result updates as you type and can be copied separately."
+    category="text"
+    categoryName="Text"
+  >
+    <label class="label" for="input">Your string</label>
+    <textarea id="input" class="field" rows="5" spellcheck="false">{sample}</textarea>
+
+    <div class="mt-6 divide-y divide-slate-100 rounded-xl border border-slate-200 bg-white">
+      {
+        CASE_FORMATS.map((format) => (
+          <div class="px-4 py-3">
+            <div class="flex items-center justify-between gap-3">
+              <span class="text-sm font-medium text-slate-700">{format.label}</span>
+              <button
+                id={`copy-${format.id}`}
+                type="button"
+                class="shrink-0 text-xs font-medium text-slate-500 hover:text-slate-900"
+              >
+                Copy to clipboard
+              </button>
+            </div>
+            <pre
+              id={`output-${format.id}`}
+              class="mt-1 whitespace-pre-wrap break-words font-mono text-sm text-slate-900"
+            >{convertCase(sample, format.id)}</pre>
+          </div>
+        ))
+      }
+    </div>
+
+    <p class="mt-4 text-xs text-slate-400">All conversions run locally in your browser.</p>
+  </ToolShell>
+</Base>
+
+<script>
+  import { CASE_FORMATS, convertCase } from '../../scripts/case-converter';
+  import { bindCopy } from '../../scripts/ui';
+
+  const input = document.getElementById('input') as HTMLTextAreaElement;
+
+  const update = () => {
+    for (const format of CASE_FORMATS) {
+      const output = document.getElementById(`output-${format.id}`);
+      if (output) output.textContent = convertCase(input.value, format.id);
+    }
+  };
+
+  for (const format of CASE_FORMATS) {
+    bindCopy(`copy-${format.id}`, () => document.getElementById(`output-${format.id}`)?.textContent ?? '');
+  }
+
+  input.addEventListener('input', update);
+  update();
+</script>

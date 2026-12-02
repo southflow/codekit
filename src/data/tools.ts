@@ -333,6 +333,11 @@ export const categories: CategoryMeta[] = [
         description: 'Get character, word and line counts plus the byte size of a text.',
       },
       {
+        slug: 'case-converter',
+        name: 'Case Converter',
+        description: 'Convert a string between lowercase, uppercase, camelCase, snake_case and ten other formats.',
+      },
+      {
         slug: 'numeronym-generator',
         name: 'Numeronym Generator',
         description: 'Abbreviate a word with numbers, like i18n for internationalization.',
