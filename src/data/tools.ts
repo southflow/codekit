@@ -123,6 +123,11 @@ export const categories: CategoryMeta[] = [
         name: 'RSA Key Pair Generator',
         description: 'Generate a random RSA public/private PEM key pair with a custom key size.',
       },
+      {
+        slug: 'token-generator',
+        name: 'Token Generator',
+        description: 'Generate random tokens with custom character sets and a length from 1 to 1024.',
+      },
     ],
   },
   {
@@ -184,11 +189,6 @@ export const categories: CategoryMeta[] = [
         slug: 'password-generator',
         name: 'Password Generator',
         description: 'Generate strong random passwords with a custom length.',
-      },
-      {
-        slug: 'token-generator',
-        name: 'Token Generator',
-        description: 'Generate random tokens with custom character sets and a length from 1 to 1024.',
       },
       {
         slug: 'emoji-picker',
