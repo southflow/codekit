@@ -305,7 +305,7 @@ export const categories: CategoryMeta[] = [
         slug: 'calendar',
         name: 'Calendar',
         description:
-          'Step through months and years in a seven-day week grid, with public holidays for the UK, US or China.',
+          'Step through months and years with UK, US or China holidays, Chinese lunar dates and a traditional daily almanac.',
       },
     ],
   },

@@ -1,15 +1,27 @@
 ---
 import Base from '../../layouts/Base.astro';
 import ToolShell from '../../components/ToolShell.astro';
+
+const almanacRows = [
+  { id: 'gan-zhi', label: 'Stem & branch (干支)' },
+  { id: 'day-officer', label: 'Day officer (建除)' },
+  { id: 'duty-god', label: 'Duty god (值神)' },
+  { id: 'lunar-mansion', label: 'Lunar mansion (二十八宿)' },
+  { id: 'clash', label: 'Zodiac clash (冲)' },
+  { id: 'sha', label: 'Sha direction (煞)' },
+  { id: 'joy', label: 'Joy god (喜神)' },
+  { id: 'wealth', label: 'Wealth god (财神)' },
+  { id: 'blessing', label: 'Blessing god (福神)' },
+];
 ---
 
 <Base
   title="Calendar"
-  description="Browse any month with week rows, month and year navigation, and public holidays for the UK, US or China."
+  description="Browse months and public holidays for the UK, US or China, with Chinese lunar dates and a traditional daily almanac."
 >
   <ToolShell
     title="Calendar"
-    description="Browse any month with a seven-day week layout. Step through months and years, and switch between UK, US and Chinese public holidays."
+    description="Browse any month with a seven-day week layout. Switch between UK, US and Chinese holidays; China mode also includes lunar dates and a traditional daily almanac."
     category="calendar"
     categoryName="Calendar"
   >
@@ -52,6 +64,47 @@ import ToolShell from '../../components/ToolShell.astro';
       <div id="grid" class="grid grid-cols-7 gap-px overflow-hidden rounded-b-lg border border-slate-200 bg-slate-100"></div>
     </div>
 
+    <section id="almanac" class="mt-6 hidden overflow-hidden rounded-xl border border-slate-200 bg-white">
+      <header class="border-b border-slate-100 px-5 py-4">
+        <h2 class="text-base font-semibold text-slate-900">Chinese almanac</h2>
+        <p id="almanac-date" class="mt-1 text-sm font-medium text-slate-700"></p>
+        <p id="almanac-lunar" class="mt-1 text-xs text-slate-400"></p>
+      </header>
+
+      <div class="grid divide-y divide-slate-100 md:grid-cols-2 md:divide-x md:divide-y-0">
+        <div class="px-5 py-4">
+          <h3 class="text-sm font-semibold text-slate-900">Suitable (宜)</h3>
+          <p id="almanac-suitable" class="mt-2 text-sm leading-6 text-slate-700"></p>
+        </div>
+        <div class="px-5 py-4">
+          <h3 class="text-sm font-semibold text-slate-900">Avoid (忌)</h3>
+          <p id="almanac-avoid" class="mt-2 text-sm leading-6 text-slate-700"></p>
+        </div>
+      </div>
+
+      <dl class="grid gap-x-6 gap-y-4 border-t border-slate-100 px-5 py-4 sm:grid-cols-2 lg:grid-cols-3">
+        {
+          almanacRows.map((row) => (
+            <div>
+              <dt class="text-xs text-slate-400">{row.label}</dt>
+              <dd id={`almanac-${row.id}`} class="mt-1 break-words text-sm font-medium text-slate-800">—</dd>
+            </div>
+          ))
+        }
+      </dl>
+
+      <footer class="border-t border-slate-100 px-5 py-4 text-xs leading-5 text-slate-400">
+        Rule set:
+        <a
+          href="https://github.com/6tail/lunar-javascript"
+          class="underline underline-offset-2 hover:text-slate-600"
+          target="_blank"
+          rel="noopener noreferrer"
+        >6tail lunar-javascript</a>.
+        For traditional cultural reference only, not a scientific prediction. Different almanacs may use different rules.
+      </footer>
+    </section>
+
     <section class="mt-6">
       <h2 class="text-sm font-medium text-slate-900">
         Holidays in <span id="holiday-month"></span>
@@ -60,14 +113,22 @@ import ToolShell from '../../components/ToolShell.astro';
     </section>
 
     <p class="mt-6 text-xs text-slate-400">
-      Weeks start on Monday. Today follows the selected region's time zone — London, New York or Shanghai. Chinese
-      calendars also show lunar dates and solar terms. All holidays are calculated locally in your browser.
+      Weeks start on Monday. Today follows the selected region's time zone — London, New York or Shanghai. In China
+      mode, select a date to view its lunar date and traditional almanac. All calculations run locally in your browser.
     </p>
   </ToolShell>
 </Base>
 
 <script>
-  import { buildMonth, todayInRegion, MIN_YEAR, MAX_YEAR, type CalendarRegion } from '../../scripts/calendar';
+  import {
+    buildMonth,
+    todayInRegion,
+    MIN_YEAR,
+    MAX_YEAR,
+    type CalendarDate,
+    type CalendarRegion,
+  } from '../../scripts/calendar';
+  import { getChineseAlmanac } from '../../scripts/chinese-almanac';
 
   const grid = document.getElementById('grid') as HTMLElement;
   const yearLabel = document.getElementById('year-label') as HTMLElement;
@@ -75,6 +136,9 @@ import ToolShell from '../../components/ToolShell.astro';
   const holidayMonth = document.getElementById('holiday-month') as HTMLElement;
   const holidayList = document.getElementById('holiday-list') as HTMLElement;
   const regionSelect = document.getElementById('region') as HTMLSelectElement;
+  const almanacPanel = document.getElementById('almanac') as HTMLElement;
+  const almanacDate = document.getElementById('almanac-date') as HTMLElement;
+  const almanacLunar = document.getElementById('almanac-lunar') as HTMLElement;
 
   const prevYear = document.getElementById('prev-year') as HTMLButtonElement;
   const nextYear = document.getElementById('next-year') as HTMLButtonElement;
@@ -86,11 +150,53 @@ import ToolShell from '../../components/ToolShell.astro';
     new Intl.DateTimeFormat('en-GB', { month: 'long' }).format(new Date(2000, index, 1)),
   );
   const monthShort = monthNames.map((name) => name.slice(0, 3));
+  const selectedDateFormatter = new Intl.DateTimeFormat('en-GB', {
+    weekday: 'long',
+    day: 'numeric',
+    month: 'long',
+    year: 'numeric',
+  });
+
+  const pad = (value: number) => String(value).padStart(2, '0');
+  const dateKey = (date: CalendarDate) => `${date.year}-${pad(date.month)}-${pad(date.day)}`;
+  const sameDate = (a: CalendarDate, b: CalendarDate) =>
+    a.year === b.year && a.month === b.month && a.day === b.day;
 
   let region: CalendarRegion = 'uk';
   const initial = todayInRegion(region);
   let year = initial.year;
   let month = initial.month;
+  let selected: CalendarDate = todayInRegion('cn');
+
+  const setAlmanacText = (id: string, value: string) => {
+    const element = document.getElementById(`almanac-${id}`);
+    if (element) element.textContent = value;
+  };
+
+  const renderAlmanac = () => {
+    almanacPanel.classList.toggle('hidden', region !== 'cn');
+    if (region !== 'cn') return;
+
+    almanacDate.textContent = selectedDateFormatter.format(new Date(selected.year, selected.month - 1, selected.day));
+    const info = getChineseAlmanac(selected.year, selected.month, selected.day);
+    if (!info) {
+      almanacLunar.textContent = 'Almanac details are available for dates from 1900 to 2100.';
+      return;
+    }
+
+    almanacLunar.textContent = `Lunar date: ${info.lunarDate}`;
+    setAlmanacText('suitable', info.suitable.join(' · '));
+    setAlmanacText('avoid', info.avoid.join(' · '));
+    setAlmanacText('gan-zhi', info.ganZhi);
+    setAlmanacText('day-officer', info.dayOfficer);
+    setAlmanacText('duty-god', info.dutyGod);
+    setAlmanacText('lunar-mansion', info.lunarMansion);
+    setAlmanacText('clash', info.clash);
+    setAlmanacText('sha', info.shaDirection);
+    setAlmanacText('joy', info.joyDirection);
+    setAlmanacText('wealth', info.wealthDirection);
+    setAlmanacText('blessing', info.blessingDirection);
+  };
 
   const render = () => {
     const data = buildMonth(year, month, region);
@@ -102,8 +208,18 @@ import ToolShell from '../../components/ToolShell.astro';
     const cells = document.createDocumentFragment();
     for (const week of data.weeks) {
       for (const day of week) {
-        const cell = document.createElement('div');
-        cell.className = `min-h-[76px] min-w-0 p-1.5 ${day.inMonth ? 'bg-white' : 'bg-slate-50'}`;
+        const key = dateKey(day);
+        const isSelected = sameDate(day, selected);
+        const cell = document.createElement('button');
+        cell.type = 'button';
+        cell.dataset.date = key;
+        cell.setAttribute('aria-pressed', String(isSelected));
+        cell.setAttribute('aria-label', `${region === 'cn' ? 'View almanac for' : 'Select'} ${key}`);
+        cell.className = `min-h-[76px] min-w-0 p-1.5 text-left align-top transition focus-visible:relative focus-visible:z-10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-slate-900 ${
+          day.inMonth ? 'bg-white hover:bg-slate-50' : 'bg-slate-50 hover:bg-slate-100'
+        } ${isSelected ? 'ring-2 ring-inset ring-slate-900' : ''}`;
+        cell.disabled = day.year < MIN_YEAR || day.year > MAX_YEAR;
+        if (cell.disabled) cell.classList.add('cursor-not-allowed', 'opacity-50');
 
         const number = document.createElement('span');
         if (day.isToday) {
@@ -174,6 +290,7 @@ import ToolShell from '../../components/ToolShell.astro';
     nextYear.disabled = year >= MAX_YEAR;
     prevMonth.disabled = year <= MIN_YEAR && month === 1;
     nextMonth.disabled = year >= MAX_YEAR && month === 12;
+    renderAlmanac();
   };
 
   const step = (yearDelta: number, monthDelta: number) => {
@@ -191,8 +308,20 @@ import ToolShell from '../../components/ToolShell.astro';
     if (nextYearValue < MIN_YEAR || nextYearValue > MAX_YEAR) return;
     year = nextYearValue;
     month = nextMonthValue;
+    if (region === 'cn') selected = { year, month, day: 1 };
     render();
   };
+
+  grid.addEventListener('click', (event) => {
+    const button = (event.target as HTMLElement).closest('button[data-date]') as HTMLButtonElement | null;
+    if (!button || button.disabled || !button.dataset.date) return;
+
+    const [selectedYear, selectedMonth, selectedDay] = button.dataset.date.split('-').map(Number);
+    selected = { year: selectedYear, month: selectedMonth, day: selectedDay };
+    year = selectedYear;
+    month = selectedMonth;
+    render();
+  });
 
   prevYear.addEventListener('click', () => step(-1, 0));
   nextYear.addEventListener('click', () => step(1, 0));
@@ -201,6 +330,7 @@ import ToolShell from '../../components/ToolShell.astro';
 
   todayButton.addEventListener('click', () => {
     const current = todayInRegion(region);
+    selected = current;
     year = current.year;
     month = current.month;
     render();
@@ -208,9 +338,11 @@ import ToolShell from '../../components/ToolShell.astro';
 
   regionSelect.addEventListener('change', () => {
     region = regionSelect.value as CalendarRegion;
+    if (region === 'cn' && (selected.year !== year || selected.month !== month)) {
+      selected = { year, month, day: 1 };
+    }
     render();
   });
 
   render();
 </script>
-</Base>

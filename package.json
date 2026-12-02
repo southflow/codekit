@@ -20,6 +20,7 @@
     "js-sha3": "^0.16.0",
     "js-yaml": "^5.5.0",
     "jsonc-parser": "^3.3.1",
+    "lunar-javascript": "^1.7.8",
     "oui-data": "^2.1.68",
     "qrcode": "^1.5.4",
     "solarlunar": "^3.1.0",
