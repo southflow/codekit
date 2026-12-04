@@ -29,7 +29,7 @@ const rows = [
 >
   <ToolShell
     title="IP Lookup"
-    description="Find the location and network details of an IP address, or detect your own public IP. Leave the field empty to look up your current address."
+    description="Find the location and network details of an IPv4 or IPv6 address, or detect your own public IP. Leave the field empty to look up your current address."
     category="geo"
     categoryName="Geo IP"
   >
@@ -44,7 +44,7 @@ const rows = [
             inputmode="text"
             spellcheck="false"
             autocomplete="off"
-            placeholder="Leave empty to look up your own IP, e.g. 8.8.8.8"
+            placeholder="Leave empty to look up your own IP, e.g. 8.8.8.8 or 2001:4860:4860::8888"
           />
         </div>
         <button id="lookup-btn" type="button" class="btn sm:h-11">Lookup</button>
