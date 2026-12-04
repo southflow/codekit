@@ -6,8 +6,7 @@ export type CategoryId =
   | 'calendar'
   | 'exchange'
   | 'text'
-  | 'database'
-  | 'languages'
+  | 'development'
   | 'geo';
 
 export interface ToolMeta {
@@ -355,27 +354,18 @@ export const categories: CategoryMeta[] = [
     ],
   },
   {
-    id: 'database',
-    name: 'Database',
-    tagline: 'Common SQL and NoSQL commands for six mainstream databases.',
-    href: '/database/sql/',
+    id: 'development',
+    name: 'Development',
+    tagline: 'Reference sheets for databases and programming languages.',
     tools: [
       {
-        slug: 'sql',
+        slug: 'database',
         name: 'Database Cheat Sheet',
         description:
           'Select fields, sort rows, modify data and manage indexes with copy-ready commands for six mainstream databases.',
       },
-    ],
-  },
-  {
-    id: 'languages',
-    name: 'Languages',
-    tagline: 'Compare syntax, memory management and concurrency across ten mainstream languages.',
-    href: '/languages/',
-    tools: [
       {
-        slug: 'cheat-sheet',
+        slug: 'languages',
         name: 'Programming Language Cheat Sheet',
         description:
           'Compare variables, control flow, memory, threads, coroutines and pointers across ten mainstream languages.',

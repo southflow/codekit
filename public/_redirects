@@ -9,7 +9,11 @@
 /utilities/token-generator/  /encryption/token-generator/  301
 /encryption/md5  /encryption/hash-text/  301
 /encryption/md5/  /encryption/hash-text/  301
-/database  /database/sql/  301
-/database/  /database/sql/  301
+/database  /development/database/  301
+/database/  /development/database/  301
+/database/sql  /development/database/  301
+/database/sql/  /development/database/  301
+/languages  /development/languages/  301
+/languages/  /development/languages/  301
 /sitemap.xml  /sitemap-index.xml  301
 /sitemap.xml/  /sitemap-index.xml  301
