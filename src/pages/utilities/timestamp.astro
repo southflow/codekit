@@ -15,16 +15,6 @@ import ToolShell from '../../components/ToolShell.astro';
   >
     <div class="rounded-xl border border-slate-200 bg-white px-5 py-4">
       <div class="flex flex-wrap items-center justify-center gap-2 border-b border-slate-100 pb-4 text-sm">
-        <span class="text-slate-600">Current Unix timestamp is</span>
-        <span id="live-unix" class="font-mono text-lg font-semibold tabular-nums text-slate-900">—</span>
-        <div class="flex gap-2">
-          <button id="live-start" type="button" class="btn-xs">Start</button>
-          <button id="live-stop" type="button" class="btn-xs">Stop</button>
-          <button id="live-refresh" type="button" class="btn-xs">Refresh</button>
-        </div>
-      </div>
-
-      <div class="flex flex-wrap items-center justify-center gap-2 pt-4 text-sm">
         <label for="timezone" class="text-slate-600">Time zone</label>
         <select id="timezone" class="input-inline w-64" autocomplete="off">
           <option value="Europe/London" selected>Europe/London (UK)</option>
@@ -60,6 +50,17 @@ import ToolShell from '../../components/ToolShell.astro';
           </optgroup>
         </select>
         <span id="zone-offset" class="font-mono text-xs text-slate-400">—</span>
+      </div>
+
+      <div class="flex flex-wrap items-center justify-center gap-2 pt-4 text-sm">
+        <span class="text-slate-600">Current Unix timestamp is</span>
+        <span id="live-unix" class="font-mono text-lg font-semibold tabular-nums text-slate-900">—</span>
+        <span id="live-zone-time" class="font-mono text-xs tabular-nums text-slate-400"></span>
+        <div class="flex gap-2">
+          <button id="live-start" type="button" class="btn-xs">Start</button>
+          <button id="live-stop" type="button" class="btn-xs">Stop</button>
+          <button id="live-refresh" type="button" class="btn-xs">Refresh</button>
+        </div>
       </div>
 
       <div class="mt-4 space-y-2 border-t border-slate-100 pt-4">
@@ -150,6 +151,7 @@ import ToolShell from '../../components/ToolShell.astro';
   const systemZone = Intl.DateTimeFormat().resolvedOptions().timeZone;
 
   const liveUnix = document.getElementById('live-unix') as HTMLElement;
+  const liveZoneTime = document.getElementById('live-zone-time') as HTMLElement;
   const startButton = document.getElementById('live-start') as HTMLButtonElement;
   const stopButton = document.getElementById('live-stop') as HTMLButtonElement;
 
@@ -246,7 +248,9 @@ import ToolShell from '../../components/ToolShell.astro';
   };
 
   const updateLive = () => {
-    liveUnix.textContent = String(Math.floor(Date.now() / 1000));
+    const now = new Date();
+    liveUnix.textContent = String(Math.floor(now.getTime() / 1000));
+    liveZoneTime.textContent = `${formatInZone(now, currentZone())} · ${currentZone()}`;
     updateFormats();
   };
 
@@ -294,16 +298,34 @@ import ToolShell from '../../components/ToolShell.astro';
     stopButton.disabled = !running;
   };
 
-  const fillFromNow = () => {
-    const now = new Date();
-    const p = zoneParts(now, currentZone());
-    dateInput.value = `${p.year}-${p.month}-${p.day} ${p.hour}:${p.minute}:${p.second}`;
-    parts.year.value = p.year;
-    parts.month.value = p.month;
-    parts.day.value = p.day;
-    parts.hour.value = p.hour;
-    parts.minute.value = p.minute;
-    parts.second.value = p.second;
+  const partsKey = () =>
+    [parts.year.value, parts.month.value, parts.day.value, parts.hour.value, parts.minute.value, parts.second.value].join('|');
+  let lastAutoDate = '';
+  let lastAutoParts = '';
+
+  const writeWallClock = (p: Record<string, string>, date: boolean, clock: boolean) => {
+    if (date) {
+      dateInput.value = `${p.year}-${p.month}-${p.day} ${p.hour}:${p.minute}:${p.second}`;
+      lastAutoDate = dateInput.value;
+    }
+    if (clock) {
+      parts.year.value = p.year;
+      parts.month.value = p.month;
+      parts.day.value = p.day;
+      parts.hour.value = p.hour;
+      parts.minute.value = p.minute;
+      parts.second.value = p.second;
+      lastAutoParts = partsKey();
+    }
+  };
+
+  const fillFromNow = () => writeWallClock(zoneParts(new Date(), currentZone()), true, true);
+
+  /** Refill only fields the user has not edited, so a zone change does not discard input. */
+  const refreshUntouchedFields = () => {
+    const date = dateInput.value === lastAutoDate;
+    const clock = partsKey() === lastAutoParts;
+    if (date || clock) writeWallClock(zoneParts(new Date(), currentZone()), date, clock);
   };
 
   startButton.addEventListener('click', () => setRunning(true));
@@ -319,8 +341,9 @@ import ToolShell from '../../components/ToolShell.astro';
   partsUnit.addEventListener('change', convertParts);
 
   zoneSelect.addEventListener('change', () => {
+    refreshUntouchedFields();
     updateZoneOffset();
-    updateFormats();
+    updateLive();
     convertTimestamp();
     convertDate();
     convertParts();
