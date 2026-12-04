@@ -63,30 +63,7 @@ import ToolShell from '../../components/ToolShell.astro';
         </div>
       </div>
 
-      <div class="mt-4 space-y-2 border-t border-slate-100 pt-4">
-        <div class="flex flex-wrap items-baseline justify-between gap-x-4 text-sm">
-          <span class="text-slate-500">ISO 8601</span>
-          <code id="fmt-iso8601" class="font-mono text-slate-900">—</code>
-        </div>
-        <div class="flex flex-wrap items-baseline justify-between gap-x-4 text-sm">
-          <span class="text-slate-500">ISO 9075</span>
-          <code id="fmt-iso9075" class="font-mono text-slate-900">—</code>
-        </div>
-        <div class="flex flex-wrap items-baseline justify-between gap-x-4 text-sm">
-          <span class="text-slate-500">RFC 3339</span>
-          <code id="fmt-rfc3339" class="font-mono text-slate-900">—</code>
-        </div>
-        <div class="flex flex-wrap items-baseline justify-between gap-x-4 text-sm">
-          <span class="text-slate-500">RFC 7231</span>
-          <code id="fmt-rfc7231" class="font-mono text-slate-900">—</code>
-        </div>
-        <div class="flex flex-wrap items-baseline justify-between gap-x-4 text-sm">
-          <span class="text-slate-500">UTC format</span>
-          <code id="fmt-utc" class="font-mono text-slate-900">—</code>
-        </div>
-      </div>
-
-      <div class="mt-2">
+      <div class="mt-2 border-t border-slate-100">
         <div class="form-row">
           <label class="form-label" for="ts-input">Unix timestamp</label>
           <div class="flex w-full flex-wrap items-center gap-2">
@@ -135,6 +112,29 @@ import ToolShell from '../../components/ToolShell.astro';
               <option value="milliseconds">milliseconds</option>
             </select>
           </div>
+        </div>
+      </div>
+
+      <div class="mt-4 space-y-2 border-t border-slate-100 pt-4">
+        <div class="flex flex-wrap items-baseline justify-between gap-x-4 text-sm">
+          <span class="text-slate-500">ISO 8601</span>
+          <code id="fmt-iso8601" class="font-mono text-slate-900">—</code>
+        </div>
+        <div class="flex flex-wrap items-baseline justify-between gap-x-4 text-sm">
+          <span class="text-slate-500">ISO 9075</span>
+          <code id="fmt-iso9075" class="font-mono text-slate-900">—</code>
+        </div>
+        <div class="flex flex-wrap items-baseline justify-between gap-x-4 text-sm">
+          <span class="text-slate-500">RFC 3339</span>
+          <code id="fmt-rfc3339" class="font-mono text-slate-900">—</code>
+        </div>
+        <div class="flex flex-wrap items-baseline justify-between gap-x-4 text-sm">
+          <span class="text-slate-500">RFC 7231</span>
+          <code id="fmt-rfc7231" class="font-mono text-slate-900">—</code>
+        </div>
+        <div class="flex flex-wrap items-baseline justify-between gap-x-4 text-sm">
+          <span class="text-slate-500">UTC format</span>
+          <code id="fmt-utc" class="font-mono text-slate-900">—</code>
         </div>
       </div>
 
