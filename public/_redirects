@@ -11,3 +11,5 @@
 /encryption/md5/  /encryption/hash-text/  301
 /database  /database/sql/  301
 /database/  /database/sql/  301
+/sitemap.xml  /sitemap-index.xml  301
+/sitemap.xml/  /sitemap-index.xml  301
