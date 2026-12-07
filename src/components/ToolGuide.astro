@@ -1,0 +1,139 @@
+---
+interface Faq {
+  question: string;
+  answer: string;
+}
+
+interface RelatedTool {
+  title: string;
+  href: string;
+  description: string;
+}
+
+interface Props {
+  updated: string;
+  faqs?: Faq[];
+  related?: RelatedTool[];
+}
+
+const { updated, faqs = [], related = [] } = Astro.props;
+const updatedLabel = new Date(`${updated}T00:00:00Z`).toLocaleDateString('en-GB', {
+  day: 'numeric',
+  month: 'long',
+  year: 'numeric',
+  timeZone: 'UTC',
+});
+---
+
+<article class="tool-guide mt-10 border-t border-slate-200 pt-8">
+  <div class="space-y-1 text-sm leading-7 text-slate-600">
+    <slot />
+  </div>
+
+  {
+    faqs.length > 0 && (
+      <section class="mt-10" aria-labelledby="faq-heading">
+        <h2 id="faq-heading">Frequently asked questions</h2>
+        <dl class="mt-4 space-y-5">
+          {faqs.map((faq) => (
+            <div>
+              <dt class="text-sm font-semibold text-slate-900">{faq.question}</dt>
+              <dd class="mt-1 text-sm leading-7 text-slate-600">{faq.answer}</dd>
+            </div>
+          ))}
+        </dl>
+      </section>
+    )
+  }
+
+  {
+    related.length > 0 && (
+      <section class="mt-10" aria-labelledby="related-heading">
+        <h2 id="related-heading">Related tools</h2>
+        <div class="mt-4 grid gap-3 sm:grid-cols-2">
+          {related.map((tool) => (
+            <a
+              href={tool.href}
+              class="rounded-lg border border-slate-200 px-4 py-3 transition hover:border-slate-300 hover:bg-slate-50"
+            >
+              <span class="block text-sm font-semibold text-slate-900">{tool.title}</span>
+              <span class="mt-1 block text-xs leading-5 text-slate-500">{tool.description}</span>
+            </a>
+          ))}
+        </div>
+      </section>
+    )
+  }
+
+  <p class="mt-10 text-xs text-slate-400">
+    Last updated:
+    <time datetime={updated}>{updatedLabel}</time>
+  </p>
+</article>
+
+<style>
+  .tool-guide :global(h2) {
+    margin-top: 2rem;
+    font-size: 1.125rem;
+    font-weight: 600;
+    color: #0f172a;
+  }
+
+  .tool-guide :global(h2:first-child) {
+    margin-top: 0;
+  }
+
+  .tool-guide :global(h3) {
+    margin-top: 1.5rem;
+    font-size: 0.95rem;
+    font-weight: 600;
+    color: #1e293b;
+  }
+
+  .tool-guide :global(p) {
+    margin-top: 0.75rem;
+  }
+
+  .tool-guide :global(ul) {
+    margin-top: 0.75rem;
+    padding-left: 1.25rem;
+    list-style: disc;
+  }
+
+  .tool-guide :global(li) {
+    margin-top: 0.4rem;
+  }
+
+  .tool-guide :global(code) {
+    border-radius: 0.25rem;
+    background: #f1f5f9;
+    padding: 0.1rem 0.3rem;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    font-size: 0.85em;
+    color: #0f172a;
+  }
+
+  .tool-guide :global(pre) {
+    margin-top: 0.75rem;
+    overflow-x: auto;
+    border-radius: 0.5rem;
+    background: #0f172a;
+    padding: 0.9rem 1rem;
+    font-size: 0.8rem;
+    line-height: 1.6;
+    color: #e2e8f0;
+  }
+
+  .tool-guide :global(pre code) {
+    background: transparent;
+    padding: 0;
+    color: inherit;
+    font-size: inherit;
+  }
+
+  .tool-guide :global(a) {
+    color: #0f172a;
+    text-decoration: underline;
+    text-underline-offset: 2px;
+  }
+</style>

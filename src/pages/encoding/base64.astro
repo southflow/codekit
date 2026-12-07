@@ -1,6 +1,7 @@
 ---
 import Base from '../../layouts/Base.astro';
 import ToolShell from '../../components/ToolShell.astro';
+import ToolGuide from '../../components/ToolGuide.astro';
 ---
 
 <Base
@@ -26,6 +27,129 @@ import ToolShell from '../../components/ToolShell.astro';
       <button id="copy" type="button" class="text-xs font-medium text-slate-500 hover:text-slate-900">Copy</button>
     </div>
     <pre id="output" class="output mt-2"></pre>
+
+    <ToolGuide
+      updated="2026-12-07"
+      faqs={[
+        {
+          question: 'Is Base64 encryption?',
+          answer:
+            'No. Base64 is a reversible encoding with no key and no secrecy. Anyone who has the encoded text can decode it. Use AES or another authenticated encryption scheme when the content must remain private.',
+        },
+        {
+          question: 'Why does Base64 sometimes end with one or two equals signs?',
+          answer:
+            'Those signs are padding. Base64 works on groups of three bytes, and padding fills the final group so the output length stays a multiple of four. One equals sign means two bytes were left over, and two equals signs mean one byte was left over.',
+        },
+        {
+          question: 'Why does decoded text look garbled?',
+          answer:
+            'The input may contain binary data rather than text, or it may have been encoded with a different character set. Base64 itself does not record whether the original bytes were UTF-8, GBK, an image or a compressed file.',
+        },
+        {
+          question: 'Does Base64 make data larger?',
+          answer:
+            'Yes. Every three bytes become four characters, so the encoded form is about 33 percent larger before line breaks and metadata. For large files, compression or a binary transfer method is usually a better choice.',
+        },
+        {
+          question: 'Can I use Base64 in a URL or filename?',
+          answer:
+            'Standard Base64 uses plus and slash, which have special meanings in URLs and paths. Use the URL-safe variant, which replaces them with minus and underscore and usually removes padding, as JWT does.',
+        },
+      ]}
+      related={[
+        {
+          title: 'URL Encoder / Decoder',
+          href: '/encoding/url/',
+          description: 'Percent-encode text for safe use in URLs.',
+        },
+        {
+          title: 'Hex Encoder / Decoder',
+          href: '/encoding/hex/',
+          description: 'Convert text to hexadecimal bytes and back.',
+        },
+        {
+          title: 'HTML Entities',
+          href: '/encoding/html-entities/',
+          description: 'Escape and unescape HTML special characters.',
+        },
+        {
+          title: 'Hash Text',
+          href: '/encryption/hash-text/',
+          description: 'Create a one-way digest instead of a reversible encoding.',
+        },
+      ]}
+    >
+      <h2>Base64 is an encoding, not encryption</h2>
+      <p>
+        Base64 converts arbitrary bytes into a limited set of printable characters. It does not use a key and does not
+        hide anything: decoding is a single, well-defined operation that anyone can perform. If you paste a Base64
+        string into a decoder, you get the original bytes back. It is useful for transport, not for secrecy.
+      </p>
+
+      <h2>Why Base64 exists</h2>
+      <p>
+        Email, JSON, XML, HTTP headers and many configuration formats were designed around text. They can carry
+        printable characters reliably, but raw binary may contain control characters, null bytes or sequences that
+        break parsers. Base64 turns those bytes into a safe alphabet of A to Z, a to z, 0 to 9, plus and slash, so the
+        data can pass through text-only channels without being reinterpreted.
+      </p>
+      <p>
+        Common examples include inline images in data URIs, binary fields inside JSON, email attachments and the
+        payload section of a JSON Web Token.
+      </p>
+
+      <h2>How the size increase works</h2>
+      <p>
+        Base64 takes three input bytes, which is 24 bits, and splits them into four 6-bit values. Each value maps to one
+        character, so three bytes become four characters. That is an overhead of about 33 percent. A 3 MB image
+        becomes roughly 4 MB before compression, which is why Base64 is a poor choice for large file storage.
+      </p>
+      <p>
+        The output length is always a multiple of four. If the input length is not a multiple of three, padding with
+        one or two equals signs fills the final group. Strict decoders may reject missing padding, while many web
+        decoders accept it.
+      </p>
+
+      <h2>UTF-8 and non-ASCII text</h2>
+      <p>
+        Text must be converted to bytes before it can be encoded. This tool uses UTF-8, the standard encoding for the
+        web. The word <code>Hello</code> becomes <code>SGVsbG8=</code>. The Chinese word <code>你好</code> becomes
+        <code>5L2g5aW9</code> because each character occupies three UTF-8 bytes.
+      </p>
+      <p>
+        If you decode Base64 that was produced with GBK, Shift_JIS or another legacy encoding, the bytes are valid but
+        the resulting text may be unreadable. In that case, decode the bytes with the original character set instead
+        of assuming UTF-8.
+      </p>
+
+      <h2>URL-safe Base64 and JWT</h2>
+      <p>
+        Standard Base64 uses <code>+</code> and <code>/</code>, which can be misinterpreted in URLs and file paths.
+        URL-safe Base64 replaces them with <code>-</code> and <code>_</code>, and often removes the trailing padding.
+        JSON Web Tokens use this variant for their header and payload sections.
+      </p>
+      <p>
+        If a token contains dots, those dots are separators, not part of the Base64 alphabet. Split the token first,
+        then decode each section separately.
+      </p>
+
+      <h2>Common mistakes</h2>
+      <ul>
+        <li>Using Base64 to store passwords or API secrets, then treating the result as protected.</li>
+        <li>Decoding image or archive bytes as UTF-8 text and expecting a readable string.</li>
+        <li>Leaving line breaks in the middle of a value when a strict decoder expects one continuous string.</li>
+        <li>Putting standard Base64 directly into a URL without switching to the URL-safe alphabet.</li>
+        <li>Encoding an already encoded string and losing track of how many layers were applied.</li>
+      </ul>
+
+      <h2>When to use it</h2>
+      <p>
+        Use Base64 when a text-only protocol must carry binary data and the size overhead is acceptable. Do not use it
+        as a security control, as a compression method, or as a replacement for a proper character encoding. For
+        sensitive content, encrypt first and then encode the ciphertext if the transport requires text.
+      </p>
+    </ToolGuide>
   </ToolShell>
 </Base>
 

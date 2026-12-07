@@ -1,6 +1,7 @@
 ---
 import Base from '../../layouts/Base.astro';
 import ToolShell from '../../components/ToolShell.astro';
+import ToolGuide from '../../components/ToolGuide.astro';
 import { HASH_TEXT_ALGOS } from '../../scripts/hash';
 ---
 
@@ -38,6 +39,157 @@ import { HASH_TEXT_ALGOS } from '../../scripts/hash';
       SHA3 uses a 512-bit digest. MD5 and SHA1 are not collision-resistant; use them only for checksums or legacy
       compatibility. All hashing runs locally in your browser.
     </p>
+
+    <ToolGuide
+      updated="2026-12-07"
+      faqs={[
+        {
+          question: 'Can a hash be reversed?',
+          answer:
+            'No. A cryptographic hash is designed to be one-way. If the input has low entropy, such as a common password or a short number, an attacker can guess inputs and compare hashes, which is why salts and slow password-hashing functions are necessary.',
+        },
+        {
+          question: 'Is SHA-256 good enough for passwords?',
+          answer:
+            'No. SHA-256 is fast by design, which makes large-scale guessing cheap. Password storage should use Argon2id, scrypt, bcrypt or PBKDF2 with a unique salt and a carefully chosen work factor.',
+        },
+        {
+          question: 'Why do hashes change when I add a space?',
+          answer:
+            'Hashing is deterministic: the same bytes always produce the same digest, and a single changed byte produces a completely different result. A trailing space, a newline or a different character encoding counts as different input.',
+        },
+        {
+          question: 'What is the difference between a hash and HMAC?',
+          answer:
+            'A plain hash has no key. HMAC combines a hash function with a secret key, so only someone who knows the key can produce or verify the value. HMAC is used for message authentication, not for hiding the message.',
+        },
+        {
+          question: 'Is MD5 still usable for file checksums?',
+          answer:
+            'It can detect accidental corruption, but it is not safe against a deliberate attacker who can supply or modify files. For security-sensitive integrity checks, use SHA-256 or SHA-3.',
+        },
+      ]}
+      related={[
+        {
+          title: 'AES Encryption',
+          href: '/encryption/aes/',
+          description: 'Encrypt and decrypt text with AES-256-GCM.',
+        },
+        {
+          title: 'RSA Key Pair Generator',
+          href: '/encryption/rsa-key-pair/',
+          description: 'Generate a public and private key pair in the browser.',
+        },
+        {
+          title: 'Token Generator',
+          href: '/encryption/token-generator/',
+          description: 'Create random tokens for sessions and API keys.',
+        },
+        {
+          title: 'Base64 Encode / Decode',
+          href: '/encoding/base64/',
+          description: 'Encode bytes as text when a transport requires it.',
+        },
+      ]}
+    >
+      <h2>Hashing is one-way, encryption is reversible</h2>
+      <p>
+        A hash function turns any input into a fixed-length digest. The same input always produces the same digest,
+        but the digest cannot be turned back into the input. Encryption is different: it uses a key and is designed to
+        be reversed by someone who holds that key.
+      </p>
+      <p>
+        Hashes are used for integrity checks, digital signatures, password storage, deduplication and identifiers.
+        None of those uses require the original text to be recoverable.
+      </p>
+
+      <h2>Which algorithm should I use?</h2>
+      <div class="mt-4 overflow-x-auto">
+        <table class="w-full border-collapse text-left text-sm">
+          <thead>
+            <tr class="border-b border-slate-200 text-xs uppercase tracking-wide text-slate-500">
+              <th class="py-2 pr-4 font-medium">Algorithm</th>
+              <th class="py-2 pr-4 font-medium">Digest size</th>
+              <th class="py-2 font-medium">Recommended use</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr class="border-b border-slate-100">
+              <td class="py-2 pr-4 font-mono text-xs">MD5</td>
+              <td class="py-2 pr-4">128 bit</td>
+              <td class="py-2">Legacy checksums only; collisions are practical.</td>
+            </tr>
+            <tr class="border-b border-slate-100">
+              <td class="py-2 pr-4 font-mono text-xs">SHA-1</td>
+              <td class="py-2 pr-4">160 bit</td>
+              <td class="py-2">Legacy compatibility only; collisions are practical.</td>
+            </tr>
+            <tr class="border-b border-slate-100">
+              <td class="py-2 pr-4 font-mono text-xs">SHA-224 / 256</td>
+              <td class="py-2 pr-4">224 / 256 bit</td>
+              <td class="py-2">General integrity checks and signatures.</td>
+            </tr>
+            <tr class="border-b border-slate-100">
+              <td class="py-2 pr-4 font-mono text-xs">SHA-384 / 512</td>
+              <td class="py-2 pr-4">384 / 512 bit</td>
+              <td class="py-2">High-security integrity checks and signatures.</td>
+            </tr>
+            <tr class="border-b border-slate-100">
+              <td class="py-2 pr-4 font-mono text-xs">SHA3-512</td>
+              <td class="py-2 pr-4">512 bit</td>
+              <td class="py-2">Alternative design to SHA-2; strong collision resistance.</td>
+            </tr>
+            <tr>
+              <td class="py-2 pr-4 font-mono text-xs">RIPEMD-160</td>
+              <td class="py-2 pr-4">160 bit</td>
+              <td class="py-2">Legacy systems such as early Bitcoin addresses.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <p>
+        For new work, SHA-256 is the default choice, with SHA-512 or SHA3-512 when a longer digest is useful. MD5 and
+        SHA-1 should not be used where an attacker could benefit from a collision.
+      </p>
+
+      <h2>Salts and HMAC</h2>
+      <p>
+        A plain hash of a password is unsafe because identical passwords produce identical digests and fast hardware
+        can test billions of guesses per second. A salt is a unique random value stored with each password; it ensures
+        that two users with the same password do not share a digest. Password hashing functions also add deliberate
+        slowness and memory cost.
+      </p>
+      <p>
+        HMAC is a different construction: it combines a hash with a secret key to authenticate a message. If you need
+        to prove that a value came from someone who knows the key, use HMAC rather than a plain hash.
+      </p>
+
+      <h2>Worked example</h2>
+      <p>For the exact input <code>hello</code>, with no trailing newline:</p>
+      <ul>
+        <li><code>MD5</code>: 5d41402abc4b2a76b9719d911017c592</li>
+        <li><code>SHA-1</code>: aaf4c61ddcc5e8a2dabede0f3b482cd9aea9434d</li>
+        <li><code>SHA-256</code>: 2cf24dba5fb0a30e26e83b2ac5b9e29e1b161e5c1fa7425e73043362938b9824</li>
+      </ul>
+      <p>
+        If your result differs, check for a trailing newline, leading space or a different encoding. Text editors and
+        command-line tools often add a newline that is not visible.
+      </p>
+
+      <h2>Checksums and file integrity</h2>
+      <p>
+        A checksum detects accidental changes during download or storage. For that purpose, SHA-256 is a good default.
+        If the threat is a deliberate attacker who can replace both the file and its checksum, a hash alone is not
+        enough; you need a signature or a trusted channel for the expected digest.
+      </p>
+
+      <h2>Privacy limits</h2>
+      <p>
+        Hashing in the browser keeps the input off the network, but a digest of a low-entropy value can still be
+        guessed. Hashing an email address, phone number or short PIN does not make it anonymous. Treat the digest as
+        sensitive if the original value is sensitive.
+      </p>
+    </ToolGuide>
   </ToolShell>
 </Base>
 

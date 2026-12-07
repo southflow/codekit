@@ -1,6 +1,7 @@
 ---
 import Base from '../../layouts/Base.astro';
 import ToolShell from '../../components/ToolShell.astro';
+import ToolGuide from '../../components/ToolGuide.astro';
 ---
 
 <Base
@@ -45,6 +46,130 @@ import ToolShell from '../../components/ToolShell.astro';
     <p class="mt-4 text-xs text-slate-400">
       UUID v4 values are always 36 characters. Custom lengths produce a random hexadecimal ID instead.
     </p>
+
+    <ToolGuide
+      updated="2026-12-07"
+      faqs={[
+        {
+          question: 'Can two UUID v4 values collide?',
+          answer:
+            'In theory, yes, because they are random. In practice, the chance is negligible: a version 4 UUID contains 122 random bits, and you would need to generate around 2.7 × 10^18 values before the birthday bound gives a 50 percent chance of any collision.',
+        },
+        {
+          question: 'Is a UUID v4 safe to use as a secret token?',
+          answer:
+            'It has enough randomness for many purposes, but it is not designed as a security token. Use a purpose-built token generator with a cryptographic random source, store only a hash of the token, set an expiry, and bind it to a user or session.',
+        },
+        {
+          question: 'Should I use UUIDs as database primary keys?',
+          answer:
+            'They work well when multiple services must create IDs independently. The trade-off is index locality: completely random keys scatter inserts across the index. Time-ordered formats such as UUID v7 or ULID are often better for write-heavy tables.',
+        },
+        {
+          question: 'What is the difference between a UUID and a GUID?',
+          answer:
+            'GUID is Microsoft terminology for the same 128-bit identifier format. A version 4 GUID and a version 4 UUID have the same structure; the names come from different ecosystems.',
+        },
+        {
+          question: 'Is a UUID personal data?',
+          answer:
+            'A random UUID does not identify a person by itself. It becomes personal data when it is linked to a user account or another identifier. If the same UUID appears across datasets, it can also be used to correlate records, so treat that linkage as sensitive.',
+        },
+      ]}
+      related={[
+        {
+          title: 'Token Generator',
+          href: '/encryption/token-generator/',
+          description: 'Create cryptographically random tokens for sessions and APIs.',
+        },
+        {
+          title: 'Password Generator',
+          href: '/utilities/password-generator/',
+          description: 'Generate strong random passwords with custom rules.',
+        },
+        {
+          title: 'Hash Text',
+          href: '/encryption/hash-text/',
+          description: 'Hash identifiers before storing or comparing them.',
+        },
+        {
+          title: 'Timestamp Converter',
+          href: '/utilities/timestamp/',
+          description: 'Work with the time values stored alongside your IDs.',
+        },
+      ]}
+    >
+      <h2>What UUID v4 actually contains</h2>
+      <p>
+        A UUID is a 128-bit identifier. Version 4 is the random variant: 122 bits are random, while six bits encode the
+        version number and the variant. The canonical text form is 36 characters, written as five groups separated by
+        hyphens: 8-4-4-4-12. The version digit is always <code>4</code>, and the first character of the fourth group is
+        one of <code>8</code>, <code>9</code>, <code>a</code> or <code>b</code>.
+      </p>
+      <p>
+        Example: <code>f47ac10b-58cc-4372-a567-0e02b2c3d479</code>. The value is not derived from a timestamp, a
+        machine name or a user account. It is simply a very large random number with a defined layout.
+      </p>
+
+      <h2>Collision probability</h2>
+      <p>
+        With 122 random bits, there are about 5.3 × 10^36 possible values. The birthday bound means the probability of
+        a collision becomes significant only after roughly 2.7 × 10^18 generated UUIDs. For comparison, generating one
+        billion UUIDs per second for a century would still be far below that threshold.
+      </p>
+      <p>
+        That does not make UUIDs a substitute for a database uniqueness constraint. Keep the constraint as a safety
+        net, especially if a custom generator or a weak random source is used.
+      </p>
+
+      <h2>Randomness and security</h2>
+      <p>
+        Modern browsers implement <code>crypto.randomUUID()</code> with a cryptographically secure random source. A
+        UUID generated this way is unpredictable, but the format is still not a complete security protocol. For
+        password-reset links, API keys and session tokens, use a dedicated token generator, enforce expiry, and store
+        a hash rather than the raw token.
+      </p>
+      <p>
+        Never derive a UUID from predictable data such as an email address, a sequential counter or the current time.
+        Doing so removes the collision resistance and can leak information about the underlying record.
+      </p>
+
+      <h2>Formats on this page</h2>
+      <ul>
+        <li><strong>Standard UUID v4</strong>: 36 characters with hyphens, suitable for databases and APIs.</li>
+        <li><strong>Compact UUID</strong>: the same 128 bits without hyphens, 32 hexadecimal characters.</li>
+        <li><strong>Base64url</strong>: 16 random bytes encoded as 22 URL-safe characters; shorter, but not a UUID.</li>
+        <li><strong>Custom hex</strong>: a random hexadecimal string of the length you choose, not a standards-compliant UUID.</li>
+      </ul>
+      <p>
+        Pick the standard form unless a system explicitly requires another representation. Mixing formats in one
+        database creates avoidable duplicates and comparison bugs.
+      </p>
+
+      <h2>UUIDs versus auto-increment IDs</h2>
+      <p>
+        Sequential integers are compact and index well, but they require a central authority to allocate the next
+        value. UUIDs can be generated independently by any service, which makes them useful in distributed systems,
+        offline clients and merge scenarios.
+      </p>
+      <p>
+        The cost is size and index locality. A UUID takes 16 bytes in binary form, and a fully random key inserts into
+        random pages of a B-tree. For high-write tables, consider time-ordered UUID v7 or ULID, which preserve much of
+        the distributed generation benefit while keeping nearby keys close together.
+      </p>
+
+      <h2>Where UUIDs fit well</h2>
+      <p>
+        Good uses include database keys in distributed systems, request and trace IDs, idempotency keys, temporary file
+        names and correlation IDs in logs. They are a poor fit for human-readable invoice numbers, sortable public
+        identifiers or anything where users need to read the value aloud.
+      </p>
+      <p>
+        A UUID is also not a privacy guarantee. It does not contain a name or email address, but if the same value is
+        published in two places, it can link records together. Treat the linkage, not just the string, as the sensitive
+        part.
+      </p>
+    </ToolGuide>
   </ToolShell>
 </Base>
 

@@ -1,6 +1,9 @@
 ---
 import Base from '../../layouts/Base.astro';
 import ToolShell from '../../components/ToolShell.astro';
+import ToolGuide from '../../components/ToolGuide.astro';
+
+const shanghaiExample = '2023-11-15 06:13:20';
 ---
 
 <Base
@@ -142,6 +145,132 @@ import ToolShell from '../../components/ToolShell.astro';
         Dates are read and written in the selected time zone. All conversions run locally in your browser.
       </p>
     </div>
+
+    <ToolGuide
+      updated="2026-12-07"
+      faqs={[
+        {
+          question: 'Why does my timestamp show 1 January 1970?',
+          answer:
+            'A value of 0 is the Unix epoch. If a real date is showing up as 1970, the input was probably empty, not a number, or expressed in the wrong unit. Check that you are using seconds rather than milliseconds and that the field contains only digits.',
+        },
+        {
+          question: 'Does changing the time zone change the timestamp?',
+          answer:
+            'No. A timestamp identifies one instant in time, so the number stays the same everywhere. Only the displayed calendar date and clock time change, because each time zone formats that instant differently.',
+        },
+        {
+          question: 'How do I tell seconds from milliseconds?',
+          answer:
+            'Current Unix timestamps in seconds have 10 digits, while millisecond timestamps have 13. Length alone is not foolproof for historical or far-future dates, so use the unit selector when you know which one your system produces.',
+        },
+        {
+          question: 'What is the 2038 problem?',
+          answer:
+            'Many older systems store Unix time in a signed 32-bit integer, which overflows on 19 January 2038. Modern 64-bit systems are not affected, but embedded devices and legacy databases should be checked before that date.',
+        },
+        {
+          question: 'Are leap seconds included in Unix time?',
+          answer:
+            'Unix time ignores leap seconds. It counts every day as exactly 86,400 seconds, which keeps arithmetic simple but means Unix time can drift by a second from astronomical time after a leap second is inserted.',
+        },
+      ]}
+      related={[
+        {
+          title: 'Calendar',
+          href: '/calendar/',
+          description: 'Browse months, holidays and Chinese lunar dates.',
+        },
+        {
+          title: 'UUID Generator',
+          href: '/utilities/uuid/',
+          description: 'Create unique identifiers for records and requests.',
+        },
+        {
+          title: 'JSON Formatter',
+          href: '/utilities/json-formatter/',
+          description: 'Validate and format JSON that contains timestamp fields.',
+        },
+        {
+          title: 'Unit Converter',
+          href: '/utilities/unit-converter/',
+          description: 'Convert time, length, mass and other units.',
+        },
+      ]}
+    >
+      <h2>What a Unix timestamp actually represents</h2>
+      <p>
+        A Unix timestamp is the number of seconds that have elapsed since 00:00:00 UTC on 1 January 1970. It is a
+        single point in time, not a clock reading in a particular country. The value <code>1700000000</code> refers to
+        the same instant whether you are in London, New York or Shanghai; only the formatted date and time differ.
+      </p>
+      <p>
+        That distinction matters when you debug APIs. A timestamp in a database or JSON response should be treated as
+        an absolute instant. If you convert it to a local date before storing it, you can silently shift the value by
+        hours, especially around daylight saving changes.
+      </p>
+
+      <h2>Seconds or milliseconds?</h2>
+      <p>
+        Unix time is traditionally measured in seconds, but JavaScript and many mobile SDKs use milliseconds.
+        <code>Date.now()</code> in JavaScript returns milliseconds, while Python's <code>time.time()</code> and most
+        Unix command-line tools return seconds. Mixing the two is the most common cause of dates in the year 1970 or
+        in the far future.
+      </p>
+      <p>
+        Current second-based timestamps have 10 digits and millisecond-based timestamps have 13. That rule is a useful
+        sanity check, not a guarantee: dates before 1973 can have 9 digits, and dates far in the future will eventually
+        add another digit. When an API documents its unit, always follow the documentation.
+      </p>
+
+      <h2>Time zones and daylight saving time</h2>
+      <p>
+        A timestamp has no time zone. The time zone only controls how the instant is displayed. London alternates
+        between GMT and BST, New York between EST and EDT, and Shanghai stays on CST all year. Two timestamps one hour
+        apart can display the same clock time during a DST overlap, and a local time inside a DST gap may not exist at
+        all.
+      </p>
+      <p>
+        For example, on 29 March 2026 the clock in London jumps from 01:00 to 02:00, so 01:30 local time never occurs.
+        On 25 October 2026 it repeats 01:00 to 02:00, so 01:30 occurs twice. Converting a timestamp is unambiguous;
+        converting a wall-clock string requires you to choose the correct offset.
+      </p>
+
+      <h2>Worked example</h2>
+      <p>
+        The timestamp <code>1700000000</code> represents 14 November 2023 at 22:13:20 UTC. In London it was 22:13:20
+        GMT, in New York it was 17:13:20 EST, and in Shanghai it was {shanghaiExample}. The number is identical in all
+        three places, but the human-readable result is not.
+      </p>
+      <p>
+        Going the other way, 1 January 2026 at 00:00:00 UTC is <code>1767225600</code>. If you enter that date while
+        the selected zone is New York, the tool first interprets it as local New York time and then returns the
+        corresponding instant, which is several hours later in UTC.
+      </p>
+
+      <h2>Common pitfalls</h2>
+      <ul>
+        <li>Passing milliseconds to an API that expects seconds, which produces a date roughly 50,000 years ahead.</li>
+        <li>Formatting a timestamp with the server's local time zone instead of the user's time zone.</li>
+        <li>Assuming every day has 86,400 seconds when a DST transition is involved.</li>
+        <li>Storing dates as strings without an offset, then losing the original time zone.</li>
+        <li>Using 32-bit integers for timestamps in embedded systems and older databases.</li>
+      </ul>
+
+      <h2>Converting in code</h2>
+      <p>In JavaScript, seconds and milliseconds are easy to confuse:</p>
+      <pre><code>{`const seconds = Math.floor(Date.now() / 1000);
+const iso = new Date(seconds * 1000).toISOString();`}</code></pre>
+      <p>In Python, use timezone-aware objects so the result does not depend on the machine's local settings:</p>
+      <pre><code>{`from datetime import datetime, timezone
+
+now = datetime.now(timezone.utc).timestamp()
+readable = datetime.fromtimestamp(now, timezone.utc)`}</code></pre>
+      <p>
+        In SQL, prefer a timestamp with time zone type, or store UTC explicitly and convert only for display. A column
+        that stores a local time without an offset cannot reliably represent an instant.
+      </p>
+    </ToolGuide>
   </ToolShell>
 </Base>
 

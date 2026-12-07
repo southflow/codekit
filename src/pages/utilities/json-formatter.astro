@@ -1,6 +1,7 @@
 ---
 import Base from '../../layouts/Base.astro';
 import ToolShell from '../../components/ToolShell.astro';
+import ToolGuide from '../../components/ToolGuide.astro';
 ---
 
 <Base
@@ -29,6 +30,135 @@ import ToolShell from '../../components/ToolShell.astro';
       <button id="copy" type="button" class="text-xs font-medium text-slate-500 hover:text-slate-900">Copy</button>
     </div>
     <pre id="output" class="output mt-2"></pre>
+
+    <ToolGuide
+      updated="2026-12-07"
+      faqs={[
+        {
+          question: 'Why is my JSON invalid?',
+          answer:
+            'The most common causes are a trailing comma, single quotes around keys or strings, a comment, an unquoted key, or a missing bracket. The error message usually points to the first position where the parser could no longer follow the grammar.',
+        },
+        {
+          question: 'Does formatting change the data?',
+          answer:
+            'No. Whitespace between tokens is insignificant in JSON, so indentation and line breaks do not change the parsed value. Whitespace inside a string is significant and is preserved.',
+        },
+        {
+          question: 'Can JSON contain comments?',
+          answer:
+            'Standard JSON does not allow comments. JSONC and JSON5 allow them, and some configuration files accept those dialects, but a strict API parser will usually reject a payload that contains comments.',
+        },
+        {
+          question: 'Why did a large number change after formatting?',
+          answer:
+            'JavaScript represents numbers as double-precision floating point, which is exact only up to 2^53 - 1. Identifiers or account numbers larger than that can lose precision. Store them as strings if every digit matters.',
+        },
+        {
+          question: 'Is it safe to parse untrusted JSON?',
+          answer:
+            'JSON.parse itself does not execute code, unlike eval. The risks come from what you do with the result: very large payloads can exhaust memory, and merging untrusted objects into application state can introduce prototype pollution or authorization bugs.',
+        },
+      ]}
+      related={[
+        {
+          title: 'JSON to YAML',
+          href: '/utilities/json-yaml/',
+          description: 'Convert between JSON and YAML configuration formats.',
+        },
+        {
+          title: 'XML to JSON',
+          href: '/utilities/xml-json/',
+          description: 'Transform XML documents into JSON and back.',
+        },
+        {
+          title: 'Base64 Encode / Decode',
+          href: '/encoding/base64/',
+          description: 'Encode binary fields that travel inside JSON.',
+        },
+        {
+          title: 'Hash Text',
+          href: '/encryption/hash-text/',
+          description: 'Create a digest of a JSON payload for comparison.',
+        },
+      ]}
+    >
+      <h2>What counts as valid JSON</h2>
+      <p>
+        JSON is a small data format with six value types: objects, arrays, strings, numbers, booleans and null. Object
+        keys must be strings in double quotes. Strings also use double quotes, not single quotes. Commas separate
+        members, and the outermost value can be an object, an array or a scalar.
+      </p>
+      <p>
+        Whitespace is allowed between tokens, which is why the same document can be written on one line or across many
+        lines. Whitespace inside a string is part of the value and is never ignored.
+      </p>
+
+      <h2>Formatting versus minifying</h2>
+      <p>
+        Formatting, or pretty-printing, adds indentation and line breaks so a human can read the structure. Minifying
+        removes that whitespace to make the payload smaller. Both operations preserve the data; only the presentation
+        changes.
+      </p>
+      <p>
+        Keep readable formatting in source files, documentation and logs. Minify when the JSON is sent over a network
+        or stored at scale, then compress it with gzip or Brotli if the payload is large.
+      </p>
+
+      <h2>Common syntax errors</h2>
+      <ul>
+        <li>Trailing commas after the last member of an object or array.</li>
+        <li>Single-quoted strings, or unquoted object keys.</li>
+        <li>Comments, which are not part of standard JSON.</li>
+        <li>NaN, Infinity or hexadecimal numbers, none of which are valid JSON numbers.</li>
+        <li>Leading zeros in numbers, such as 0123.</li>
+        <li>A byte order mark or invisible control character before the opening brace.</li>
+        <li>Duplicate keys. Parsers usually keep the last value, but the behavior is easy to misread.</li>
+      </ul>
+
+      <h2>JSON, JavaScript and JSONC</h2>
+      <p>
+        A JavaScript object literal is more permissive than JSON: it can use single quotes, unquoted keys, comments,
+        trailing commas and functions. JSON is deliberately stricter so that every parser can agree on the same
+        meaning. JSONC adds comments and trailing commas for configuration files, but it is not standard JSON.
+      </p>
+      <p>
+        If a payload is rejected by an API, do not assume the API is broken. Check the exact dialect first, then remove
+        anything that is not part of the JSON grammar.
+      </p>
+
+      <h2>A small example</h2>
+      <p>This document is valid and formats cleanly:</p>
+      <pre><code>{`{
+  "name": "Ada",
+  "roles": ["admin", "editor"],
+  "active": true,
+  "quota": 25
+}`}</code></pre>
+      <p>
+        Minifying it produces a single line with the same values. Formatting it again restores the indentation. If you
+        add a trailing comma after <code>25</code>, the document becomes invalid even though a JavaScript object would
+        accept it.
+      </p>
+
+      <h2>Security and size</h2>
+      <p>
+        Parsing JSON does not execute code, but the resulting object is still untrusted data. Validate the schema,
+        limit the payload size, and avoid merging arbitrary keys into shared application objects. When rendering JSON
+        values into HTML, escape them as text rather than injecting them as markup.
+      </p>
+      <p>
+        Very large integers are another trap. JSON has no integer size limit, but JavaScript numbers do. Account
+        numbers, snowflake IDs and cryptographic values should usually be transported as strings.
+      </p>
+
+      <h2>When to format</h2>
+      <p>
+        Format while debugging an API response, reviewing a configuration file or comparing two payloads. Minify only
+        after the content is final. The formatter validates before it transforms, so a syntax error will be reported
+        instead of producing a misleading result.
+      </p>
+    </ToolGuide>
   </ToolShell>
 </Base>
 
