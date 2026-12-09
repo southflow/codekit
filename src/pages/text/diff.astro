@@ -1,6 +1,7 @@
 ---
 import Base from '../../layouts/Base.astro';
 import ToolShell from '../../components/ToolShell.astro';
+import ToolGuide from '../../components/ToolGuide.astro';
 ---
 
 <Base
@@ -64,6 +65,124 @@ import ToolShell from '../../components/ToolShell.astro';
       Everything runs in your browser — your text is never uploaded. Red lines were removed, green lines were added,
       and highlighted words show exactly what changed within a line.
     </p>
+
+    <ToolGuide
+      updated="2026-12-09"
+      faqs={[
+        {
+          question: 'Is my text uploaded to a server?',
+          answer:
+            'No. The comparison runs entirely in the browser with JavaScript. The text stays in the page and is discarded when you close or reload it.',
+        },
+        {
+          question: 'Why does moving a line show as a deletion and an addition?',
+          answer:
+            'The comparison works on line order. It has no concept of a moved block, so a line that appears in a different position is treated as removed from the old location and added at the new one. This is normal for line-based diff tools.',
+        },
+        {
+          question: 'Does the comparison ignore whitespace?',
+          answer:
+            'No. Spaces, tabs and trailing whitespace are part of the text and can appear as changes. This is useful when whitespace matters, such as in configuration files, but noisy when only formatting changed.',
+        },
+        {
+          question: 'Can I compare source code with this tool?',
+          answer:
+            'Yes. It is useful for a quick visual check, but it does not understand syntax, renamed variables or moved functions. For a code review with history and semantic hints, use git diff or a dedicated code review tool.',
+        },
+        {
+          question: 'Why are only some lines highlighted word by word?',
+          answer:
+            'Removed and added blocks are paired in order. When a removed line can be paired with an added line, the pair gets a word-level comparison. Unpaired lines are shown as whole-line additions or deletions.',
+        },
+      ]}
+      related={[
+        {
+          title: 'Text Statistics',
+          href: '/text/text-statistics/',
+          description: 'Count characters, words, lines and UTF-8 bytes in either version.',
+        },
+        {
+          title: 'Case Converter',
+          href: '/text/case-converter/',
+          description: 'Normalize naming before comparing two versions of a file.',
+        },
+        {
+          title: 'Hash Text',
+          href: '/encryption/hash-text/',
+          description: 'Check whether two texts are byte-for-byte identical.',
+        },
+        {
+          title: 'JSON Formatter',
+          href: '/utilities/json-formatter/',
+          description: 'Format JSON before comparing configuration changes.',
+        },
+      ]}
+    >
+      <h2>What a line-by-line comparison shows</h2>
+      <p>
+        The tool first splits both inputs into lines and compares the line sequences. Unchanged lines stay neutral,
+        removed lines are marked red, and added lines are marked green. When a removed line is paired with an added
+        line, the pair is treated as a change and compared word by word, so only the edited words are highlighted.
+      </p>
+      <p>
+        This two-stage approach is why the result is more readable than a simple text diff. A one-word edit on a long
+        line does not repaint the whole line; it points to the word that changed.
+      </p>
+
+      <h2>Reading the two views</h2>
+      <p>
+        In side-by-side view, the original is on the left and the changed version is on the right. Line numbers help
+        you locate the same area in both versions, and blank cells show where a line exists on only one side.
+      </p>
+      <p>
+        Inline view places the removed and added content in one column. It is easier to read on a narrow screen, while
+        side-by-side view is usually better for long lines and for comparing two files in parallel. The summary counts
+        changed, added and removed rows, not individual characters.
+      </p>
+
+      <h2>Why word-level highlighting matters</h2>
+      <p>
+        Line-level diffs are fast but coarse. If a paragraph is one long line, every small edit makes the whole line
+        look changed. Word-level comparison narrows the result to the words and spaces that actually differ, which
+        makes proofreading and review much faster.
+      </p>
+      <p>
+        Punctuation and whitespace are still significant. Changing a comma, adding a space or replacing a curly quote
+        with a straight quote counts as a real difference, even though the meaning may be unchanged.
+      </p>
+
+      <h2>Practical uses</h2>
+      <ul>
+        <li>Proofreading a revised article or translation against the previous draft.</li>
+        <li>Checking what changed in a configuration file, SQL migration or policy document.</li>
+        <li>Comparing two exports of the same data to find missing or altered records.</li>
+        <li>Reviewing a small code change without opening a full version control interface.</li>
+        <li>Confirming that a copy is identical to the source before publishing.</li>
+      </ul>
+
+      <h2>Worked example</h2>
+      <p>
+        Suppose the original line is <code>The quick brown fox jumps.</code> and the new line is
+        <code>The quick red fox jumps over the dog.</code> The pair is recognised as a changed line. The words
+        <code>brown</code> and <code>red</code> are highlighted as removed and added, and the phrase
+        <code>over the dog</code> is highlighted as an addition. The rest of the line stays neutral.
+      </p>
+      <p>
+        If a whole paragraph is moved to a different position, the tool reports it as a deletion at the old location
+        and an addition at the new one. That is expected: the tool compares order, not document structure.
+      </p>
+
+      <h2>Limits</h2>
+      <p>
+        The comparison is textual, not semantic. It does not know that two sentences mean the same thing, that a
+        variable was renamed consistently, or that a line was moved rather than rewritten. Very long lines can also be
+        harder to read in a browser, and syntax-aware tools are better for source code review.
+      </p>
+      <p>
+        The tool is best for focused comparisons. For a complete revision history, branching and merging, use a version
+        control system rather than a browser diff.
+      </p>
+    </ToolGuide>
   </ToolShell>
 </Base>
 

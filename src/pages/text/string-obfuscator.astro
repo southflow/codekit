@@ -1,6 +1,7 @@
 ---
 import Base from '../../layouts/Base.astro';
 import ToolShell from '../../components/ToolShell.astro';
+import ToolGuide from '../../components/ToolGuide.astro';
 ---
 
 <Base
@@ -50,6 +51,128 @@ import ToolShell from '../../components/ToolShell.astro';
         <button id="copy" class="btn-ghost" type="button">Copy</button>
       </div>
     </div>
+
+    <ToolGuide
+      updated="2026-12-09"
+      faqs={[
+        {
+          question: 'Is obfuscation the same as encryption?',
+          answer:
+            'No. Encryption is reversible with a key and is designed to protect confidentiality. This tool simply replaces the middle characters with asterisks. The hidden characters are discarded and cannot be recovered from the output.',
+        },
+        {
+          question: 'Why is the output identical to the input?',
+          answer:
+            'The number of kept characters covers the whole string. When keep first plus keep last is greater than or equal to the length, there is nothing left to mask, so the original value is returned unchanged.',
+        },
+        {
+          question: 'Does it keep spaces?',
+          answer:
+            'Only when the Keep spaces option is enabled. Preserving spaces makes the output easier to read, but it also reveals the word boundaries and approximate structure of the original text.',
+        },
+        {
+          question: 'Can I use this for passwords or API keys?',
+          answer:
+            'Do not share passwords or API keys at all, even masked. A short secret can be guessed from its visible prefix and suffix, and the output still reveals its length. Revoke and rotate a secret if it was exposed.',
+        },
+        {
+          question: 'Is this enough for GDPR or other privacy rules?',
+          answer:
+            'Not by itself. Whether a value is still personal data depends on the context, the length of the hidden part and whether it can be linked to a person. For regulated data, use a documented redaction process and remove the value entirely when possible.',
+        },
+      ]}
+      related={[
+        {
+          title: 'Password Generator',
+          href: '/utilities/password-generator/',
+          description: 'Generate a strong replacement instead of sharing a weak secret.',
+        },
+        {
+          title: 'Token Generator',
+          href: '/encryption/token-generator/',
+          description: 'Create random tokens for sessions and API access.',
+        },
+        {
+          title: 'Hash Text',
+          href: '/encryption/hash-text/',
+          description: 'Create a one-way digest when the original value is not needed.',
+        },
+        {
+          title: 'Text Statistics',
+          href: '/text/text-statistics/',
+          description: 'Check the length and byte size of a value before sharing it.',
+        },
+      ]}
+    >
+      <h2>What this obfuscator does</h2>
+      <p>
+        The tool keeps a chosen number of characters at the start and end of a string, then replaces everything in
+        between with asterisks. It can optionally preserve spaces. The result is still readable enough to identify the
+        kind of value, but the hidden middle is no longer visible.
+      </p>
+      <p>
+        It is a presentation aid, not a security control. The output contains less information than the input, but it
+        is not encrypted and cannot be turned back into the original.
+      </p>
+
+      <h2>When it is useful</h2>
+      <ul>
+        <li>Sharing an account number or IBAN in a support ticket while hiding most of it.</li>
+        <li>Posting a screenshot or log where a token should be recognizable but not usable.</li>
+        <li>Comparing two identifiers with colleagues without exposing the full values.</li>
+        <li>Showing the shape of a configuration value in documentation.</li>
+      </ul>
+      <p>
+        Keeping the first and last characters helps the reader confirm that they are looking at the right value. That
+        is often enough for a support conversation or a visual check.
+      </p>
+
+      <h2>When not to use it</h2>
+      <p>
+        Never treat a masked password, API key or session token as safe to publish. The visible prefix and suffix can
+        narrow a guess, and the length is still exposed. If a secret has already leaked, revoke it rather than masking
+        it after the fact.
+      </p>
+      <p>
+        Masking is also not a substitute for a privacy review. A value may remain personal data even when part of it is
+        hidden, especially if it can be combined with other information. For regulated data, remove the value entirely
+        or follow an approved redaction process.
+      </p>
+
+      <h2>How much to reveal</h2>
+      <p>
+        For an IBAN, keeping the country code and the last four digits is usually enough to identify the account. For a
+        token, four characters at each end is a common compromise. For short values, keep less or mask the whole value,
+        because a long visible prefix may reveal most of the secret.
+      </p>
+      <p>
+        The tool is not format-aware. It does not understand IBAN groups, email structure or token prefixes; it simply
+        counts characters. If the visible ends happen to include a domain or a country code, that is a consequence of
+        the positions you chose, not a semantic rule.
+      </p>
+
+      <h2>Worked example</h2>
+      <p>
+        The IBAN <code>GB82WEST12345698765432</code> with four characters kept at each end becomes
+        <code>GB82**************5432</code>. The country code and last four digits remain visible, while the bank and
+        account portion is hidden.
+      </p>
+      <p>
+        If the same value is processed with eight characters kept at each end, much more of the account number becomes
+        visible. The right setting depends on what the reader needs to verify, not on a universal default.
+      </p>
+
+      <h2>Limits</h2>
+      <p>
+        The output still reveals the original length and the visible prefix and suffix. Preserving spaces reveals word
+        boundaries, and keeping a long prefix can make a short secret guessable. The masked characters are gone, so the
+        tool cannot restore them.
+      </p>
+      <p>
+        Use obfuscation for display and communication, not for storage or access control. Secrets should be stored in a
+        secret manager, transmitted over an encrypted channel and rotated when exposure is suspected.
+      </p>
+    </ToolGuide>
   </ToolShell>
 
   <script>

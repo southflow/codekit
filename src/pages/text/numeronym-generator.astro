@@ -1,6 +1,7 @@
 ---
 import Base from '../../layouts/Base.astro';
 import ToolShell from '../../components/ToolShell.astro';
+import ToolGuide from '../../components/ToolGuide.astro';
 ---
 
 <Base
@@ -41,6 +42,116 @@ import ToolShell from '../../components/ToolShell.astro';
         <button id="copy" class="btn-ghost" type="button">Copy</button>
       </div>
     </div>
+
+    <ToolGuide
+      updated="2026-12-09"
+      faqs={[
+        {
+          question: 'Why is internationalization written as i18n?',
+          answer:
+            'There are 18 letters between the first i and the last n. The number replaces those letters, so the word shrinks from 20 characters to 4 while keeping its first and last letters recognizable.',
+        },
+        {
+          question: 'Does capitalization matter?',
+          answer:
+            'The tool preserves the original first and last characters. Kubernetes therefore becomes K8s, while the common community spelling is k8s. Both refer to the same word; style guides differ on which to use.',
+        },
+        {
+          question: 'What happens to a phrase with spaces?',
+          answer:
+            'Each whitespace-separated word is converted separately, and the spaces are preserved. A phrase such as accessibility testing becomes a11y t7g. This is a mechanical transformation, not a phrase-level abbreviation.',
+        },
+        {
+          question: 'Why is a short word left unchanged?',
+          answer:
+            'A numeronym needs at least one hidden character. Words shorter than three characters have nothing to replace, so they are returned as they are.',
+        },
+        {
+          question: 'Can I use numeronyms in formal writing?',
+          answer:
+            'Define the term on first use, then use the numeronym consistently. Outside a technical audience, i18n and l10n can be less clear than the full words. They are most useful in labels, file names and repeated references.',
+        },
+      ]}
+      related={[
+        {
+          title: 'Case Converter',
+          href: '/text/case-converter/',
+          description: 'Normalize the capitalization of identifiers and labels.',
+        },
+        {
+          title: 'Text Statistics',
+          href: '/text/text-statistics/',
+          description: 'Compare the length of the original word and its numeronym.',
+        },
+        {
+          title: 'String Obfuscator',
+          href: '/text/string-obfuscator/',
+          description: 'Mask the middle of a value while keeping its ends visible.',
+        },
+        {
+          title: 'Text Compare',
+          href: '/text/diff/',
+          description: 'Check how a term was abbreviated across two versions of a document.',
+        },
+      ]}
+    >
+      <h2>What a numeronym is</h2>
+      <p>
+        A numeronym is a word shortened by replacing the letters between its first and last character with a number.
+        The number tells you how many letters were removed. It is a compact label, not an acronym: the letters are not
+        initials, and the number is not a version or a count of syllables.
+      </p>
+      <p>
+        The best-known example is <code>i18n</code> for internationalization. The first letter is i, the last letter is
+        n, and there are 18 letters in between. The total length of the original word is therefore 18 + 2 = 20.
+      </p>
+
+      <h2>How the count works</h2>
+      <p>
+        The generator takes the first character, counts everything between the first and last character, and appends
+        the last character. For a word of length <code>L</code>, the number is <code>L - 2</code>. Punctuation and
+        digits inside the word are counted as characters, because the tool operates on the string as written.
+      </p>
+      <p>
+        Whitespace splits the input into separate words. Each word is converted independently, so a two-word phrase
+        produces two numeronyms separated by the original spacing.
+      </p>
+
+      <h2>Common examples</h2>
+      <ul>
+        <li><code>internationalization</code> becomes <code>i18n</code>.</li>
+        <li><code>localization</code> becomes <code>l10n</code>.</li>
+        <li><code>accessibility</code> becomes <code>a11y</code>.</li>
+        <li><code>globalization</code> becomes <code>g11n</code>.</li>
+        <li><code>Kubernetes</code> becomes <code>K8s</code>, often written <code>k8s</code> in the community.</li>
+      </ul>
+      <p>
+        These forms are widespread in software documentation, conference talks and project names. They are shorter to
+        type and easy to recognize once you know the pattern.
+      </p>
+
+      <h2>Why they stick</h2>
+      <p>
+        Numeronyms are useful when a term appears repeatedly and the full word is long. They preserve the first and
+        last letters, which gives readers a visual anchor, and the number makes the abbreviation distinctive. In file
+        names, labels and hashtags, that brevity can be practical.
+      </p>
+      <p>
+        They also signal membership in a technical community. Knowing that <code>a11y</code> means accessibility is
+        partly a shared vocabulary, not just a mechanical abbreviation.
+      </p>
+
+      <h2>Limits and ambiguity</h2>
+      <p>
+        A numeronym is not self-explanatory. <code>i18n</code> is obvious only if you already know the word. Two
+        different words can also produce the same pattern, and capitalization may vary between authors. In formal
+        writing, define the term on first use.
+      </p>
+      <p>
+        The transformation is purely mechanical: it does not understand morphemes, syllables or pronunciation. That is
+        why it works well for labels but poorly as a general compression scheme for prose.
+      </p>
+    </ToolGuide>
   </ToolShell>
 
   <script>

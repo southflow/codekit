@@ -1,6 +1,7 @@
 ---
 import Base from '../../layouts/Base.astro';
 import ToolShell from '../../components/ToolShell.astro';
+import ToolGuide from '../../components/ToolGuide.astro';
 import { CASE_FORMATS, convertCase } from '../../scripts/case-converter';
 
 const sample = 'lorem ipsum dolor sit amet';
@@ -43,6 +44,194 @@ const sample = 'lorem ipsum dolor sit amet';
     </div>
 
     <p class="mt-4 text-xs text-slate-400">All conversions run locally in your browser.</p>
+
+    <ToolGuide
+      updated="2026-12-09"
+      faqs={[
+        {
+          question: 'Does changing case change the meaning of the text?',
+          answer:
+            'It changes only letter case and separators. The words stay the same. For identifiers, however, a different format can break code, so never paste a converted value back without checking the target language convention.',
+        },
+        {
+          question: 'Why is HTTPServer split into HTTP and Server?',
+          answer:
+            'The word splitter detects a boundary between a run of capital letters and a following capital-plus-lowercase sequence. That rule keeps acronyms readable: HTTPServer becomes HTTP + Server, and XMLHttpRequest becomes XML + Http + Request.',
+        },
+        {
+          question: 'Why does mocking case start with uppercase in every word?',
+          answer:
+            'The implementation alternates case within each word and resets at the start of the next word. That produces the familiar LoReM IpSuM pattern rather than alternating continuously across the whole sentence.',
+        },
+        {
+          question: 'Can it convert Chinese or Arabic text?',
+          answer:
+            'Scripts without uppercase and lowercase have no case to convert. The tool still normalizes separators for space-separated text, but the visible letters will not change. Case conventions mainly apply to Latin, Greek, Cyrillic and similar alphabets.',
+        },
+        {
+          question: 'Which format should I use for JSON keys?',
+          answer:
+            'Follow the API or codebase you are integrating with. JavaScript and TypeScript projects commonly use camelCase, Python and many APIs use snake_case, and some public APIs use kebab-case. Consistency within one payload matters more than the specific choice.',
+        },
+      ]}
+      related={[
+        {
+          title: 'Text Compare',
+          href: '/text/diff/',
+          description: 'Check whether a rename or case conversion changed more than intended.',
+        },
+        {
+          title: 'Text Statistics',
+          href: '/text/text-statistics/',
+          description: 'Count characters and bytes before and after conversion.',
+        },
+        {
+          title: 'Numeronym Generator',
+          href: '/text/numeronym-generator/',
+          description: 'Abbreviate long words for compact identifiers and labels.',
+        },
+        {
+          title: 'String Obfuscator',
+          href: '/text/string-obfuscator/',
+          description: 'Mask sensitive parts of an identifier before sharing it.',
+        },
+      ]}
+    >
+      <h2>Why naming conventions matter</h2>
+      <p>
+        Most programming languages and frameworks have a preferred way to write identifiers. JavaScript variables are
+        usually camelCase, Python variables are usually snake_case, CSS classes are usually kebab-case, and constants
+        are often written in CONSTANT_CASE. Following the local convention makes code easier to scan and avoids
+        friction in reviews.
+      </p>
+      <p>
+        The same idea applies outside code. API field names, configuration keys, URL slugs and file names all have
+        conventions. A converter is useful when you need to move a name from one context to another without retyping
+        it by hand.
+      </p>
+
+      <h2>The fourteen formats</h2>
+      <div class="mt-4 overflow-x-auto">
+        <table class="w-full border-collapse text-left text-sm">
+          <thead>
+            <tr class="border-b border-slate-200 text-xs uppercase tracking-wide text-slate-500">
+              <th class="py-2 pr-4 font-medium">Format</th>
+              <th class="py-2 pr-4 font-medium">Example</th>
+              <th class="py-2 font-medium">Typical use</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr class="border-b border-slate-100">
+              <td class="py-2 pr-4">Lowercase</td>
+              <td class="py-2 pr-4 font-mono text-xs">lorem ipsum dolor sit amet</td>
+              <td class="py-2">Normalized prose and comparisons.</td>
+            </tr>
+            <tr class="border-b border-slate-100">
+              <td class="py-2 pr-4">Uppercase</td>
+              <td class="py-2 pr-4 font-mono text-xs">LOREM IPSUM DOLOR SIT AMET</td>
+              <td class="py-2">Emphasis and legacy constants with spaces.</td>
+            </tr>
+            <tr class="border-b border-slate-100">
+              <td class="py-2 pr-4">camelCase</td>
+              <td class="py-2 pr-4 font-mono text-xs">loremIpsumDolorSitAmet</td>
+              <td class="py-2">JavaScript and TypeScript variables and fields.</td>
+            </tr>
+            <tr class="border-b border-slate-100">
+              <td class="py-2 pr-4">PascalCase</td>
+              <td class="py-2 pr-4 font-mono text-xs">LoremIpsumDolorSitAmet</td>
+              <td class="py-2">Classes, types and React components.</td>
+            </tr>
+            <tr class="border-b border-slate-100">
+              <td class="py-2 pr-4">snake_case</td>
+              <td class="py-2 pr-4 font-mono text-xs">lorem_ipsum_dolor_sit_amet</td>
+              <td class="py-2">Python, Rust, SQL and many APIs.</td>
+            </tr>
+            <tr class="border-b border-slate-100">
+              <td class="py-2 pr-4">CONSTANT_CASE</td>
+              <td class="py-2 pr-4 font-mono text-xs">LOREM_IPSUM_DOLOR_SIT_AMET</td>
+              <td class="py-2">Constants and environment variable names.</td>
+            </tr>
+            <tr class="border-b border-slate-100">
+              <td class="py-2 pr-4">kebab-case</td>
+              <td class="py-2 pr-4 font-mono text-xs">lorem-ipsum-dolor-sit-amet</td>
+              <td class="py-2">CSS classes, URLs and package names.</td>
+            </tr>
+            <tr class="border-b border-slate-100">
+              <td class="py-2 pr-4">Header-Case</td>
+              <td class="py-2 pr-4 font-mono text-xs">Lorem-Ipsum-Dolor-Sit-Amet</td>
+              <td class="py-2">HTTP-style headers and display labels.</td>
+            </tr>
+            <tr class="border-b border-slate-100">
+              <td class="py-2 pr-4">dot.case</td>
+              <td class="py-2 pr-4 font-mono text-xs">lorem.ipsum.dolor.sit.amet</td>
+              <td class="py-2">Configuration keys and namespaces.</td>
+            </tr>
+            <tr class="border-b border-slate-100">
+              <td class="py-2 pr-4">path/case</td>
+              <td class="py-2 pr-4 font-mono text-xs">lorem/ipsum/dolor/sit/amet</td>
+              <td class="py-2">Paths, routes and hierarchical names.</td>
+            </tr>
+            <tr class="border-b border-slate-100">
+              <td class="py-2 pr-4">Capital Case</td>
+              <td class="py-2 pr-4 font-mono text-xs">Lorem Ipsum Dolor Sit Amet</td>
+              <td class="py-2">Titles, headings and display names.</td>
+            </tr>
+            <tr class="border-b border-slate-100">
+              <td class="py-2 pr-4">Sentence case</td>
+              <td class="py-2 pr-4 font-mono text-xs">Lorem ipsum dolor sit amet</td>
+              <td class="py-2">Sentences and UI copy.</td>
+            </tr>
+            <tr class="border-b border-slate-100">
+              <td class="py-2 pr-4">No Case</td>
+              <td class="py-2 pr-4 font-mono text-xs">lorem ipsum dolor sit amet</td>
+              <td class="py-2">Removing separators from a phrase.</td>
+            </tr>
+            <tr>
+              <td class="py-2 pr-4">Mocking Case</td>
+              <td class="py-2 pr-4 font-mono text-xs">LoReM IpSuM DoLoR SiT AmEt</td>
+              <td class="py-2">Meme text and visual emphasis.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <p>
+        The labels are descriptive, not standardized. Different libraries may call kebab-case “param case” or
+        “dash case”, and PascalCase is also known as UpperCamelCase. The output is what matters.
+      </p>
+
+      <h2>How words are detected</h2>
+      <p>
+        The converter does not simply insert underscores at every capital letter. It first splits a string at
+        separators such as spaces, underscores, hyphens, dots and slashes. It then detects camelCase and PascalCase
+        boundaries inside each segment, so <code>myHTTPServer</code> becomes the words <code>my</code>,
+        <code>HTTP</code> and <code>Server</code>.
+      </p>
+      <p>
+        All-caps input without separators is ambiguous. <code>LOREMIPSUM</code> is treated as one word because there
+        is no reliable boundary to split on. If you need a specific split, add a separator or use a format that
+        preserves the original words.
+      </p>
+
+      <h2>Practical uses</h2>
+      <ul>
+        <li>Renaming a database column from snake_case to camelCase for an API model.</li>
+        <li>Generating CSS class names or URL slugs from a human-readable title.</li>
+        <li>Creating constant names from a phrase such as “maximum retry count”.</li>
+        <li>Normalizing field names before comparing two API payloads.</li>
+        <li>Producing display titles from lowercase labels.</li>
+      </ul>
+
+      <h2>Limits</h2>
+      <p>
+        Case conversion is a text transformation, not a language-aware identifier parser. Acronyms can be grouped
+        differently than a human would expect, digits stay attached to the surrounding word, and scripts without case
+        are unaffected. Mocking case is decorative and intentionally inconsistent.
+      </p>
+      <p>
+        Always review the result before using it as an identifier. A mechanically correct conversion can still produce
+        a name that is confusing or inconsistent with the rest of the codebase.
+      </p>
+    </ToolGuide>
   </ToolShell>
 </Base>
 

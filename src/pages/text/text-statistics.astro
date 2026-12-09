@@ -1,6 +1,7 @@
 ---
 import Base from '../../layouts/Base.astro';
 import ToolShell from '../../components/ToolShell.astro';
+import ToolGuide from '../../components/ToolGuide.astro';
 ---
 
 <Base
@@ -40,6 +41,126 @@ import ToolShell from '../../components/ToolShell.astro';
         </div>
       </div>
     </div>
+
+    <ToolGuide
+      updated="2026-12-09"
+      faqs={[
+        {
+          question: 'Why is the character count different in another editor?',
+          answer:
+            'Tools disagree because they count different units. This page counts Unicode code points. Some editors count UTF-16 code units, where an emoji outside the basic plane counts as two. Social platforms may count grapheme clusters, where a family emoji counts as one visible symbol.',
+        },
+        {
+          question: 'Why does one emoji increase the byte size by four?',
+          answer:
+            'UTF-8 uses one byte for ASCII, two or three for many other characters, and four for most emoji outside the basic plane. The character count follows code points, while the byte size follows the UTF-8 encoding, so the two numbers measure different things.',
+        },
+        {
+          question: 'Why does a Chinese paragraph count as one word?',
+          answer:
+            'The word counter splits on whitespace. Chinese and Japanese text often has no spaces between words, so a whole sentence can be treated as one token. This is a simple whitespace count, not a linguistic word segmentation.',
+        },
+        {
+          question: 'Why does a trailing newline add a line?',
+          answer:
+            'The line counter splits on newline characters. Text ending with a newline has an empty final segment, which counts as an additional line. An empty input is reported as zero lines rather than one.',
+        },
+        {
+          question: 'Is the text sent anywhere?',
+          answer:
+            'No. Character, word and line counts and the UTF-8 byte size are calculated locally in the browser. The text is not uploaded.',
+        },
+      ]}
+      related={[
+        {
+          title: 'Text Compare',
+          href: '/text/diff/',
+          description: 'See exactly what changed between two versions of a text.',
+        },
+        {
+          title: 'Case Converter',
+          href: '/text/case-converter/',
+          description: 'Normalize text into a consistent naming format.',
+        },
+        {
+          title: 'Base64 Encode / Decode',
+          href: '/encoding/base64/',
+          description: 'See how the same bytes expand when encoded as text.',
+        },
+        {
+          title: 'Charset Converter (UTF-8 ↔ Legacy)',
+          href: '/encoding/charset/',
+          description: 'Compare byte sizes across different character sets.',
+        },
+      ]}
+    >
+      <h2>What each number means</h2>
+      <p>
+        The four counters answer different questions. Character count measures Unicode code points, word count
+        measures whitespace-separated tokens, line count measures newline-separated segments, and byte size measures
+        the UTF-8 encoding of the text. None of them is a universal definition of length.
+      </p>
+      <p>
+        That is why a document can have 1,000 characters, 160 words, 40 lines and 1,400 bytes at the same time. Each
+        number is useful for a different limit or workflow.
+      </p>
+
+      <h2>Characters versus bytes</h2>
+      <p>
+        A character is a unit of text; a byte is a unit of storage. In UTF-8, ASCII letters and digits take one byte,
+        accented Latin characters often take two, most Chinese, Japanese and Korean characters take three, and many
+        emoji take four. A string of 10 Chinese characters is therefore about 30 bytes, not 10.
+      </p>
+      <p>
+        This distinction matters when an API, database column or file format limits bytes rather than characters. A
+        field that accepts 255 bytes may hold fewer than 255 Chinese characters. Always check which unit the receiving
+        system uses.
+      </p>
+
+      <h2>Word counting and CJK text</h2>
+      <p>
+        The word counter splits on runs of whitespace. English text with normal spaces produces a familiar result, and
+        punctuation attached to a word stays part of that token. Hyphenated words and contractions are also counted as
+        single tokens.
+      </p>
+      <p>
+        Chinese, Japanese and Korean text often does not use spaces between words. A whole sentence can therefore be
+        counted as one word. For those languages, a dictionary-based segmenter is needed for a linguistically
+        meaningful count; this tool deliberately uses the simpler whitespace rule.
+      </p>
+
+      <h2>Line counting</h2>
+      <p>
+        Lines are separated by newline characters. An empty input reports zero lines. Text with one line and no
+        trailing newline reports one line, while the same text followed by a newline reports two, because the final
+        empty segment is still a line.
+      </p>
+      <p>
+        This behavior is common in text editors and is useful when checking file endings. If a tool reports an extra
+        blank line, the file may simply end with a newline.
+      </p>
+
+      <h2>Practical uses</h2>
+      <ul>
+        <li>Checking meta title and description length for search results.</li>
+        <li>Fitting a post into a social platform character limit.</li>
+        <li>Estimating payload size before sending text to an API.</li>
+        <li>Checking a database column limit expressed in bytes.</li>
+        <li>Comparing the size of a translation with the source text.</li>
+      </ul>
+
+      <h2>Limits</h2>
+      <p>
+        Counting code points is not the same as counting user-perceived characters. A family emoji can consist of
+        several code points joined by zero-width joiners, and accented letters can be represented as a base letter plus
+        a combining mark. Those cases may count as multiple characters here even though they look like one symbol.
+      </p>
+      <p>
+        The tool is a fast, transparent counter for everyday text, not a full Unicode segmentation library. For
+        typography, accessibility or linguistic analysis, use a library that implements grapheme cluster and word
+        boundary rules.
+      </p>
+    </ToolGuide>
   </ToolShell>
 
   <script>
