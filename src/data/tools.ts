@@ -184,42 +184,6 @@ export const categories: CategoryMeta[] = [
         name: 'Math Evaluator',
         description: 'Evaluate math expressions with functions like sqrt, cos, sin and abs.',
       },
-      {
-        slug: 'ipv4-subnet-calculator',
-        name: 'IPv4 Subnet Calculator',
-        description: 'Parse an IPv4 CIDR block and get the network address, mask, size, broadcast and more.',
-      },
-      {
-        slug: 'ipv4-address-converter',
-        name: 'IPv4 Address Converter',
-        description: 'Convert an IPv4 address to decimal, hexadecimal, binary and IPv6 formats.',
-      },
-      {
-        slug: 'ipv4-range-expander',
-        name: 'IPv4 Range Expander',
-        description: 'Calculate the smallest CIDR network that covers a start and end IPv4 address.',
-      },
-      {
-        slug: 'mac-address-lookup',
-        name: 'MAC Address Lookup',
-        description: 'Find the vendor and manufacturer of a device from its MAC address using local IEEE OUI data.',
-      },
-      {
-        slug: 'mac-address-generator',
-        name: 'MAC Address Generator',
-        description: 'Generate random MAC addresses with a custom quantity, prefix, case and separator.',
-      },
-      {
-        slug: 'ipv6-ula-generator',
-        name: 'IPv6 ULA Generator',
-        description: 'Generate a local IPv6 ULA from the current timestamp and a MAC address according to RFC 4193.',
-      },
-      {
-        slug: 'process-port-commands',
-        name: 'Process & Port Commands',
-        description:
-          'Copy-ready commands to list processes, map ports to processes and check port usage on Linux, macOS and Windows.',
-      },
     ],
   },
   {

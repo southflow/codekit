@@ -29,3 +29,17 @@
 /encoding/base-encoders/  /encoding/base64/  301
 /encoding/morse  /encoding/  301
 /encoding/morse/  /encoding/  301
+/utilities/ipv4-subnet-calculator  /utilities/  301
+/utilities/ipv4-subnet-calculator/  /utilities/  301
+/utilities/ipv4-address-converter  /utilities/  301
+/utilities/ipv4-address-converter/  /utilities/  301
+/utilities/ipv4-range-expander  /utilities/  301
+/utilities/ipv4-range-expander/  /utilities/  301
+/utilities/mac-address-lookup  /utilities/  301
+/utilities/mac-address-lookup/  /utilities/  301
+/utilities/mac-address-generator  /utilities/  301
+/utilities/mac-address-generator/  /utilities/  301
+/utilities/ipv6-ula-generator  /utilities/  301
+/utilities/ipv6-ula-generator/  /utilities/  301
+/utilities/process-port-commands  /utilities/  301
+/utilities/process-port-commands/  /utilities/  301
