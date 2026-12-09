@@ -1,6 +1,7 @@
 ---
 import Base from '../../layouts/Base.astro';
 import ToolShell from '../../components/ToolShell.astro';
+import ToolGuide from '../../components/ToolGuide.astro';
 ---
 
 <Base
@@ -26,6 +27,135 @@ import ToolShell from '../../components/ToolShell.astro';
       <button id="copy" type="button" class="text-xs font-medium text-slate-500 hover:text-slate-900">Copy</button>
     </div>
     <pre id="output" class="output mt-2"></pre>
+
+    <ToolGuide
+      updated="2026-12-09"
+      faqs={[
+        {
+          question: 'Why does a space become %20?',
+          answer:
+            'A literal space is not allowed in most parts of a URL. Percent-encoding represents it as %20, which is unambiguous. In form submissions using application/x-www-form-urlencoded, a space may instead appear as a plus sign, but that convention does not apply to every URL component.',
+        },
+        {
+          question: 'What does %2F mean?',
+          answer:
+            'It is an encoded forward slash. A slash normally separates path segments, so if a value inside a segment must contain a literal slash, it has to be written as %2F. Whether the server treats it as data or as a separator depends on the server and framework.',
+        },
+        {
+          question: 'Why does a plus sign not decode to a space?',
+          answer:
+            'The decoder here follows decodeURIComponent, where plus is a literal character. The plus-to-space rule belongs to HTML form encoding. If you are processing form data, use URLSearchParams instead of a plain percent-decoder.',
+        },
+        {
+          question: 'Can I paste a complete URL into this tool?',
+          answer:
+            'You can, but the result will not be a usable URL. The tool encodes one component, so the colon and slashes that separate the scheme and host will also be encoded. Encode the query value, path segment or parameter separately.',
+        },
+        {
+          question: 'Why does Chinese text become so long?',
+          answer:
+            'Percent-encoding works on bytes, and UTF-8 uses three bytes for most Chinese characters. Each byte becomes three characters in the form %XX, so one Chinese character can expand to nine characters in the encoded URL.',
+        },
+      ]}
+      related={[
+        {
+          title: 'Base64 Encode / Decode',
+          href: '/encoding/base64/',
+          description: 'Encode binary or text data for transport through text channels.',
+        },
+        {
+          title: 'Hex Encode / Decode',
+          href: '/encoding/hex/',
+          description: 'Inspect the raw bytes behind a percent-encoded string.',
+        },
+        {
+          title: 'JSON Formatter',
+          href: '/utilities/json-formatter/',
+          description: 'Format and validate JSON that contains encoded URL values.',
+        },
+        {
+          title: 'Hash Text',
+          href: '/encryption/hash-text/',
+          description: 'Create a digest of a URL or parameter value.',
+        },
+      ]}
+    >
+      <h2>What percent-encoding does</h2>
+      <p>
+        URLs are transmitted as ASCII text, but the data you want to put in a URL can contain spaces, Chinese
+        characters, emoji or reserved symbols. Percent-encoding solves this by turning each byte into a percent sign
+        followed by two hexadecimal digits. The result uses only characters that are safe inside a URL.
+      </p>
+      <p>
+        The important detail is that it encodes bytes, not characters. Text is first converted to a byte sequence,
+        usually UTF-8 on the web, and then each byte is escaped. That is why one non-ASCII character can become several
+        percent-encoded bytes.
+      </p>
+
+      <h2>Reserved and unreserved characters</h2>
+      <p>
+        Letters, digits and the characters <code>- _ . ! ~ * ' ( )</code> are unreserved. They keep their literal
+        meaning and are normally left alone. Reserved characters such as <code>: / ? # [ ] @ ! $ &amp; ' ( ) * + , ; =</code>
+        have special roles in the URL grammar.
+      </p>
+      <p>
+        If a reserved character is part of your data, it must be encoded. If it is acting as a separator, it must stay
+        literal. A slash in a path is a separator; a slash inside a query value is data and should be written as
+        <code>%2F</code>.
+      </p>
+
+      <h2>This tool encodes one component</h2>
+      <p>
+        The encoder uses the same rules as JavaScript's <code>encodeURIComponent</code>. It leaves unreserved
+        characters alone and encodes the rest, including the colon, slash and question mark. That makes it suitable for
+        a single query value or path segment, not for an entire URL.
+      </p>
+      <p>
+        For example, encoding <code>https://example.com/a b</code> as one component produces
+        <code>https%3A%2F%2Fexample.com%2Fa%20b</code>, which is not a working URL. Encode only the part that belongs
+        to the data, then assemble the URL around it.
+      </p>
+
+      <h2>Spaces: %20 versus plus</h2>
+      <p>
+        In a normal URL component, a space becomes <code>%20</code>. In an HTML form submission with the
+        <code>application/x-www-form-urlencoded</code> content type, spaces are traditionally written as <code>+</code>.
+        The two conventions are not interchangeable everywhere.
+      </p>
+      <p>
+        A percent-decoder does not automatically turn <code>+</code> into a space, because a plus can be a real plus
+        sign. If you are parsing form data, use a form-aware parser such as <code>URLSearchParams</code>.
+      </p>
+
+      <h2>UTF-8 and non-ASCII text</h2>
+      <p>
+        The Chinese word <code>你好</code> is three UTF-8 bytes per character, so it becomes
+        <code>%E4%BD%A0%E5%A5%BD</code>. The word <code>café</code> becomes <code>caf%C3%A9</code>. Emoji usually
+        occupy four bytes and therefore twelve characters in percent-encoded form.
+      </p>
+      <p>
+        If the decoded text looks wrong, the original bytes may not have been UTF-8. Percent-encoding itself does not
+        record which character set was used, so the decoder has to assume one, and UTF-8 is the web default.
+      </p>
+
+      <h2>Common mistakes</h2>
+      <ul>
+        <li>Encoding an already encoded value, which turns <code>%20</code> into <code>%2520</code>.</li>
+        <li>Decoding twice and accidentally changing data that happened to contain a percent sign.</li>
+        <li>Encoding the separators in a complete URL instead of encoding individual components.</li>
+        <li>Using URL encoding for HTML, SQL or shell arguments, where different escaping rules apply.</li>
+        <li>Passing malformed sequences such as a lone <code>%</code> to a strict decoder and ignoring the exception.</li>
+      </ul>
+
+      <h2>Worked examples</h2>
+      <ul>
+        <li><code>hello world</code> becomes <code>hello%20world</code>.</li>
+        <li><code>a+b</code> becomes <code>a%2Bb</code>; the plus is data, not a space.</li>
+        <li><code>100%</code> becomes <code>100%25</code>; the percent sign itself must be escaped.</li>
+        <li><code>path/to file</code> becomes <code>path%2Fto%20file</code> when treated as one value.</li>
+        <li><code>你好</code> becomes <code>%E4%BD%A0%E5%A5%BD</code> in UTF-8.</li>
+      </ul>
+    </ToolGuide>
   </ToolShell>
 </Base>
 

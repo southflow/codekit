@@ -41,44 +41,14 @@ export const categories: CategoryMeta[] = [
         description: 'Percent-encode strings for URLs and decode existing ones.',
       },
       {
-        slug: 'html-entities',
-        name: 'HTML Entity Encode / Decode',
-        description: 'Escape HTML special characters and turn entities back into text.',
-      },
-      {
-        slug: 'unicode',
-        name: 'Unicode Encode / Decode',
-        description: 'Convert text to and from Unicode escapes, code points and HTML entities.',
-      },
-      {
-        slug: 'charset',
-        name: 'Charset Converter (UTF-8 ↔ Legacy)',
-        description: 'Convert UTF-8 text to and from Shift_JIS, GBK, Big5, EUC-KR and more.',
-      },
-      {
-        slug: 'native2ascii',
-        name: 'Native2Ascii Converter',
-        description: 'Convert native text to ASCII Unicode escapes and back, keeping letters and digits if you like.',
-      },
-      {
         slug: 'hex',
         name: 'Hex Encode / Decode',
         description: 'Encode text to hex bytes or decode hex back, with UTF-8, GB2312, GBK, Big5 and more.',
       },
       {
-        slug: 'html-url',
-        name: 'HTML + URL Encode / Decode',
-        description: 'HTML-escape text and encode URL addresses, including non-ASCII characters, then decode back.',
-      },
-      {
-        slug: 'base-encoders',
-        name: 'Base58 / 62 / 85 / 91 / 100',
-        description: 'Encode and decode text with Base58, Base62, Base85, Base91 and Base100 (emoji).',
-      },
-      {
-        slug: 'morse',
-        name: 'Morse Code Encode / Decode',
-        description: 'Translate text to Morse code and decode Morse code back to text.',
+        slug: 'charset',
+        name: 'Charset Converter (UTF-8 ↔ Legacy)',
+        description: 'Convert UTF-8 text to and from Shift_JIS, GBK, Big5, EUC-KR and more.',
       },
     ],
   },

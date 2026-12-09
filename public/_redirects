@@ -17,3 +17,15 @@
 /languages/  /development/languages/  301
 /sitemap.xml  /sitemap-index.xml  301
 /sitemap.xml/  /sitemap-index.xml  301
+/encoding/html-entities  /encoding/  301
+/encoding/html-entities/  /encoding/  301
+/encoding/unicode  /encoding/  301
+/encoding/unicode/  /encoding/  301
+/encoding/native2ascii  /encoding/charset/  301
+/encoding/native2ascii/  /encoding/charset/  301
+/encoding/html-url  /encoding/url/  301
+/encoding/html-url/  /encoding/url/  301
+/encoding/base-encoders  /encoding/base64/  301
+/encoding/base-encoders/  /encoding/base64/  301
+/encoding/morse  /encoding/  301
+/encoding/morse/  /encoding/  301

@@ -1,6 +1,7 @@
 ---
 import Base from '../../layouts/Base.astro';
 import ToolShell from '../../components/ToolShell.astro';
+import ToolGuide from '../../components/ToolGuide.astro';
 import { HEX_ENCODINGS, HEX_GROUPS } from '../../scripts/hex';
 ---
 
@@ -69,6 +70,129 @@ import { HEX_ENCODINGS, HEX_GROUPS } from '../../scripts/hex';
       Legacy encodings (GB2312, Shift_JIS, Big5, …) only cover their own language, so characters outside that range
       are written as “?” and listed above when encoding.
     </p>
+
+    <ToolGuide
+      updated="2026-12-09"
+      faqs={[
+        {
+          question: 'Why does the same character produce different hex?',
+          answer:
+            'Hex represents bytes, and the bytes depend on the character set. The character 你 is E4 BD A0 in UTF-8, C4 E3 in GBK and A7 41 in Big5. Choose the encoding that matches the system you are exchanging data with.',
+        },
+        {
+          question: 'Is hex encoding a form of encryption?',
+          answer:
+            'No. Hex is only a way to write bytes using sixteen symbols. It is fully reversible and uses no key. Anyone can convert it back, so it does not protect secrets.',
+        },
+        {
+          question: 'Why does an odd number of hex digits fail?',
+          answer:
+            'Each byte is represented by exactly two hex digits. An odd count means one digit is left without a partner, so the input is incomplete or contains a stray character.',
+        },
+        {
+          question: 'Can I paste hex with spaces, 0x prefixes or colons?',
+          answer:
+            'Yes. The decoder ignores spaces, line breaks, commas, colons and a leading 0x on each value. It only requires that the remaining digits form complete pairs.',
+        },
+        {
+          question: 'Why do I see EF BB BF at the start of UTF-8 data?',
+          answer:
+            'That is the UTF-8 byte order mark. Some editors and Windows tools add it automatically. It is invisible in most text views but can break parsers that expect the first byte to be part of the content.',
+        },
+      ]}
+      related={[
+        {
+          title: 'Charset Converter (UTF-8 ↔ Legacy)',
+          href: '/encoding/charset/',
+          description: 'Decode the same bytes with GBK, Big5, Shift_JIS or another character set.',
+        },
+        {
+          title: 'Base64 Encode / Decode',
+          href: '/encoding/base64/',
+          description: 'Encode the same bytes using a different text representation.',
+        },
+        {
+          title: 'Hash Text',
+          href: '/encryption/hash-text/',
+          description: 'Compare digests that are commonly displayed as hex.',
+        },
+        {
+          title: 'UUID Generator',
+          href: '/utilities/uuid/',
+          description: 'See how UUIDs are written as hexadecimal groups.',
+        },
+      ]}
+    >
+      <h2>Hex is a representation of bytes</h2>
+      <p>
+        Hexadecimal, or base 16, uses sixteen symbols: 0 to 9 and A to F. One byte contains eight bits, which maps
+        exactly to two hex digits. That makes hex a compact and unambiguous way to inspect raw data: every byte is
+        visible, and every pair of digits is one byte.
+      </p>
+      <p>
+        Hex is not a character encoding. It is a notation for bytes. The characters you see when you decode hex are
+        the result of interpreting those bytes with a particular character set.
+      </p>
+
+      <h2>Text, bytes and character sets</h2>
+      <p>
+        To turn text into hex, the tool first converts the text to bytes using the selected character set. With
+        UTF-8, the word <code>Hello</code> becomes <code>48 65 6C 6C 6F</code>. The Chinese word <code>你好</code>
+        becomes <code>E4 BD A0 E5 A5 BD</code> because each character uses three UTF-8 bytes.
+      </p>
+      <p>
+        The same text in GBK is only two bytes per character: <code>C4 E3 BA C3</code>. Neither representation is
+        wrong. They are different byte sequences produced by different character sets, and the decoder must use the
+        matching set to recover the original text.
+      </p>
+
+      <h2>Reading hex correctly</h2>
+      <p>
+        Hex digits are case-insensitive: <code>e4</code> and <code>E4</code> mean the same byte. Spaces, line breaks,
+        commas and colons are usually formatting, not data. A leading <code>0x</code> is a common prefix in source
+        code and is ignored by this decoder.
+      </p>
+      <p>
+        The one hard rule is that digits must come in pairs. A single trailing digit means the input is incomplete.
+        If you are copying from a log, check that the line was not truncated.
+      </p>
+
+      <h2>Worked examples</h2>
+      <ul>
+        <li><code>Hello</code> in UTF-8: <code>48 65 6C 6C 6F</code></li>
+        <li><code>你好</code> in UTF-8: <code>E4 BD A0 E5 A5 BD</code></li>
+        <li><code>你好</code> in GBK: <code>C4 E3 BA C3</code></li>
+        <li>A PNG file starts with <code>89 50 4E 47 0D 0A 1A 0A</code>, which is a useful signature when checking file types.</li>
+      </ul>
+      <p>
+        A hex color such as <code>#FF8800</code> is a different concept. It encodes red, green and blue channel
+        values for a display, not the bytes of the text “#FF8800”.
+      </p>
+
+      <h2>Where hex is useful</h2>
+      <p>
+        Hex appears in file signatures, network packet dumps, cryptographic keys and digests, memory addresses,
+        Unicode code points and error messages. When a system shows you a string of bytes, hex is often the only
+        representation that preserves every value without ambiguity.
+      </p>
+      <p>
+        It is also the fastest way to diagnose mojibake. If a Chinese string looks wrong after a database migration,
+        compare its hex before and after the migration. The bytes will usually reveal whether the data was converted
+        twice or interpreted with the wrong character set.
+      </p>
+
+      <h2>Limits</h2>
+      <p>
+        Legacy character sets cover only their own writing system. A Chinese character that does not exist in
+        Shift_JIS cannot be represented, and the tool will write a question mark instead. Binary data may not be
+        valid text at all, in which case decoding produces replacement characters even though the hex itself is
+        intact.
+      </p>
+      <p>
+        Hex is also not encryption and not compression. It makes data longer, not shorter, and provides no
+        confidentiality. Use it for inspection and transport, not for protecting secrets.
+      </p>
+    </ToolGuide>
   </ToolShell>
 </Base>
 

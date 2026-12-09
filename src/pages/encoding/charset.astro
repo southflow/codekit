@@ -1,6 +1,7 @@
 ---
 import Base from '../../layouts/Base.astro';
 import ToolShell from '../../components/ToolShell.astro';
+import ToolGuide from '../../components/ToolGuide.astro';
 import { CHARSETS, CHARSET_GROUPS } from '../../scripts/charset';
 ---
 
@@ -69,6 +70,145 @@ import { CHARSETS, CHARSET_GROUPS } from '../../scripts/charset';
       so the two directions always agree. Characters that the chosen charset cannot represent (for example emoji, or
       Chinese characters in Shift_JIS) are written as “?” and listed above.
     </p>
+
+    <ToolGuide
+      updated="2026-12-09"
+      faqs={[
+        {
+          question: 'Why does UTF-8 use three bytes for a Chinese character?',
+          answer:
+            'UTF-8 is a variable-length encoding. ASCII characters need one byte, most Chinese, Japanese and Korean characters need three, and emoji usually need four. The byte count reflects the Unicode code point, not the visual size of the character.',
+        },
+        {
+          question: 'What is mojibake?',
+          answer:
+            'Mojibake is the garbled text produced when bytes are decoded with the wrong character set. The bytes themselves are usually intact; only the interpretation is wrong. Re-encoding the text with the wrong set and decoding it with the correct one often restores the original.',
+        },
+        {
+          question: 'Can I convert emoji to GBK?',
+          answer:
+            'No. GBK does not contain emoji or many rare Unicode characters. The converter will replace those characters with a question mark and report them. Convert to UTF-8 if the target system supports it, or remove the unsupported characters first.',
+        },
+        {
+          question: 'Which character set should I choose?',
+          answer:
+            'Match the system that produced or will consume the data. UTF-8 is the default for the web and modern APIs. Use GBK or GB18030 for older Chinese systems, Big5 for traditional Chinese, Shift_JIS for Japanese and EUC-KR for Korean.',
+        },
+        {
+          question: 'Is the conversion always reversible?',
+          answer:
+            'Converting from a legacy character set to Unicode is usually reversible. Converting from Unicode to a legacy set can lose characters that the legacy set cannot represent. Keep the original UTF-8 data until you have verified the result.',
+        },
+      ]}
+      related={[
+        {
+          title: 'Hex Encode / Decode',
+          href: '/encoding/hex/',
+          description: 'Inspect the exact bytes produced by a character set conversion.',
+        },
+        {
+          title: 'Base64 Encode / Decode',
+          href: '/encoding/base64/',
+          description: 'Encode converted bytes for transport through text channels.',
+        },
+        {
+          title: 'URL Encode / Decode',
+          href: '/encoding/url/',
+          description: 'Percent-encode non-ASCII text for use in URLs.',
+        },
+        {
+          title: 'Hash Text',
+          href: '/encryption/hash-text/',
+          description: 'Compare text before and after a conversion.',
+        },
+      ]}
+    >
+      <h2>Text is bytes plus a character set</h2>
+      <p>
+        A string in memory is a sequence of characters, but a file, a database column or a network packet stores
+        bytes. A character set defines the mapping between the two. Without knowing the character set, a sequence of
+        bytes has no reliable meaning as text.
+      </p>
+      <p>
+        UTF-8 is the default on the web, but many older systems still use regional encodings. A Chinese database may
+        store GBK, a Japanese file may use Shift_JIS, and a Windows application may still write Windows-1252.
+      </p>
+
+      <h2>UTF-8 and legacy encodings</h2>
+      <p>
+        UTF-8 is variable-length and covers the entire Unicode range. ASCII text takes one byte per character, most
+        Chinese, Japanese and Korean characters take three bytes, and emoji usually take four. It is also
+        self-synchronizing: a decoder can find the start of the next character even after a damaged byte.
+      </p>
+      <p>
+        Legacy encodings are usually smaller and older. GBK, GB18030, Big5, Shift_JIS and EUC-KR use one or two bytes
+        per character and cover their own language rather than all of Unicode. Windows-1252 is a single-byte encoding
+        for Western European languages.
+      </p>
+
+      <h2>What mojibake looks like</h2>
+      <p>
+        When UTF-8 bytes for <code>你</code> are decoded as Windows-1252, the three bytes are read as three separate
+        characters, producing something like <code>ä½</code>. When GBK bytes are decoded as UTF-8, the byte sequence
+        is often invalid and produces replacement characters instead.
+      </p>
+      <p>
+        This is why the same file can look correct in one editor and broken in another. The bytes did not change; the
+        decoder used a different assumption. Re-encoding the visible text with the wrong set and decoding it again with
+        the correct set is the usual repair path.
+      </p>
+
+      <h2>Lossless and lossy conversions</h2>
+      <p>
+        Converting legacy bytes to Unicode is usually lossless, because Unicode contains the characters used by those
+        encodings. Converting Unicode to a legacy set is not always possible: emoji, rare characters and text from
+        another language may have no representation. The tool writes a question mark for those characters and lists
+        them so you can decide what to do.
+      </p>
+      <p>
+        Always keep a copy of the original UTF-8 data until the converted output has been verified. A lossy conversion
+        cannot be undone from the output alone.
+      </p>
+
+      <h2>How this tool works</h2>
+      <p>
+        Decoding uses the browser's built-in <code>TextDecoder</code>, which supports the standard encoding labels.
+        Encoding is performed by building a reverse lookup from the same decoder, so the two directions agree with each
+        other. The output can be shown as hex or Base64, depending on what the receiving system expects.
+      </p>
+      <p>
+        All conversion happens locally in the browser. The text is not uploaded to a server.
+      </p>
+
+      <h2>Worked example</h2>
+      <ul>
+        <li><code>你好</code> in UTF-8: <code>E4 BD A0 E5 A5 BD</code></li>
+        <li><code>你好</code> in GBK: <code>C4 E3 BA C3</code></li>
+        <li>The same UTF-8 bytes in Base64: <code>5L2g5aW9</code></li>
+      </ul>
+      <p>
+        If a system expects GBK bytes, paste the UTF-8 text, choose GBK, select hex output and copy the result. To go
+        the other way, paste the hex bytes, choose the same charset and decode back to UTF-8.
+      </p>
+
+      <h2>Practical uses</h2>
+      <p>
+        Common tasks include repairing CSV files exported from legacy databases, reading old Chinese or Japanese text
+        files, preparing data for an API that still requires GBK, and diagnosing why a migration produced garbled
+        characters. In each case, the key question is which character set the other system actually uses.
+      </p>
+
+      <h2>Limits</h2>
+      <p>
+        Browser support for legacy encodings is broad but not universal. Some obscure labels may be unavailable in a
+        particular browser, and a few mappings are ambiguous or differ between systems. Very large inputs also consume
+        memory because the reverse lookup is built in the page.
+      </p>
+      <p>
+        Character set conversion is not encryption and does not hide data. It only changes the byte representation of
+        the same text.
+      </p>
+    </ToolGuide>
   </ToolShell>
 </Base>
 
