@@ -64,6 +64,11 @@ const almanacRows = [
       <div id="grid" class="grid grid-cols-7 gap-px overflow-hidden rounded-b-lg border border-slate-200 bg-slate-100"></div>
     </div>
 
+    <section class="mt-6">
+      <h2 class="text-sm font-medium text-slate-900">World clocks</h2>
+      <div id="world-clocks" class="mt-3 grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-6"></div>
+    </section>
+
     <section id="almanac" class="mt-6 hidden overflow-hidden rounded-xl border border-slate-200 bg-white">
       <header class="border-b border-slate-100 px-5 py-4">
         <h2 class="text-base font-semibold text-slate-900">Chinese almanac</h2>
@@ -343,6 +348,152 @@ const almanacRows = [
     }
     render();
   });
+
+  // World clocks — major time zones, refreshed every second. DST is handled by Intl.
+  const worldClocks = document.getElementById('world-clocks') as HTMLElement | null;
+  if (worldClocks) {
+    const CLOCKS: { city: string; zone: string }[] = [
+      { city: 'London', zone: 'Europe/London' },
+      { city: 'New York', zone: 'America/New_York' },
+      { city: 'Los Angeles', zone: 'America/Los_Angeles' },
+      { city: 'Shanghai', zone: 'Asia/Shanghai' },
+      { city: 'Tokyo', zone: 'Asia/Tokyo' },
+      { city: 'Sydney', zone: 'Australia/Sydney' },
+    ];
+
+    const SVG_NS = 'http://www.w3.org/2000/svg';
+
+    const clocks = CLOCKS.map(({ city, zone }) => {
+      const card = document.createElement('div');
+      card.className = 'flex flex-col items-center rounded-xl border border-slate-200 bg-white p-3';
+
+      const name = document.createElement('div');
+      name.className = 'text-xs font-semibold text-slate-700';
+      name.textContent = city;
+
+      const svg = document.createElementNS(SVG_NS, 'svg');
+      svg.setAttribute('viewBox', '0 0 100 100');
+      svg.setAttribute('class', 'mt-1 h-24 w-24');
+      svg.setAttribute('aria-hidden', 'true');
+
+      const face = document.createElementNS(SVG_NS, 'circle');
+      face.setAttribute('cx', '50');
+      face.setAttribute('cy', '50');
+      face.setAttribute('r', '46');
+      face.setAttribute('fill', '#ffffff');
+      face.setAttribute('stroke', '#e2e8f0');
+      face.setAttribute('stroke-width', '1');
+
+      const ticks = document.createDocumentFragment();
+      for (let i = 0; i < 12; i++) {
+        const tick = document.createElementNS(SVG_NS, 'line');
+        tick.setAttribute('x1', '50');
+        tick.setAttribute('y1', '6');
+        tick.setAttribute('x2', '50');
+        tick.setAttribute('y2', i % 3 === 0 ? '13' : '10');
+        tick.setAttribute('stroke', i % 3 === 0 ? '#64748b' : '#94a3b8');
+        tick.setAttribute('stroke-width', i % 3 === 0 ? '1.6' : '1');
+        tick.setAttribute('stroke-linecap', 'round');
+        tick.setAttribute('transform', `rotate(${i * 30} 50 50)`);
+        ticks.append(tick);
+      }
+
+      const hourHand = document.createElementNS(SVG_NS, 'line');
+      hourHand.setAttribute('x1', '50');
+      hourHand.setAttribute('y1', '50');
+      hourHand.setAttribute('x2', '50');
+      hourHand.setAttribute('y2', '30');
+      hourHand.setAttribute('stroke', '#1e293b');
+      hourHand.setAttribute('stroke-width', '3');
+      hourHand.setAttribute('stroke-linecap', 'round');
+
+      const minHand = document.createElementNS(SVG_NS, 'line');
+      minHand.setAttribute('x1', '50');
+      minHand.setAttribute('y1', '50');
+      minHand.setAttribute('x2', '50');
+      minHand.setAttribute('y2', '20');
+      minHand.setAttribute('stroke', '#475569');
+      minHand.setAttribute('stroke-width', '2');
+      minHand.setAttribute('stroke-linecap', 'round');
+
+      const secHand = document.createElementNS(SVG_NS, 'line');
+      secHand.setAttribute('x1', '50');
+      secHand.setAttribute('y1', '56');
+      secHand.setAttribute('x2', '50');
+      secHand.setAttribute('y2', '18');
+      secHand.setAttribute('stroke', '#f43f5e');
+      secHand.setAttribute('stroke-width', '1');
+      secHand.setAttribute('stroke-linecap', 'round');
+
+      const center = document.createElementNS(SVG_NS, 'circle');
+      center.setAttribute('cx', '50');
+      center.setAttribute('cy', '50');
+      center.setAttribute('r', '2.4');
+      center.setAttribute('fill', '#1e293b');
+
+      svg.append(face, ticks, hourHand, minHand, secHand, center);
+
+      const digital = document.createElement('div');
+      digital.className = 'mt-1.5 text-sm font-semibold tabular-nums text-slate-900';
+
+      const sub = document.createElement('div');
+      sub.className = 'text-[10px] leading-4 text-slate-400';
+
+      card.append(name, svg, digital, sub);
+      worldClocks.append(card);
+
+      const timeFmt = new Intl.DateTimeFormat('en-GB', {
+        timeZone: zone,
+        hour: '2-digit',
+        minute: '2-digit',
+        second: '2-digit',
+        hour12: false,
+      });
+      const dateFmt = new Intl.DateTimeFormat('en-GB', {
+        timeZone: zone,
+        weekday: 'short',
+        day: 'numeric',
+        month: 'short',
+        timeZoneName: 'short',
+      });
+
+      return { hourHand, minHand, secHand, digital, sub, timeFmt, dateFmt };
+    });
+
+    const readParts = (fmt: Intl.DateTimeFormat, date: Date) => {
+      const parts = fmt.formatToParts(date);
+      let hour = 0;
+      let minute = 0;
+      let second = 0;
+      for (const part of parts) {
+        if (part.type === 'hour') hour = parseInt(part.value, 10);
+        else if (part.type === 'minute') minute = parseInt(part.value, 10);
+        else if (part.type === 'second') second = parseInt(part.value, 10);
+      }
+      return { hour, minute, second };
+    };
+
+    const updateClocks = () => {
+      const now = new Date();
+      for (const clock of clocks) {
+        const { hour, minute, second } = readParts(clock.timeFmt, now);
+        clock.hourHand.setAttribute(
+          'transform',
+          `rotate(${((hour % 12) + minute / 60) * 30} 50 50)`,
+        );
+        clock.minHand.setAttribute(
+          'transform',
+          `rotate(${(minute + second / 60) * 6} 50 50)`,
+        );
+        clock.secHand.setAttribute('transform', `rotate(${second * 6} 50 50)`);
+        clock.digital.textContent = `${pad(hour)}:${pad(minute)}:${pad(second)}`;
+        clock.sub.textContent = clock.dateFmt.format(now);
+      }
+    };
+
+    updateClocks();
+    window.setInterval(updateClocks, 1000);
+  }
 
   render();
 </script>
