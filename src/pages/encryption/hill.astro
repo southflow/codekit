@@ -1,6 +1,7 @@
 ---
 import Base from '../../layouts/Base.astro';
 import ToolShell from '../../components/ToolShell.astro';
+import ToolGuide from '../../components/ToolGuide.astro';
 ---
 
 <Base
@@ -50,6 +51,117 @@ import ToolShell from '../../components/ToolShell.astro';
       <button id="copy" type="button" class="text-xs font-medium text-slate-500 hover:text-slate-900">Copy</button>
     </div>
     <pre id="output" class="output mt-2"></pre>
+
+    <ToolGuide
+      updated="2026-12-11"
+      faqs={[
+        {
+          question: 'Why must the determinant be coprime with 26?',
+          answer:
+            'Decryption requires multiplying by the inverse of the key matrix modulo 26. A matrix has an inverse modulo 26 only when its determinant shares no factor with 26 — that is, gcd(determinant, 26) = 1. If the determinant is even or divisible by 13, the matrix is not invertible and decryption is impossible. The tool validates this and rejects such keys.',
+        },
+        {
+          question: 'What happens to characters outside A–Z?',
+          answer:
+            'They are removed before encryption. The Hill cipher as implemented here works on the 26-letter alphabet, so spaces, numbers, punctuation and lowercase letters are stripped. If the remaining text has an odd length, an X is appended to make the last pair complete.',
+        },
+        {
+          question: 'Is the Hill cipher secure?',
+          answer:
+            'No, not by modern standards. It is a linear cipher, which makes it vulnerable to known-plaintext attacks: if an attacker knows a few plaintext–ciphertext pairs, they can recover the matrix with basic linear algebra. It is valuable for learning how polygraphic substitution works, not for protecting real data.',
+        },
+        {
+          question: 'Can I encrypt numbers or emoji?',
+          answer:
+            'Not directly. This implementation maps A–Z to 0–25 and discards everything else. To include other characters you would need a larger alphabet and a matching modulus, which changes all of the arithmetic.',
+        },
+        {
+          question: 'Why is an X sometimes added to my text?',
+          answer:
+            'The cipher processes letters two at a time using a 2×2 matrix. An odd-length message leaves one unpaired letter, so an X is appended to fill the pair. The padding is part of the classical convention and may appear in the decrypted output.',
+        },
+      ]}
+      related={[
+        {
+          title: 'Symmetric Encryption',
+          href: '/encryption/symmetric/',
+          description: 'Modern password-based ciphers (AES, DES, TripleDES, RC4, Rabbit).',
+        },
+        {
+          title: 'AES Encrypt / Decrypt',
+          href: '/encryption/aes/',
+          description: 'Authenticated AES-256-GCM when you need real confidentiality.',
+        },
+        {
+          title: 'Hash Generator',
+          href: '/encryption/hash/',
+          description: 'Fingerprint text with MD5, SHA and HMAC digests.',
+        },
+        {
+          title: 'Base64 Encode / Decode',
+          href: '/encoding/base64/',
+          description: 'Encode ciphertext or keys for safe transport through text.',
+        },
+      ]}
+    >
+      <h2>A cipher built from matrices</h2>
+      <p>
+        The Hill cipher, published by Lester Hill in 1929, is a polygraphic substitution cipher: it encrypts blocks of
+        letters together rather than one letter at a time. This implementation uses a 2×2 key matrix, so it works on
+        pairs of letters from the A–Z alphabet.
+      </p>
+
+      <h2>How the math works</h2>
+      <p>
+        Each letter is mapped to a number from 0 (A) to 25 (Z). A pair of letters becomes a two-element vector, and the
+        key matrix multiplies that vector. Each result is taken modulo 26 and converted back to a letter. For a key
+        <code>[[a, b], [c, d]]</code>, the pair <code>(x, y)</code> encrypts to
+        <code>(a·x + b·y mod 26, c·x + d·y mod 26)</code>.
+      </p>
+      <p>
+        For example, with the default key <code>[[3, 3], [2, 5]]</code>, the letters <code>HE</code> map to
+        <code>(7, 4)</code>. The first output letter is <code>3·7 + 3·4 = 33 ≡ 7 (mod 26) → H</code>, and the second is
+        <code>2·7 + 5·4 = 34 ≡ 8 (mod 26) → I</code>, so <code>HE</code> encrypts to <code>HI</code>.
+      </p>
+
+      <h2>Valid keys</h2>
+      <p>
+        Not every 2×2 matrix is a valid key. Decryption needs the inverse matrix modulo 26, which exists only when the
+        determinant <code>a·d − b·c</code> is coprime with 26 (their greatest common divisor is 1). If the determinant
+        is even or divisible by 13, there is no inverse and the key cannot be used. The tool checks this for you and
+        shows an error if the matrix is not invertible.
+      </p>
+
+      <h2>Preprocessing your input</h2>
+      <ul>
+        <li>All text is converted to uppercase.</li>
+        <li>Anything outside A–Z — spaces, numbers, punctuation, emoji — is removed.</li>
+        <li>If the cleaned text has an odd number of letters, an <code>X</code> is appended to complete the final pair.</li>
+      </ul>
+      <p>
+        Because of this stripping, the output is always uppercase letters only. Decrypting a ciphertext recovers the
+        same cleaned alphabet, including any padding <code>X</code>.
+      </p>
+
+      <h2>Why it is a teaching tool, not a security tool</h2>
+      <p>
+        The Hill cipher was historically significant because it brought linear algebra into cryptography and proved that
+        machines could perform complex encryption. But it is linear, and linearity is its weakness. With a handful of
+        known plaintext–ciphertext pairs, an attacker can set up simultaneous equations and solve for the key matrix
+        directly.
+      </p>
+      <p>
+        For that reason, use this page to understand how block substitution and modular arithmetic work, and to
+        experiment with keys. Do not use it to protect anything sensitive — use AES or another modern cipher instead.
+      </p>
+
+      <h2>Tips for experimenting</h2>
+      <ul>
+        <li>Try the default key <code>[[3, 3], [2, 5]]</code>; its determinant is 9, which is coprime with 26.</li>
+        <li>Use a key with determinant 1 or an odd number not divisible by 13 to guarantee invertibility.</li>
+        <li>Encrypt then decrypt with the same key to confirm the round-trip; a non-invertible key will be rejected before either step.</li>
+      </ul>
+    </ToolGuide>
   </ToolShell>
 </Base>
 

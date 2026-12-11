@@ -1,6 +1,7 @@
 ---
 import Base from '../../layouts/Base.astro';
 import ToolShell from '../../components/ToolShell.astro';
+import ToolGuide from '../../components/ToolGuide.astro';
 ---
 
 <Base
@@ -62,6 +63,110 @@ import ToolShell from '../../components/ToolShell.astro';
       Output uses the OpenSSL-compatible salted Base64 format (same as CryptoJS). A wrong password cannot be detected
       reliably — decryption may fail or return unreadable text.
     </p>
+
+    <ToolGuide
+      updated="2026-12-11"
+      faqs={[
+        {
+          question: 'Which algorithm should I use?',
+          answer:
+            'Use AES for everything new. DES, TripleDES, RC4 and Rabbit are kept for compatibility with old systems and for learning, but they are not recommended: DES has a 56-bit key that is brute-forceable, RC4 has known biases, and Rabbit is a stream cipher with less scrutiny than AES.',
+        },
+        {
+          question: 'Why is a wrong password not always detected?',
+          answer:
+            'These algorithms (in their default CryptoJS mode) are not authenticated. Without a separate integrity check, decryption with the wrong key simply produces bytes that decode to garbage. Sometimes the garbage is not valid UTF-8 and the tool reports a failure; sometimes it returns unreadable text. For guaranteed tamper detection use the AES-GCM tool instead.',
+        },
+        {
+          question: 'Is the output compatible with OpenSSL?',
+          answer:
+            'Yes for the default CryptoJS format. The output begins with the ASCII marker Salted__ followed by an 8-byte salt and then the ciphertext, all Base64-encoded — the same convention OpenSSL uses with the -aes-256-cbc -a options. You can decrypt it with openssl enc -d -aes-256-cbc -a provided you used AES.',
+        },
+        {
+          question: 'Where does the encryption key come from?',
+          answer:
+            'CryptoJS derives the key from your password using its built-in key derivation with a random salt. The salt is stored in the output, so the same password produces a different ciphertext every time. This is not the same as the modern PBKDF2/Argon2 derivation used for password storage.',
+        },
+        {
+          question: 'Is my data sent anywhere?',
+          answer:
+            'No. Encryption and decryption happen entirely in your browser with CryptoJS. The input, password and output never leave your device, and there is a 10,000-character limit to keep the operation responsive.',
+        },
+      ]}
+      related={[
+        {
+          title: 'AES Encrypt / Decrypt',
+          href: '/encryption/aes/',
+          description: 'Authenticated AES-256-GCM with PBKDF2 — the modern, tamper-evident choice.',
+        },
+        {
+          title: 'Hill Cipher',
+          href: '/encryption/hill/',
+          description: 'A classical matrix cipher for learning how substitution ciphers work.',
+        },
+        {
+          title: 'Hash Generator',
+          href: '/encryption/hash/',
+          description: 'Fingerprint plaintext or produce a keyed HMAC alongside encryption.',
+        },
+        {
+          title: 'Base64 Encode / Decode',
+          href: '/encoding/base64/',
+          description: 'Inspect or re-encode the Base64 ciphertext this tool produces.',
+        },
+      ]}
+    >
+      <h2>Password-based symmetric encryption</h2>
+      <p>
+        Symmetric encryption uses the same secret to encrypt and decrypt. On this page that secret is a password you
+        type, and the available algorithms are AES, DES, TripleDES, RC4 and Rabbit. Everything is computed in your
+        browser with CryptoJS, so nothing is uploaded.
+      </p>
+
+      <h2>The five algorithms</h2>
+      <ul>
+        <li><strong>AES</strong> — the current standard. Use this unless you have a specific reason not to.</li>
+        <li><strong>DES</strong> — a historic 56-bit cipher, now trivially brute-forceable. Only for legacy compatibility.</li>
+        <li><strong>TripleDES</strong> — DES applied three times to extend the key; slower and being retired by standards bodies.</li>
+        <li><strong>RC4</strong> — a fast stream cipher with known biases; broken for modern security.</li>
+        <li><strong>Rabbit</strong> — a high-speed stream cipher from the eSTREAM portfolio; less widely deployed than AES.</li>
+      </ul>
+
+      <h2>How the password becomes a key</h2>
+      <p>
+        The password is not used directly. CryptoJS generates a random 8-byte salt and derives the key from the
+        password and salt using its key derivation routine. The salt is written into the output, which is why
+        encrypting the same text with the same password twice gives different results. This also lets the decryptor
+        recover the same key from just the password and the stored salt.
+      </p>
+
+      <h2>The salted Base64 format</h2>
+      <p>
+        The output is Base64 of a payload that begins with the literal ASCII bytes <code>Salted__</code>, followed by
+        the 8-byte salt and then the ciphertext. This is the same format OpenSSL writes, so an AES output can be
+        decrypted on the command line:
+      </p>
+      <pre><code>openssl enc -d -aes-256-cbc -a -in ciphertext.txt -out plain.txt</code></pre>
+      <p>
+        Because the format is shared, this tool is handy for quickly exchanging encrypted snippets with systems that
+        speak OpenSSL.
+      </p>
+
+      <h2>The limitation: no authentication</h2>
+      <p>
+        The default CryptoJS modes here do not authenticate the ciphertext. That means a wrong password may not produce
+        a clean error — it can return unreadable text or fail only at the UTF-8 decoding step. It also means an attacker
+        could tamper with the ciphertext in transit without the change being obvious. If you need a guarantee that the
+        data has not been altered, use the separate AES-GCM tool, which adds an authentication tag.
+      </p>
+
+      <h2>Choosing between this and the AES tool</h2>
+      <p>
+        Reach for this page when you need OpenSSL compatibility or one of the legacy algorithms (DES, TripleDES, RC4,
+        Rabbit). Reach for the dedicated AES tool when you want authenticated AES-256-GCM with modern PBKDF2 key
+        stretching and clean failure on a wrong passphrase.
+      </p>
+    </ToolGuide>
   </ToolShell>
 </Base>
 

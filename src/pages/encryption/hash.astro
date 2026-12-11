@@ -1,6 +1,7 @@
 ---
 import Base from '../../layouts/Base.astro';
 import ToolShell from '../../components/ToolShell.astro';
+import ToolGuide from '../../components/ToolGuide.astro';
 import { HASH_ALGOS, HMAC_ALGOS } from '../../scripts/hash';
 ---
 
@@ -61,6 +62,117 @@ import { HASH_ALGOS, HMAC_ALGOS } from '../../scripts/hash';
       MD5 and SHA-1 are broken for collision resistance — use them only for checksums or legacy compatibility.
       For new work prefer SHA-256 or stronger. All computation happens locally in your browser.
     </p>
+
+    <ToolGuide
+      updated="2026-12-11"
+      faqs={[
+        {
+          question: 'What is the difference between a hash and an HMAC?',
+          answer:
+            'A plain hash takes only the message and proves integrity: if the data changes, the digest changes. An HMAC also takes a secret key, so it proves both integrity and authenticity — only someone with the key can produce a matching digest. Use HMAC when you need to verify who created the message, such as signed webhooks or API requests.',
+        },
+        {
+          question: 'Which algorithm should I pick?',
+          answer:
+            'For new work, SHA-256 is the safe default and SHA-512 is a reasonable upgrade on 64-bit systems. MD5 and SHA-1 are broken for collision resistance and should only be used for non-security checksums or to match legacy systems. RIPEMD160 and SHA-3 are available on the Hash Text page if you need them.',
+        },
+        {
+          question: 'Why are MD5 and SHA-1 considered broken?',
+          answer:
+            'Researchers have demonstrated practical collision attacks, meaning two different inputs can be crafted to produce the same digest. This breaks any guarantee that relies on uniqueness, such as signatures or certificate fingerprints. They are still fine for non-adversarial checksums like cache keys.',
+        },
+        {
+          question: 'How long is each digest?',
+          answer:
+            'MD5 and RIPEMD160 are 128 and 160 bits. SHA-1 is 160 bits. The SHA-2 family scales by name: SHA-224 is 224 bits, SHA-256 is 256, SHA-384 is 384 and SHA-512 is 512. In hex that is 32, 40, 40, 56, 64, 80 and 128 characters respectively.',
+        },
+        {
+          question: 'Does the HMAC key get stored or sent anywhere?',
+          answer:
+            'No. The key and the message stay in your browser and are fed straight to the hashing routine. Nothing is uploaded, and refreshing the page clears both fields.',
+        },
+      ]}
+      related={[
+        {
+          title: 'SHA-256 Hash',
+          href: '/encryption/sha256/',
+          description: 'A focused SHA-256 tool powered by the Web Crypto API.',
+        },
+        {
+          title: 'Hash Text',
+          href: '/encryption/hash-text/',
+          description: 'Adds SHA-3 and RIPEMD160 to the same set of algorithms.',
+        },
+        {
+          title: 'AES Encrypt / Decrypt',
+          href: '/encryption/aes/',
+          description: 'When you need to keep data secret and recover it later, not just fingerprint it.',
+        },
+        {
+          title: 'Token Generator',
+          href: '/encryption/token-generator/',
+          description: 'Generate the random secret keys you feed into an HMAC.',
+        },
+      ]}
+    >
+      <h2>One tool, several hash families</h2>
+      <p>
+        This page computes digests with six plain hash algorithms — MD5, SHA-1, SHA-224, SHA-256, SHA-384 and
+        SHA-512 — plus their keyed HMAC counterparts. Pick an algorithm, type or paste your input, and the digest
+        updates instantly. All of it runs locally in your browser with CryptoJS, so your text never touches a server.
+      </p>
+
+      <h2>Plain hashes versus HMAC</h2>
+      <p>
+        A plain hash answers “is this data unchanged?”. The same input always gives the same output, so anyone can
+        recompute it. An HMAC (hash-based message authentication code) answers “is this data unchanged <em>and</em>
+        did the holder of a secret key create it?”. It mixes the message with a secret key before hashing, so an
+        attacker who changes the message cannot forge a valid digest without the key.
+      </p>
+      <p>
+        On this page, the <strong>HMAC key</strong> field is only used by the <code>Hmac*</code> algorithms. If you
+        select a plain algorithm such as SHA-256, the key field is ignored.
+      </p>
+
+      <h2>Choosing an algorithm</h2>
+      <ul>
+        <li><strong>SHA-256</strong> — the default for new work. Fast, well analysed and supported everywhere.</li>
+        <li><strong>SHA-512</strong> — a larger digest; often faster than SHA-256 on 64-bit hardware and a good choice for high-throughput hashing.</li>
+        <li><strong>SHA-384</strong> — a truncated SHA-512 variant, useful when you want 512-bit speed with a smaller, 384-bit output.</li>
+        <li><strong>SHA-224</strong> — a truncated SHA-256 variant, mostly seen in specific legacy protocols.</li>
+        <li><strong>SHA-1</strong> and <strong>MD5</strong> — broken for collision resistance; keep only for checksums or to match old systems.</li>
+      </ul>
+
+      <h2>Output lengths at a glance</h2>
+      <p>
+        Every digest here is shown in lowercase hexadecimal. Because each byte is two hex characters, you can tell the
+        algorithm from the length of the result:
+      </p>
+      <ul>
+        <li>MD5 — 32 characters (128 bits)</li>
+        <li>SHA-1 — 40 characters (160 bits)</li>
+        <li>SHA-224 — 56 characters (224 bits)</li>
+        <li>SHA-256 — 64 characters (256 bits)</li>
+        <li>SHA-384 — 96 characters (384 bits)</li>
+        <li>SHA-512 — 128 characters (512 bits)</li>
+      </ul>
+
+      <h2>What hashing is good for</h2>
+      <ul>
+        <li>File and download integrity: publish a digest and let recipients verify the file after downloading.</li>
+        <li>API and webhook signatures: send an HMAC header so the server can confirm the request came from you.</li>
+        <li>Cache and content keys: identical inputs produce identical digests, perfect for deduplication and ETags.</li>
+        <li>Commit and object identifiers, such as Git's SHA-1 history (modern Git also supports SHA-256).</li>
+      </ul>
+
+      <h2>What it cannot do</h2>
+      <p>
+        Hashing is one-way and deterministic, which makes it unsuitable for two jobs people sometimes reach for. It is
+        not encryption: you cannot get the original back. And it is not password storage on its own — plain SHA-256 is
+        fast, so an attacker can brute-force common passwords quickly. For passwords use a slow, salted function such as
+        bcrypt, scrypt or Argon2; for reversible secrecy use AES.
+      </p>
+    </ToolGuide>
   </ToolShell>
 </Base>
 

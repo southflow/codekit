@@ -1,6 +1,7 @@
 ---
 import Base from '../../layouts/Base.astro';
 import ToolShell from '../../components/ToolShell.astro';
+import ToolGuide from '../../components/ToolGuide.astro';
 ---
 
 <Base
@@ -21,6 +22,117 @@ import ToolShell from '../../components/ToolShell.astro';
       <button id="copy" type="button" class="text-xs font-medium text-slate-500 hover:text-slate-900">Copy</button>
     </div>
     <pre id="output" class="output mt-2"></pre>
+
+    <ToolGuide
+      updated="2026-12-11"
+      faqs={[
+        {
+          question: 'Is SHA-256 still secure?',
+          answer:
+            'For practical purposes yes. No collision attack against SHA-256 is known, and it remains the default choice for file integrity, certificates and fingerprints. It is not suitable for hashing passwords on its own, and a large quantum computer could in theory break it, but neither concern applies to everyday integrity checks.',
+        },
+        {
+          question: 'Why is the result always 64 characters long?',
+          answer:
+            'SHA-256 produces a 256-bit digest. Each byte is shown as two hexadecimal digits, so 32 bytes become 64 characters. The length is fixed no matter how short or long the input is — a single letter and a whole book both hash to 64 hex characters.',
+        },
+        {
+          question: 'Can a SHA-256 hash be reversed?',
+          answer:
+            'No. Hashing is one-way: you cannot recover the original text from the digest. However, common inputs (passwords, common phrases) can be looked up in precomputed rainbow tables, which is why SHA-256 alone is not a password storage scheme.',
+        },
+        {
+          question: 'Will the same input always give the same hash?',
+          answer:
+            'Yes. SHA-256 is deterministic, so identical bytes always produce the identical digest. This is what makes it useful for verifying that a file or message has not changed. Even a one-character change produces a completely different hash.',
+        },
+        {
+          question: 'Is my text sent to a server?',
+          answer:
+            'No. The hash is computed in your browser with the Web Crypto API and never leaves your device. You can disconnect from the network and the tool keeps working.',
+        },
+      ]}
+      related={[
+        {
+          title: 'Hash Generator',
+          href: '/encryption/hash/',
+          description: 'Compare SHA-256 with MD5, SHA-1, SHA-512 and keyed HMAC variants.',
+        },
+        {
+          title: 'Hash Text',
+          href: '/encryption/hash-text/',
+          description: 'Hash text with SHA-3, RIPEMD160 and the full SHA family in one place.',
+        },
+        {
+          title: 'AES Encrypt / Decrypt',
+          href: '/encryption/aes/',
+          description: 'Encrypt text with AES-256-GCM and a passphrase when you need to recover it later.',
+        },
+        {
+          title: 'Token Generator',
+          href: '/encryption/token-generator/',
+          description: 'Generate random secrets and API keys with a cryptographically secure generator.',
+        },
+      ]}
+    >
+      <h2>What SHA-256 is</h2>
+      <p>
+        SHA-256 is a cryptographic hash function: it takes an input of any length and produces a fixed-size, 256-bit
+        fingerprint called a digest. It is part of the SHA-2 family designed by the NSA and published by NIST in 2001,
+        and it has become one of the most widely used algorithms on the internet.
+      </p>
+      <p>
+        A hash is not encryption. Encryption is reversible with a key; a hash is deliberately one-way. The point is to
+        answer the question “has this data changed?” rather than “can I hide this data?”
+      </p>
+
+      <h2>Properties that make it useful</h2>
+      <p>
+        Four properties explain why SHA-256 shows up everywhere:
+      </p>
+      <ul>
+        <li><strong>Deterministic:</strong> the same input always yields the same digest, on any machine.</li>
+        <li><strong>Fixed length:</strong> output is always 256 bits (64 hex characters) regardless of input size.</li>
+        <li><strong>One-way:</strong> it is infeasible to reconstruct the input from the digest.</li>
+        <li><strong>Avalanche effect:</strong> changing a single bit of input flips roughly half the output bits, so two similar inputs look unrelated.</li>
+      </ul>
+
+      <h2>How this tool computes it</h2>
+      <p>
+        The digest is calculated with the browser's native <code>crypto.subtle.digest('SHA-256', …)</code> Web Crypto
+        call, not with a third-party library. The input is encoded as UTF-8 before hashing, so accented characters,
+        emoji and non-Latin scripts are handled consistently with every other standards-compliant tool. The result is
+        shown as lowercase hexadecimal and updates as you type.
+      </p>
+
+      <h2>Reading a SHA-256 digest</h2>
+      <p>
+        The 64-character string is 32 bytes written in hex. For example, the empty input hashes to
+        <code>e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855</code>. You may also see the same value
+        written in Base64 or split into groups; those are just different presentations of the same 32 bytes.
+      </p>
+      <p>
+        To verify a file, hash it yourself and compare it character by character with the published digest. If even one
+        character differs, the file is not identical.
+      </p>
+
+      <h2>Common uses</h2>
+      <ul>
+        <li>File and download integrity checks (often published alongside installers).</li>
+        <li>Git commit and blob fingerprints.</li>
+        <li>Certificate and TLS fingerprints.</li>
+        <li>Deduplication: two identical files produce the same hash and can be stored once.</li>
+        <li>Blockchain: Bitcoin uses double SHA-256 for block identifiers.</li>
+      </ul>
+
+      <h2>What SHA-256 is not for</h2>
+      <p>
+        Do not hash passwords with plain SHA-256 and store the result. Because hashing is fast, an attacker can try
+        billions of guesses per second. Use a slow, salted, memory-hard function such as bcrypt, scrypt or Argon2
+        instead. SHA-256 is also not encryption: anyone with the digest cannot decrypt it, which is the point, but it
+        also means you can never recover the original.
+      </p>
+    </ToolGuide>
   </ToolShell>
 </Base>
 

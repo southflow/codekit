@@ -1,6 +1,7 @@
 ---
 import Base from '../../layouts/Base.astro';
 import ToolShell from '../../components/ToolShell.astro';
+import ToolGuide from '../../components/ToolGuide.astro';
 ---
 
 <Base
@@ -69,6 +70,116 @@ import ToolShell from '../../components/ToolShell.astro';
         <button id="refresh" class="btn-ghost" type="button">Refresh</button>
       </div>
     </div>
+
+    <ToolGuide
+      updated="2026-12-11"
+      faqs={[
+        {
+          question: 'How random are these tokens?',
+          answer:
+            'They come from the browser cryptographically secure random number generator (crypto.getRandomValues), which is seeded from the operating system entropy pool. That makes them suitable for secrets such as API keys and session tokens. This is different from Math.random(), which is not cryptographically secure and must never be used for secrets.',
+        },
+        {
+          question: 'What is rejection sampling and why does it matter?',
+          answer:
+            'A naive generator picks each character with random % charset.length, which creates a slight bias because the random range does not divide evenly by the charset size. This tool discards values above a fair limit (rejection sampling) so every character is exactly equally likely, removing that bias entirely.',
+        },
+        {
+          question: 'How long should my token be?',
+          answer:
+            'Aim for at least 128 bits of entropy. With the default 62-character set (letters and digits) each character carries about 5.95 bits, so 22 characters give roughly 131 bits and 32 characters give about 190 bits. For high-value secrets use 32 or more characters; for opaque IDs that only need uniqueness, shorter is fine.',
+        },
+        {
+          question: 'Should I include symbols?',
+          answer:
+            'Symbols add entropy per character, but they also cause problems: some systems strip or reject them, and they are harder to type or read aloud. A long alphanumeric token is usually the safer choice. Turn symbols on only when the target system explicitly allows them and you want maximum entropy per character.',
+        },
+        {
+          question: 'Is the token stored or logged?',
+          answer:
+            'No. The token is generated in your browser and shown only in the textarea. It is not sent to a server and is gone when you refresh the page. Use Copy to move it straight into your application or a password manager.',
+        },
+      ]}
+      related={[
+        {
+          title: 'Password Generator',
+          href: '/utilities/password-generator/',
+          description: 'Generate human-usable passwords; this page is for machine secrets.',
+        },
+        {
+          title: 'UUID Generator',
+          href: '/utilities/uuid/',
+          description: 'Standardized 128-bit identifiers with version and variant metadata.',
+        },
+        {
+          title: 'Hash Generator',
+          href: '/encryption/hash/',
+          description: 'Derive a keyed HMAC or digest of a token to verify it later.',
+        },
+        {
+          title: 'RSA Key Pair Generator',
+          href: '/encryption/rsa-key-pair/',
+          description: 'Generate public/private key pairs for signing and asymmetric crypto.',
+        },
+      ]}
+    >
+      <h2>Secure random tokens in your browser</h2>
+      <p>
+        This tool generates random strings for use as API keys, session tokens, nonces, IDs and other machine-readable
+        secrets. You choose which character sets to include (uppercase, lowercase, numbers and symbols) and a length
+        from 1 to 1024. The token is generated locally with the browser's cryptographically secure random generator —
+        nothing is sent to a server.
+      </p>
+
+      <h2>Why the source of randomness matters</h2>
+      <p>
+        Not all "random" is random enough for secrets. <code>Math.random()</code> is fast but not cryptographically
+        secure: its output can be predicted after observing enough values, so it is never acceptable for passwords,
+        keys or tokens. This tool uses <code>crypto.getRandomValues</code>, which is backed by the operating system's
+        entropy pool and is designed to be unguessable.
+      </p>
+
+      <h2>Rejection sampling, no bias</h2>
+      <p>
+        A common shortcut maps each random number to a character with <code>random % charset.length</code>. Because the
+        random range is a power of two and the charset length usually is not, some characters become slightly more
+        likely than others. That bias is small but real. This tool uses rejection sampling: it discards any value that
+        would fall in the unfair remainder, so every enabled character is exactly equally probable.
+      </p>
+
+      <h2>Estimating entropy</h2>
+      <p>
+        The strength of a token is its entropy, measured in bits. Each character contributes
+        <code>log₂(charset size)</code> bits:
+      </p>
+      <ul>
+        <li>Numbers only (10 chars) ≈ 3.32 bits per character.</li>
+        <li>Lowercase (26) ≈ 4.70 bits.</li>
+        <li>Upper + lower (52) ≈ 5.70 bits.</li>
+        <li>Upper + lower + numbers (62, the default) ≈ 5.95 bits.</li>
+        <li>All four sets (94) ≈ 6.55 bits.</li>
+      </ul>
+      <p>
+        At the default 62-character set and 64 length, a token carries about 381 bits of entropy — far more than the
+        128-bit baseline. The slider lets you trade length for convenience: 32 characters still give roughly 190 bits.
+      </p>
+
+      <h2>Choosing length and character set</h2>
+      <ul>
+        <li><strong>API keys and secrets</strong> — 32+ characters from letters and numbers; avoid symbols unless the system accepts them.</li>
+        <li><strong>Session tokens</strong> — 32+ characters; treat them as passwords on the server side (hash at rest).</li>
+        <li><strong>Nonces and one-time IDs</strong> — uniqueness matters more than secrecy; 16–24 characters is usually plenty.</li>
+        <li><strong>Tokens shown to humans</strong> — drop ambiguous characters like 0/O and 1/l/I by using a smaller, curated alphabet.</li>
+      </ul>
+
+      <h2>Token versus password versus UUID</h2>
+      <p>
+        A <strong>token</strong> is a high-entropy secret meant for machines. A <strong>password</strong> is meant to be
+        typed by a human, so it trades some entropy for memorability — the Password Generator is the right tool for
+        that. A <strong>UUID</strong> is a standardized 128-bit identifier with a fixed format; use it when you need
+        interoperability rather than arbitrary length or character choice.
+      </p>
+    </ToolGuide>
   </ToolShell>
 
   <script>

@@ -1,6 +1,7 @@
 ---
 import Base from '../../layouts/Base.astro';
 import ToolShell from '../../components/ToolShell.astro';
+import ToolGuide from '../../components/ToolGuide.astro';
 ---
 
 <Base
@@ -56,6 +57,114 @@ import ToolShell from '../../components/ToolShell.astro';
         </div>
       </div>
     </div>
+
+    <ToolGuide
+      updated="2026-12-11"
+      faqs={[
+        {
+          question: 'What are the public and private keys for?',
+          answer:
+            'RSA is asymmetric: the public key encrypts or verifies, and the private key decrypts or signs. This tool generates a pair where the keys are intended for signing and verification (RSASSA-PKCS1-v1_5 with SHA-256). You publish the public key and keep the private key secret.',
+        },
+        {
+          question: 'How many bits should I use?',
+          answer:
+            'Use at least 2048 bits for anything real. 3072 bits is a common step up for longer-lived keys, and 4096 is chosen for multi-year or high-assurance use. Sizes below 2048 are included only for testing and are not secure. Larger keys are much slower to generate — 4096 bits can take a few seconds and 16384 bits much longer.',
+        },
+        {
+          question: 'What format are the keys in?',
+          answer:
+            'PEM. The public key is exported as SubjectPublicKeyInfo (SPKI) with the header -----BEGIN PUBLIC KEY-----, and the private key as PKCS#8 with the header -----BEGIN PRIVATE KEY-----. These are the standard, portable formats that OpenSSL, SSH tooling and most libraries can read.',
+        },
+        {
+          question: 'Are these encryption keys?',
+          answer:
+            'Not directly. The pair is created with the RSASSA-PKCS1-v1_5 algorithm and sign/verify usage, so it is for digital signatures. To encrypt with RSA you would generate a key with RSA-OAEP instead. Most modern systems prefer hybrid encryption: use RSA to wrap a random AES key rather than encrypting data directly.',
+        },
+        {
+          question: 'Is the private key sent anywhere?',
+          answer:
+            'No. Both keys are generated in your browser with the Web Crypto API and displayed locally. Nothing is uploaded. Because the private key cannot be recovered if lost, copy it to a safe place immediately.',
+        },
+      ]}
+      related={[
+        {
+          title: 'AES Encrypt / Decrypt',
+          href: '/encryption/aes/',
+          description: 'Encrypt data with AES; RSA is typically used to protect the AES key.',
+        },
+        {
+          title: 'Hash Generator',
+          href: '/encryption/hash/',
+          description: 'SHA-256 is the hash paired with these RSA keys for signing.',
+        },
+        {
+          title: 'Token Generator',
+          href: '/encryption/token-generator/',
+          description: 'Generate random secrets and passphrases to protect your private key.',
+        },
+        {
+          title: 'Base64 Encode / Decode',
+          href: '/encoding/base64/',
+          description: 'Inspect or re-encode the PEM body of a key.',
+        },
+      ]}
+    >
+      <h2>What an RSA key pair is</h2>
+      <p>
+        RSA is an asymmetric algorithm built around a mathematically linked pair of keys. The <strong>public key</strong>
+        can be shared openly; it is used to verify signatures (or, in other schemes, to encrypt). The
+        <strong>private key</strong> must stay secret; it is used to create signatures (or to decrypt). This tool
+        generates a fresh, random pair entirely in your browser with the Web Crypto API.
+      </p>
+
+      <h2>What this tool generates</h2>
+      <p>
+        The keys are created with <code>RSASSA-PKCS1-v1_5</code> and <code>SHA-256</code>, with the public exponent
+        fixed at 65537 (the standard choice) and the key size set by you. The usage is <code>sign</code> and
+        <code>verify</code>, so the pair is intended for digital signatures rather than directly encrypting bulk data.
+      </p>
+      <p>
+        The public key is exported in <strong>SPKI</strong> format and the private key in <strong>PKCS#8</strong>, both
+        written as PEM text — the familiar <code>-----BEGIN PUBLIC KEY-----</code> blocks that OpenSSL, SSH and most
+        programming libraries understand.
+      </p>
+
+      <h2>Choosing a key size</h2>
+      <ul>
+        <li><strong>2048 bits</strong> — the current minimum for production use; the default here.</li>
+        <li><strong>3072 bits</strong> — a common upgrade for keys that must stay valid for several years.</li>
+        <li><strong>4096 bits</strong> — chosen for high-assurance and long-lived identities; generation is noticeably slower.</li>
+        <li><strong>256–1024 bits</strong> — offered for experimentation and interop testing only; they are not secure.</li>
+      </ul>
+      <p>
+        Key generation cost grows steeply with size. Generating a 4096-bit pair takes seconds in the browser, and
+        16384 bits can take a long time, so pick the smallest size that meets your security lifetime requirement.
+      </p>
+
+      <h2>How to use the pair</h2>
+      <ul>
+        <li>Share the <strong>public key</strong> freely — with services, teammates or in a repository.</li>
+        <li>Keep the <strong>private key</strong> secret, ideally in a key manager or hardware token, never in plaintext on a shared drive.</li>
+        <li>Sign a message with the private key; anyone with the public key can verify it came from you and was not altered.</li>
+      </ul>
+
+      <h2>Limits of these keys</h2>
+      <p>
+        Because the usage is <code>sign</code>/<code>verify</code>, you cannot use these exact key objects to encrypt
+        data directly with RSA-OAEP. For confidentiality, the standard pattern is hybrid encryption: generate a random
+        AES key, encrypt the data with AES, and encrypt only the AES key with RSA. The public exponent is 65537, which
+        is efficient and universally recommended; you do not need to change it.
+      </p>
+
+      <h2>Safety notes</h2>
+      <p>
+        The private key is generated once and cannot be recovered. If you need the same key again later, copy it to a
+        secure location immediately. Treat any private key that has been exposed as compromised and rotate it. And
+        because generation happens locally, this page works offline — useful when you want to create a key without the
+        material ever crossing the network.
+      </p>
+    </ToolGuide>
   </ToolShell>
 
   <script>

@@ -1,6 +1,7 @@
 ---
 import Base from '../../layouts/Base.astro';
 import ToolShell from '../../components/ToolShell.astro';
+import ToolGuide from '../../components/ToolGuide.astro';
 ---
 
 <Base
@@ -39,6 +40,123 @@ import ToolShell from '../../components/ToolShell.astro';
     <p class="mt-4 text-xs text-slate-400">
       Output is Base64 of salt (16 bytes) + IV (12 bytes) + ciphertext. Keep the passphrase safe — it cannot be recovered.
     </p>
+
+    <ToolGuide
+      updated="2026-12-11"
+      faqs={[
+        {
+          question: 'How is the AES key created from my passphrase?',
+          answer:
+            'Your passphrase is not used directly as the key. It is stretched into a 256-bit key with PBKDF2 using SHA-256 and 150,000 iterations. Each iteration hashes the previous result, which deliberately slows down brute-force guessing. A random 16-byte salt is mixed in so that identical passphrases produce different keys.',
+        },
+        {
+          question: 'What is in the Base64 output?',
+          answer:
+            'The payload is salt (16 bytes), followed by the IV (12 bytes), followed by the ciphertext and the GCM authentication tag, all encoded as Base64. The salt and IV are not secret — they are needed to decrypt and are stored alongside the ciphertext. Only the passphrase is secret.',
+        },
+        {
+          question: 'Why does decryption fail instead of showing garbage?',
+          answer:
+            'AES-GCM is authenticated encryption. It produces an authentication tag that is checked during decryption. If the passphrase is wrong or the ciphertext was tampered with, the tag does not verify and the browser throws an error. That is why you get a clear failure message rather than unreadable text.',
+        },
+        {
+          question: 'Can I decrypt this with another tool?',
+          answer:
+            'The format is a custom concatenation of salt + IV + ciphertext, so it is not directly compatible with OpenSSL or other tools out of the box. The scheme is standard (AES-256-GCM with PBKDF2), so any language can reproduce it if you split the first 16 bytes as the salt and the next 12 as the IV.',
+        },
+        {
+          question: 'How strong should my passphrase be?',
+          answer:
+            'The encryption is only as strong as the passphrase. Use a long, random passphrase — a short or common one can be guessed despite PBKDF2. A password manager that generates 16+ random characters is ideal. The passphrase cannot be recovered, so store it somewhere safe.',
+        },
+      ]}
+      related={[
+        {
+          title: 'Symmetric Encryption',
+          href: '/encryption/symmetric/',
+          description: 'AES plus legacy DES, TripleDES, RC4 and Rabbit using CryptoJS.',
+        },
+        {
+          title: 'RSA Key Pair Generator',
+          href: '/encryption/rsa-key-pair/',
+          description: 'Generate public and private keys for signing and asymmetric encryption.',
+        },
+        {
+          title: 'Hash Generator',
+          href: '/encryption/hash/',
+          description: 'Fingerprint the plaintext or verify a keyed HMAC signature.',
+        },
+        {
+          title: 'Token Generator',
+          href: '/encryption/token-generator/',
+          description: 'Create a strong random passphrase or secret to encrypt with.',
+        },
+      ]}
+    >
+      <h2>What this tool does</h2>
+      <p>
+        It encrypts text with <strong>AES-256-GCM</strong> using a passphrase you choose, and decrypts it back with the
+        same passphrase. Everything runs in your browser with the Web Crypto API — the plaintext, passphrase and
+        ciphertext never leave your device.
+      </p>
+
+      <h2>AES and GCM mode</h2>
+      <p>
+        AES (Advanced Encryption Standard) is a symmetric block cipher: the same key encrypts and decrypts. GCM
+        (Galois/Counter Mode) is the mode of operation that turns the block cipher into a stream cipher and adds
+        authentication. Authenticated encryption gives you two guarantees at once: confidentiality (nobody can read the
+        data) and integrity (any change to the ciphertext is detected).
+      </p>
+      <p>
+        This is why a wrong passphrase produces a clean error instead of garbage. The GCM tag fails to verify, so the
+        operation is rejected. Cheaper modes such as CBC without a separate MAC would decrypt to nonsense and leave you
+        guessing whether the password was wrong.
+      </p>
+
+      <h2>From passphrase to key</h2>
+      <p>
+        A passphrase is human-memorable text, not a 256-bit key. The tool derives the key with <strong>PBKDF2</strong>
+        (Password-Based Key Derivation Function 2) using SHA-256 and 150,000 iterations. Iterations are a deliberate
+        slowdown: each one hashes the previous output, so testing a password guess takes real work rather than a single
+        operation. That raises the cost of brute-force attacks.
+      </p>
+      <p>
+        A fresh, random 16-byte salt is generated for every encryption. The salt means the same passphrase produces a
+        different key each time, so two identical messages encrypted with the same passphrase do not look the same.
+      </p>
+
+      <h2>The salt and IV</h2>
+      <p>
+        Two random values are generated when you encrypt:
+      </p>
+      <ul>
+        <li><strong>Salt (16 bytes)</strong> — fed into PBKDF2 so the derived key is unique to this message.</li>
+        <li><strong>IV (12 bytes)</strong> — the initial value for GCM; it must never repeat with the same key.</li>
+      </ul>
+      <p>
+        Neither value is secret. They are written at the start of the output so the decryptor can reproduce the key and
+        IV. Reusing an IV with the same key would be catastrophic for GCM, so a new one is generated every time.
+      </p>
+
+      <h2>Reading the output</h2>
+      <p>
+        The result is Base64 encoding of <code>salt ‖ IV ‖ ciphertext</code> (16 + 12 + N bytes). To decrypt, the tool
+        reverses the process: it decodes the Base64, takes the first 16 bytes as the salt and the next 12 as the IV,
+        derives the key from your passphrase and the salt, then decrypts the remainder.
+      </p>
+
+      <h2>When to use this</h2>
+      <ul>
+        <li>Encrypting a note or secret before pasting it into an untrusted channel such as email or chat.</li>
+        <li>Sharing a single secret with someone who has the same passphrase through a separate channel.</li>
+        <li>Learning how authenticated encryption behaves, including clean failure on the wrong key.</li>
+      </ul>
+      <p>
+        For anything beyond casual sharing, prefer a tool that supports public-key encryption so you never have to
+        transmit the passphrase itself. And remember: if you lose the passphrase, the data is gone — there is no
+        recovery.
+      </p>
+    </ToolGuide>
   </ToolShell>
 </Base>
 

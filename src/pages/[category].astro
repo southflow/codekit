@@ -12,12 +12,78 @@ export function getStaticPaths() {
 }
 
 const { category } = Astro.props;
+
+const intros: Record<string, { heading: string; paragraphs: string[] }> = {
+  encoding: {
+    heading: 'About these encoding tools',
+    paragraphs: [
+      'Encoding changes the representation of data so it can be stored or transmitted where the original format would not survive. A classic example is Base64, which turns binary bytes into ASCII text so they can travel inside JSON, email or a data URL. Encoding is reversible and not secret — anyone can decode it without a key — so it is never a substitute for encryption.',
+      'The four tools here cover the formats you meet most often. Base64 encodes and decodes text with full UTF-8 support. URL encoding (percent-encoding) escapes values that go into a query string or path segment. Hex shows you the exact bytes behind a string, which is handy for debugging. The charset converter moves text between UTF-8 and legacy encodings such as GBK, Big5, Shift_JIS and EUC-KR — the ones that produce mojibake when a system assumes the wrong character set.',
+      'All four run locally in your browser, so nothing you paste is uploaded. That is especially useful when you are encoding tokens, credentials or internal payloads.',
+    ],
+  },
+  encryption: {
+    heading: 'About these encryption tools',
+    paragraphs: [
+      'This category covers the three jobs cryptography usually does for developers: hashing to prove data has not changed, symmetric encryption to keep data secret with a shared password, and asymmetric keys to sign and verify without sharing a secret.',
+      'The hash tools compute MD5, SHA-1, SHA-2, SHA-3, RIPEMD160 and HMAC digests. AES Encrypt / Decrypt uses AES-256-GCM with PBKDF2 key stretching and authenticated output. Symmetric Encryption adds the legacy CryptoJS ciphers (DES, TripleDES, RC4, Rabbit) in an OpenSSL-compatible format. Hill Cipher is a classical matrix cipher for learning how substitution works. RSA Key Pair Generator produces PEM keys for signing. Token Generator creates cryptographically secure random secrets.',
+      'Everything runs locally — the Web Crypto API or CryptoJS in your browser — so plaintext, passphrases and keys never leave your device. A few defaults to remember: use SHA-256 or stronger for new work, use AES-GCM when you need tamper detection, never store passwords as plain hashes, and keep private keys private.',
+    ],
+  },
+  utilities: {
+    heading: 'About these utilities',
+    paragraphs: [
+      'These are the small, frequent helpers that fill a developer\u2019s day: tidying JSON, converting number bases, evaluating a quick math expression, generating a UUID or QR code, converting units, or checking a timestamp. They are the tools you open several times a day and forget about until you need them.',
+      'The collection leans toward browser-local operation. Most of these tools do their work with client-side JavaScript and never send your input to a server, which makes them safe to use with internal or sensitive data — a JSON config, a customer identifier, a private timestamp. The exceptions are tools that inherently need live data, such as currency rates.',
+      'Each tool is focused on one job. If you are not sure where to start, look at what you are holding: messy JSON, a number in the wrong base, a value to format, or a random identifier to create.',
+    ],
+  },
+  color: {
+    heading: 'About these color tools',
+    paragraphs: [
+      'Color on the web is a mix of art and engineering. These tools help with both: picking a color, exploring ready-made palettes, and translating between the hex, RGB and HSL formats that CSS and design tools use.',
+      'You can pick from a grid or an HSV panel, extract colors from an uploaded image, or browse curated sets — web-safe colors, palettes grouped by hue and mood, and traditional British and American color standards with their reference codes. Every swatch shows the hex value (and often RGB) with one-click copy, so you can move a color straight into your stylesheet or design file.',
+      'A practical note: color is not only aesthetics. Contrast ratios, readability and color-blind accessibility all depend on the pairs you choose, so when you pick from a palette, check how text and background work together before committing.',
+    ],
+  },
+  text: {
+    heading: 'About these text tools',
+    paragraphs: [
+      'Developers spend a surprising amount of time shaping text: comparing two versions, counting characters and words, changing case for a code convention, or masking a secret before sharing it. These tools handle those repetitive tasks with precision.',
+      'Text Compare highlights line-by-line and word-level differences in a side-by-side or inline view. Text Statistics gives character, word and line counts plus byte size. Case Converter translates between lowercase, uppercase, camelCase, snake_case and more. Numeronym Generator shortens long words the way i18n stands for internationalization. String Obfuscator masks the middle of a token, IBAN or secret while keeping the ends recognizable.',
+      'Like the rest of the site, these run locally in your browser, so you can paste private text without it leaving your device.',
+    ],
+  },
+  development: {
+    heading: 'About these reference sheets',
+    paragraphs: [
+      'When you switch between databases or programming languages, the exact syntax is easy to forget. These cheat sheets collect the common operations side by side so you can look up the precise command for the system you are using right now.',
+      'The Database Cheat Sheet covers selecting, sorting, modifying and indexing across six mainstream databases, with copy-ready examples. The Programming Language Cheat Sheet compares variables, control flow, memory, threads, coroutines and pointers across ten languages.',
+      'These are references, not tutorials — they assume you already know the concept and just need the precise spelling. Keep the page open while you work, or copy a starting template and adapt it to your schema or idiom. Because the examples sit next to each other, they also make it easy to translate a pattern you know from one system into the equivalent for another — turning a MySQL query into a PostgreSQL one, or a Python loop into its Go counterpart.',
+    ],
+  },
+};
+
+const intro = intros[category.id];
 ---
 
 <Base title={category.name} description={category.tagline}>
   <div class="mx-auto max-w-3xl px-6 py-10">
     <h1 class="text-3xl font-bold tracking-tight">{category.name}</h1>
     <p class="mt-2 text-slate-600">{category.tagline}</p>
+
+    {
+      intro && (
+        <div class="mt-6 border-t border-slate-200 pt-6">
+          <h2 class="text-lg font-semibold tracking-tight text-slate-900">{intro.heading}</h2>
+          <div class="mt-3 space-y-3 text-sm leading-7 text-slate-600">
+            {intro.paragraphs.map((paragraph) => (
+              <p>{paragraph}</p>
+            ))}
+          </div>
+        </div>
+      )
+    }
 
     <ul class="mt-8 divide-y divide-slate-200 border-y border-slate-200">
       {
