@@ -24,6 +24,8 @@ export const HASH_ALGOS: HashAlgo[] = [
   'SHA256',
   'SHA384',
   'SHA512',
+  'SHA3',
+  'RIPEMD160',
 ];
 
 export const HASH_TEXT_ALGOS: HashAlgo[] = [

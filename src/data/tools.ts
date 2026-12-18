@@ -58,19 +58,9 @@ export const categories: CategoryMeta[] = [
     tagline: 'Hashes and symmetric encryption that never leave your browser.',
     tools: [
       {
-        slug: 'hash-text',
-        name: 'Hash Text',
-        description: 'Hash text with MD5, SHA-1, SHA-2, SHA3 or RIPEMD160, directly in your browser.',
-      },
-      {
         slug: 'hash',
         name: 'Hash Generator',
-        description: 'Generate MD5, SHA-1, SHA-2 and HMAC digests in one place.',
-      },
-      {
-        slug: 'sha256',
-        name: 'SHA-256 Hash',
-        description: 'Generate a SHA-256 digest using the Web Crypto API.',
+        description: 'Generate MD5, SHA-1, SHA-2, SHA-3, RIPEMD160 and HMAC digests in one place.',
       },
       {
         slug: 'aes',

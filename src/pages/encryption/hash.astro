@@ -7,11 +7,11 @@ import { HASH_ALGOS, HMAC_ALGOS } from '../../scripts/hash';
 
 <Base
   title="Hash Generator"
-  description="Generate MD5, SHA-1, SHA-224/256/384/512 and HMAC digests of any text, all in your browser."
+  description="Generate MD5, SHA-1, SHA-224/256/384/512, SHA-3, RIPEMD160 and HMAC digests of any text, all in your browser."
 >
   <ToolShell
     title="Hash Generator"
-    description="Compute MD5, SHA-1, SHA-2 and HMAC digests of any text. Pick an algorithm and the hash updates as you type — nothing is sent to a server."
+    description="Compute MD5, SHA-1, SHA-2, SHA-3, RIPEMD160 and HMAC digests of any text. Pick an algorithm and the hash updates as you type — nothing is sent to a server."
     category="encryption"
     categoryName="Encryption"
   >
@@ -74,7 +74,7 @@ import { HASH_ALGOS, HMAC_ALGOS } from '../../scripts/hash';
         {
           question: 'Which algorithm should I pick?',
           answer:
-            'For new work, SHA-256 is the safe default and SHA-512 is a reasonable upgrade on 64-bit systems. MD5 and SHA-1 are broken for collision resistance and should only be used for non-security checksums or to match legacy systems. RIPEMD160 and SHA-3 are available on the Hash Text page if you need them.',
+            'For new work, SHA-256 is the safe default and SHA-512 is a reasonable upgrade on 64-bit systems. MD5 and SHA-1 are broken for collision resistance and should only be used for non-security checksums or to match legacy systems. SHA-3 and RIPEMD160 are also available here when you need them.',
         },
         {
           question: 'Why are MD5 and SHA-1 considered broken?',
@@ -93,16 +93,6 @@ import { HASH_ALGOS, HMAC_ALGOS } from '../../scripts/hash';
         },
       ]}
       related={[
-        {
-          title: 'SHA-256 Hash',
-          href: '/encryption/sha256/',
-          description: 'A focused SHA-256 tool powered by the Web Crypto API.',
-        },
-        {
-          title: 'Hash Text',
-          href: '/encryption/hash-text/',
-          description: 'Adds SHA-3 and RIPEMD160 to the same set of algorithms.',
-        },
         {
           title: 'AES Encrypt / Decrypt',
           href: '/encryption/aes/',
