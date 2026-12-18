@@ -16,10 +16,14 @@ const shanghaiExample = '2023-11-15 06:13:20';
     category="utilities"
     categoryName="Utilities"
   >
-    <div class="rounded-xl border border-slate-200 bg-white px-5 py-4">
-      <div class="flex flex-wrap items-center justify-center gap-2 border-b border-slate-100 pb-4 text-sm">
-        <label for="timezone" class="text-slate-600">Time zone</label>
-        <select id="timezone" class="input-inline w-64" autocomplete="off">
+    <div class="space-y-5">
+      <section class="rounded-xl border border-slate-200 bg-white p-5">
+        <div class="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+          <div>
+            <h2 class="text-sm font-semibold text-slate-900">Time zone</h2>
+            <p class="mt-1 text-xs text-slate-500">Date and time conversions use this zone.</p>
+          </div>
+          <select id="timezone" class="input-inline w-64" autocomplete="off">
           <option value="Europe/London" selected>Europe/London (UK)</option>
           <option value="local">Local time zone</option>
           <optgroup label="UTC">
@@ -51,97 +55,105 @@ const shanghaiExample = '2023-11-15 06:13:20';
             <option value="Australia/Sydney">Australia/Sydney</option>
             <option value="Pacific/Auckland">Pacific/Auckland</option>
           </optgroup>
-        </select>
-        <span id="zone-offset" class="font-mono text-xs text-slate-400">—</span>
-      </div>
-
-      <div class="flex flex-wrap items-center justify-center gap-2 pt-4 text-sm">
-        <span class="text-slate-600">Current Unix timestamp is</span>
-        <span id="live-unix" class="font-mono text-lg font-semibold tabular-nums text-slate-900">—</span>
-        <span id="live-zone-time" class="font-mono text-xs tabular-nums text-slate-400"></span>
-        <div class="flex gap-2">
-          <button id="live-start" type="button" class="btn-xs">Start</button>
-          <button id="live-stop" type="button" class="btn-xs">Stop</button>
-          <button id="live-refresh" type="button" class="btn-xs">Refresh</button>
+          </select>
+          <span id="zone-offset" class="font-mono text-xs text-slate-500">—</span>
         </div>
-      </div>
 
-      <div class="mt-2 border-t border-slate-100">
-        <div class="form-row">
-          <label class="form-label" for="ts-input">Unix timestamp</label>
-          <div class="flex w-full flex-wrap items-center gap-2">
-            <input id="ts-input" type="text" inputmode="numeric" class="input-inline w-44" placeholder="1700000000" />
-            <select id="ts-unit" class="input-inline w-32">
-              <option value="seconds">seconds</option>
-              <option value="milliseconds">milliseconds</option>
-            </select>
-            <button id="ts-convert" type="button" class="btn">Convert</button>
-            <input id="ts-result" type="text" readonly class="input-result w-56" />
+        <div class="mt-5 flex flex-col gap-4 border-t border-slate-100 pt-4 sm:flex-row sm:items-center sm:justify-between">
+          <div class="min-w-0">
+            <p class="text-xs text-slate-500">Current Unix timestamp</p>
+            <p id="live-unix" class="mt-1 break-all font-mono text-xl font-semibold tabular-nums text-slate-900">—</p>
+            <p id="live-zone-time" class="mt-1 font-mono text-xs tabular-nums text-slate-500"></p>
+          </div>
+          <div class="flex gap-2">
+            <button id="live-start" type="button" class="btn-xs">Start</button>
+            <button id="live-stop" type="button" class="btn-xs">Stop</button>
+            <button id="live-refresh" type="button" class="btn-xs">Refresh</button>
           </div>
         </div>
+      </section>
 
-        <div class="form-row">
-          <label class="form-label" for="date-input">Date &amp; time</label>
-          <div class="flex w-full flex-wrap items-center gap-2">
-            <input id="date-input" type="text" class="input-inline w-56" placeholder="2026-11-29 10:00:00" />
-            <button id="date-convert" type="button" class="btn">Convert</button>
-            <input id="date-result" type="text" readonly class="input-result w-44" />
-            <select id="date-unit" class="input-inline w-32">
-              <option value="seconds">seconds</option>
-              <option value="milliseconds">milliseconds</option>
-            </select>
+      <div class="grid gap-5 lg:grid-cols-2">
+        <section class="rounded-xl border border-slate-200 bg-white p-5">
+          <h2 class="text-base font-semibold text-slate-900">Timestamp to date</h2>
+          <p class="mt-1 text-sm text-slate-500">Convert a Unix timestamp to the selected time zone.</p>
+          <div class="mt-5 grid gap-3 sm:grid-cols-[minmax(0,1fr)_auto]">
+            <label class="block min-w-0">
+              <span class="mb-1 block text-sm text-slate-600">Unix timestamp</span>
+              <input id="ts-input" type="text" inputmode="numeric" class="input-inline w-full" placeholder="1700000000" />
+            </label>
+            <label class="block sm:w-36">
+              <span class="mb-1 block text-sm text-slate-600">Unit</span>
+              <select id="ts-unit" class="input-inline w-full">
+                <option value="seconds">Seconds</option>
+                <option value="milliseconds">Milliseconds</option>
+              </select>
+            </label>
+            <button id="ts-convert" type="button" class="btn sm:col-span-2 sm:justify-self-start">Convert</button>
           </div>
-        </div>
 
-        <div class="form-row">
-          <span class="form-label">Date parts</span>
-          <div class="flex w-full flex-wrap items-center gap-2">
-            <input id="p-year" type="text" inputmode="numeric" class="input-inline w-20" />
-            <span class="text-xs text-slate-500">Y</span>
-            <input id="p-month" type="text" inputmode="numeric" class="input-inline w-14" />
-            <span class="text-xs text-slate-500">M</span>
-            <input id="p-day" type="text" inputmode="numeric" class="input-inline w-14" />
-            <span class="text-xs text-slate-500">D</span>
-            <input id="p-hour" type="text" inputmode="numeric" class="input-inline w-14" />
-            <span class="text-xs text-slate-500">h</span>
-            <input id="p-minute" type="text" inputmode="numeric" class="input-inline w-14" />
-            <span class="text-xs text-slate-500">m</span>
-            <input id="p-second" type="text" inputmode="numeric" class="input-inline w-14" />
-            <span class="text-xs text-slate-500">s</span>
-            <button id="parts-convert" type="button" class="btn">Convert</button>
-            <input id="parts-result" type="text" readonly class="input-result w-44" />
-            <select id="parts-unit" class="input-inline w-32">
-              <option value="seconds">seconds</option>
-              <option value="milliseconds">milliseconds</option>
-            </select>
+          <label class="mt-5 block">
+            <span class="mb-1 block text-sm text-slate-600">Date and time</span>
+            <input id="ts-result" type="text" readonly class="input-result w-full" aria-label="Converted date and time" />
+          </label>
+        </section>
+
+        <section class="rounded-xl border border-slate-200 bg-white p-5">
+          <h2 class="text-base font-semibold text-slate-900">Date to timestamp</h2>
+          <p class="mt-1 text-sm text-slate-500">Enter a date and time in the selected zone.</p>
+          <div class="mt-5 grid gap-3 sm:grid-cols-[minmax(0,1fr)_auto]">
+            <label class="block min-w-0">
+              <span class="mb-1 block text-sm text-slate-600">Date and time</span>
+              <input id="date-input" type="text" class="input-inline w-full" placeholder="2026-11-29 10:00:00" />
+            </label>
+            <label class="block sm:w-36">
+              <span class="mb-1 block text-sm text-slate-600">Unit</span>
+              <select id="date-unit" class="input-inline w-full">
+                <option value="seconds">Seconds</option>
+                <option value="milliseconds">Milliseconds</option>
+              </select>
+            </label>
+            <button id="date-convert" type="button" class="btn sm:col-span-2 sm:justify-self-start">Convert</button>
           </div>
-        </div>
+
+          <div class="mt-5 border-t border-slate-100 pt-4">
+            <h3 class="text-sm font-medium text-slate-800">Or enter date parts</h3>
+            <div class="mt-3 grid grid-cols-3 gap-3 sm:grid-cols-6">
+              <label><span class="mb-1 block text-sm text-slate-600">Year</span><input id="p-year" type="text" inputmode="numeric" class="input-inline w-full" /></label>
+              <label><span class="mb-1 block text-sm text-slate-600">Month</span><input id="p-month" type="text" inputmode="numeric" class="input-inline w-full" /></label>
+              <label><span class="mb-1 block text-sm text-slate-600">Day</span><input id="p-day" type="text" inputmode="numeric" class="input-inline w-full" /></label>
+              <label><span class="mb-1 block text-sm text-slate-600">Hour</span><input id="p-hour" type="text" inputmode="numeric" class="input-inline w-full" /></label>
+              <label><span class="mb-1 block text-sm text-slate-600">Minute</span><input id="p-minute" type="text" inputmode="numeric" class="input-inline w-full" /></label>
+              <label><span class="mb-1 block text-sm text-slate-600">Second</span><input id="p-second" type="text" inputmode="numeric" class="input-inline w-full" /></label>
+            </div>
+            <div class="mt-3 flex flex-wrap items-center gap-3">
+              <button id="parts-convert" type="button" class="btn">Convert parts</button>
+              <select id="parts-unit" class="input-inline w-36" aria-label="Date parts timestamp unit">
+                <option value="seconds">Seconds</option>
+                <option value="milliseconds">Milliseconds</option>
+              </select>
+              <input id="parts-result" type="text" readonly class="input-result min-w-0 flex-1" aria-label="Timestamp from date parts" />
+            </div>
+          </div>
+          <label class="mt-5 block border-t border-slate-100 pt-4">
+            <span class="mb-1 block text-sm text-slate-600">Unix timestamp</span>
+            <input id="date-result" type="text" readonly class="input-result w-full" aria-label="Converted Unix timestamp" />
+          </label>
+        </section>
       </div>
 
-      <div class="mt-4 space-y-2 border-t border-slate-100 pt-4">
-        <div class="flex flex-wrap items-baseline justify-between gap-x-4 text-sm">
-          <span class="text-slate-500">ISO 8601</span>
-          <code id="fmt-iso8601" class="font-mono text-slate-900">—</code>
+      <section class="rounded-xl border border-slate-200 bg-white p-5">
+        <h2 class="text-sm font-semibold text-slate-900">Current time formats</h2>
+        <div class="mt-3 grid gap-x-8 gap-y-3 sm:grid-cols-2">
+          <div class="min-w-0"><span class="text-xs text-slate-500">ISO 8601</span><code id="fmt-iso8601" class="mt-1 block break-all font-mono text-sm text-slate-900">—</code></div>
+          <div class="min-w-0"><span class="text-xs text-slate-500">ISO 9075</span><code id="fmt-iso9075" class="mt-1 block break-all font-mono text-sm text-slate-900">—</code></div>
+          <div class="min-w-0"><span class="text-xs text-slate-500">RFC 3339</span><code id="fmt-rfc3339" class="mt-1 block break-all font-mono text-sm text-slate-900">—</code></div>
+          <div class="min-w-0"><span class="text-xs text-slate-500">RFC 7231</span><code id="fmt-rfc7231" class="mt-1 block break-all font-mono text-sm text-slate-900">—</code></div>
+          <div class="min-w-0"><span class="text-xs text-slate-500">UTC format</span><code id="fmt-utc" class="mt-1 block break-all font-mono text-sm text-slate-900">—</code></div>
         </div>
-        <div class="flex flex-wrap items-baseline justify-between gap-x-4 text-sm">
-          <span class="text-slate-500">ISO 9075</span>
-          <code id="fmt-iso9075" class="font-mono text-slate-900">—</code>
-        </div>
-        <div class="flex flex-wrap items-baseline justify-between gap-x-4 text-sm">
-          <span class="text-slate-500">RFC 3339</span>
-          <code id="fmt-rfc3339" class="font-mono text-slate-900">—</code>
-        </div>
-        <div class="flex flex-wrap items-baseline justify-between gap-x-4 text-sm">
-          <span class="text-slate-500">RFC 7231</span>
-          <code id="fmt-rfc7231" class="font-mono text-slate-900">—</code>
-        </div>
-        <div class="flex flex-wrap items-baseline justify-between gap-x-4 text-sm">
-          <span class="text-slate-500">UTC format</span>
-          <code id="fmt-utc" class="font-mono text-slate-900">—</code>
-        </div>
-      </div>
+      </section>
 
-      <p class="mt-4 text-xs text-slate-400">
+      <p class="px-1 text-xs text-slate-500">
         Dates are read and written in the selected time zone. All conversions run locally in your browser.
       </p>
     </div>
