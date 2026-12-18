@@ -105,6 +105,11 @@ export const categories: CategoryMeta[] = [
     tagline: 'Everyday helpers for developers.',
     tools: [
       {
+        slug: 'timestamp',
+        name: 'Timestamp Converter',
+        description: 'Convert Unix timestamps to dates in any time zone and back.',
+      },
+      {
         slug: 'json-formatter',
         name: 'JSON Formatter',
         description: 'Pretty-print, minify and validate JSON with instant syntax errors and line/column numbers.',
@@ -133,11 +138,6 @@ export const categories: CategoryMeta[] = [
         slug: 'bitwise',
         name: 'Bitwise Calculator (AND / OR / XOR / NOT)',
         description: 'Apply AND, OR, XOR, NOT and shifts to integers, with decimal, signed, hex and binary results.',
-      },
-      {
-        slug: 'timestamp',
-        name: 'Timestamp Converter',
-        description: 'Convert Unix timestamps to dates in any time zone and back.',
       },
       {
         slug: 'uuid',
