@@ -226,7 +226,7 @@ export const categories: CategoryMeta[] = [
         name: 'Calendar',
         description:
           'Step through months and years with UK, US or China holidays, Chinese lunar dates and a traditional daily almanac.',
-        href: '/calendar/',
+        href: '/calendar/#calendar-tool',
       },
       {
         slug: 'stopwatch',
