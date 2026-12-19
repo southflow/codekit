@@ -161,8 +161,8 @@ export const categories: CategoryMeta[] = [
       },
       {
         slug: 'stopwatch',
-        name: 'Stopwatch',
-        description: 'Monitor the duration of things with millisecond precision.',
+        name: 'Timer & Stopwatch',
+        description: 'Run a stopwatch, set a countdown timer or count down to a future date with an alert.',
       },
       {
         slug: 'temperature-converter',
