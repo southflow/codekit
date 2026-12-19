@@ -93,6 +93,7 @@ import ToolShell from '../../components/ToolShell.astro';
     let countdownRunning = false;
     let targetTimestamp = 0;
     let targetRunning = false;
+    const targetStorageKey = 'codekit:timer-stopwatch:target-date';
 
     const pad = (value: number) => String(value).padStart(2, '0');
     const formatCountdown = (milliseconds: number) => {
@@ -258,6 +259,7 @@ import ToolShell from '../../components/ToolShell.astro';
       targetTimestamp = 0;
       targetStart.textContent = 'Start';
       targetDisplay.textContent = '00:00:00';
+      localStorage.removeItem(targetStorageKey);
       setStatus('');
     };
 
@@ -274,10 +276,19 @@ import ToolShell from '../../components/ToolShell.astro';
     targetStart.addEventListener('click', startTarget);
     document.getElementById('target-reset')?.addEventListener('click', resetTarget);
     document.getElementById('alarm-close')?.addEventListener('click', () => alarm.close());
+    targetInput.addEventListener('input', () => {
+      if (targetInput.value) localStorage.setItem(targetStorageKey, targetInput.value);
+    });
 
-    const defaultTarget = new Date(Date.now() + 86400000);
-    defaultTarget.setSeconds(0, 0);
-    targetInput.value = defaultTarget.toISOString().slice(0, 16);
+    const savedTarget = localStorage.getItem(targetStorageKey);
+    if (savedTarget && !Number.isNaN(new Date(savedTarget).getTime())) {
+      targetInput.value = savedTarget;
+    } else {
+      const defaultTarget = new Date(Date.now() + 86400000);
+      defaultTarget.setSeconds(0, 0);
+      targetInput.value = defaultTarget.toISOString().slice(0, 16);
+      localStorage.setItem(targetStorageKey, targetInput.value);
+    }
     render();
     window.setInterval(render, 100);
   </script>
