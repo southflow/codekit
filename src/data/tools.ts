@@ -13,6 +13,7 @@ export interface ToolMeta {
   slug: string;
   name: string;
   description: string;
+  href?: string;
 }
 
 export interface CategoryMeta {
@@ -95,11 +96,6 @@ export const categories: CategoryMeta[] = [
     tagline: 'Everyday helpers for developers.',
     tools: [
       {
-        slug: 'timestamp',
-        name: 'Timestamp Converter',
-        description: 'Convert Unix timestamps to dates in any time zone and back.',
-      },
-      {
         slug: 'json-formatter',
         name: 'JSON Formatter',
         description: 'Pretty-print, minify and validate JSON with instant syntax errors and line/column numbers.',
@@ -160,11 +156,6 @@ export const categories: CategoryMeta[] = [
         description: 'Copy and paste emojis and get their unicode and code points values.',
       },
       {
-        slug: 'stopwatch',
-        name: 'Timer & Stopwatch',
-        description: 'Run a stopwatch, set a countdown timer or count down to a future date with an alert.',
-      },
-      {
         slug: 'temperature-converter',
         name: 'Temperature Converter',
         description: 'Convert between Kelvin, Celsius, Fahrenheit, Rankine, Delisle, Newton, Réaumur and Rømer.',
@@ -220,15 +211,28 @@ export const categories: CategoryMeta[] = [
   },
   {
     id: 'calendar',
-    name: 'Calendar',
-    tagline: 'Browse months with week rows and UK, US or Chinese public holidays.',
+    name: 'Time',
+    tagline: 'Convert timestamps, browse calendars and count down to important moments.',
     href: '/calendar/',
     tools: [
+      {
+        slug: 'timestamp',
+        name: 'Timestamp Converter',
+        description: 'Convert Unix timestamps to dates in any time zone and back.',
+        href: '/utilities/timestamp/',
+      },
       {
         slug: 'calendar',
         name: 'Calendar',
         description:
           'Step through months and years with UK, US or China holidays, Chinese lunar dates and a traditional daily almanac.',
+        href: '/calendar/',
+      },
+      {
+        slug: 'stopwatch',
+        name: 'Timer & Stopwatch',
+        description: 'Run a stopwatch, set a countdown timer or count down to a future date with an alert.',
+        href: '/utilities/stopwatch/',
       },
     ],
   },
