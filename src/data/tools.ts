@@ -253,7 +253,7 @@ export const categories: CategoryMeta[] = [
       {
         slug: 'diff',
         name: 'Text Compare',
-        description: 'Compare two texts line by line with word-level highlighting in a side-by-side or inline view.',
+        description: 'Compare text online with line and word diffs. Ignore case or whitespace, view changes side by side or inline, and download a unified .diff file.',
       },
       {
         slug: 'text-statistics',
