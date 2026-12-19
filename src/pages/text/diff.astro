@@ -88,6 +88,7 @@ import ToolGuide from '../../components/ToolGuide.astro';
         <div class="flex gap-2">
           <button type="button" data-mode="side" class="btn">Side by side</button>
           <button type="button" data-mode="inline" class="btn-ghost">Inline</button>
+          <button id="copy-diff" type="button" class="btn-ghost">Copy diff</button>
           <button id="save-diff" type="button" class="btn-ghost">Save .diff</button>
         </div>
       </div>
@@ -237,6 +238,7 @@ import ToolGuide from '../../components/ToolGuide.astro';
   const newFileStatus = document.getElementById('new-file-status') as HTMLElement;
   const swapButton = document.getElementById('swap') as HTMLButtonElement;
   const clearButton = document.getElementById('clear') as HTMLButtonElement;
+  const copyDiffButton = document.getElementById('copy-diff') as HTMLButtonElement;
   const saveDiffButton = document.getElementById('save-diff') as HTMLButtonElement;
   const ignoreCaseInput = document.getElementById('ignore-case') as HTMLInputElement;
   const ignoreWhitespaceInput = document.getElementById('ignore-whitespace') as HTMLInputElement;
@@ -482,6 +484,24 @@ import ToolGuide from '../../components/ToolGuide.astro';
     link.download = `text-diff-${timestamp}.diff`;
     link.click();
     window.setTimeout(() => URL.revokeObjectURL(downloadUrl), 0);
+  });
+
+  copyDiffButton.addEventListener('click', async () => {
+    const patch = createTwoFilesPatch('original', 'changed', oldInput.value, newInput.value);
+    const originalLabel = copyDiffButton.textContent ?? 'Copy diff';
+
+    try {
+      await navigator.clipboard.writeText(patch);
+      copyDiffButton.textContent = 'Copied';
+      window.setTimeout(() => {
+        copyDiffButton.textContent = originalLabel;
+      }, 1500);
+    } catch {
+      copyDiffButton.textContent = 'Copy failed';
+      window.setTimeout(() => {
+        copyDiffButton.textContent = originalLabel;
+      }, 1500);
+    }
   });
 
   modeButtons.forEach((button) => {
