@@ -5,9 +5,10 @@ interface Props {
   category: string;
   categoryName: string;
   wide?: boolean;
+  extraWide?: boolean;
 }
 
-const { title, description, category, categoryName, wide = false } = Astro.props;
+const { title, description, category, categoryName, wide = false, extraWide = false } = Astro.props;
 
 const breadcrumbSchema = {
   '@context': 'https://schema.org',
@@ -27,7 +28,7 @@ const breadcrumbSchema = {
 
 <script type="application/ld+json" set:html={JSON.stringify(breadcrumbSchema)} />
 
-<div class={`mx-auto ${wide ? 'max-w-6xl' : 'max-w-3xl'} px-6 py-10`}>
+<div class={`mx-auto ${extraWide ? 'max-w-7xl' : wide ? 'max-w-6xl' : 'max-w-3xl'} px-6 py-10`}>
   <nav class="flex items-center gap-2 text-sm text-slate-500">
     <a href="/" class="hover:text-slate-900">Home</a>
     <span>/</span>

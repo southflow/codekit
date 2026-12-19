@@ -1,4 +1,4 @@
-import { diffArrays, diffWordsWithSpace } from 'diff';
+import { diffArrays, diffWords, diffWordsWithSpace } from 'diff';
 
 export type SegmentType = 'same' | 'add' | 'del';
 
@@ -30,12 +30,19 @@ export interface DiffResult {
   stats: DiffStats;
 }
 
+export interface DiffOptions {
+  ignoreCase?: boolean;
+  ignoreWhitespace?: boolean;
+}
+
 const toLines = (text: string): string[] =>
   text === '' ? [] : text.replace(/\r\n?/g, '\n').split('\n');
 
 /** Word-level segments for a replaced line, split for the left and right columns. */
-const splitLine = (oldLine: string, newLine: string) => {
-  const parts = diffWordsWithSpace(oldLine, newLine);
+const splitLine = (oldLine: string, newLine: string, options: DiffOptions) => {
+  const parts = options.ignoreWhitespace
+    ? diffWords(oldLine, newLine, { ignoreCase: options.ignoreCase })
+    : diffWordsWithSpace(oldLine, newLine, { ignoreCase: options.ignoreCase });
   const left: DiffSegment[] = [];
   const right: DiffSegment[] = [];
 
@@ -55,10 +62,18 @@ const splitLine = (oldLine: string, newLine: string) => {
  * Compare two texts line by line. Removed and added blocks are paired up, and
  * paired lines get a word-level diff so only the changed words are emphasised.
  */
-export function computeDiff(oldText: string, newText: string): DiffResult {
+export function computeDiff(oldText: string, newText: string, options: DiffOptions = {}): DiffResult {
   const oldLines = toLines(oldText);
   const newLines = toLines(newText);
-  const parts = diffArrays(oldLines, newLines);
+  const normalizeLine = (line: string) => {
+    let normalized = line;
+    if (options.ignoreWhitespace) normalized = normalized.replace(/\s/g, '');
+    if (options.ignoreCase) normalized = normalized.toLowerCase();
+    return normalized;
+  };
+  const parts = diffArrays(oldLines, newLines, {
+    comparator: (oldLine, newLine) => normalizeLine(oldLine) === normalizeLine(newLine),
+  });
 
   const rows: DiffRow[] = [];
   let oldNo = 1;
@@ -70,7 +85,7 @@ export function computeDiff(oldText: string, newText: string): DiffResult {
     const pairs = Math.min(removed.length, added.length);
 
     for (let i = 0; i < pairs; i += 1) {
-      const { left, right } = splitLine(removed[i], added[i]);
+      const { left, right } = splitLine(removed[i], added[i], options);
       rows.push({
         kind: 'change',
         left: { lineNo: oldNo, segments: left },
@@ -109,11 +124,11 @@ export function computeDiff(oldText: string, newText: string): DiffResult {
       added.push(...part.value);
     } else {
       flush();
-      for (const line of part.value) {
+      for (let i = 0; i < part.value.length; i += 1) {
         rows.push({
           kind: 'same',
-          left: { lineNo: oldNo, segments: [{ value: line, type: 'same' }] },
-          right: { lineNo: newNo, segments: [{ value: line, type: 'same' }] },
+          left: { lineNo: oldNo, segments: [{ value: oldLines[oldNo - 1], type: 'same' }] },
+          right: { lineNo: newNo, segments: [{ value: newLines[newNo - 1], type: 'same' }] },
         });
         oldNo += 1;
         newNo += 1;
