@@ -1,6 +1,14 @@
 ---
 import Base from '../layouts/Base.astro';
 import { categories } from '../data/tools';
+
+const featuredToolStyles: Record<string, string> = {
+  'encoding/base64': 'border-indigo-200 bg-indigo-50/70 text-indigo-900 hover:border-indigo-300 hover:text-indigo-950',
+  'utilities/timestamp': 'border-amber-200 bg-amber-50/80 text-amber-900 hover:border-amber-300 hover:text-amber-950',
+  'color/hsv-picker': 'border-violet-200 bg-violet-50/80 text-violet-900 hover:border-violet-300 hover:text-violet-950',
+  'text/diff': 'border-emerald-200 bg-emerald-50/80 text-emerald-900 hover:border-emerald-300 hover:text-emerald-950',
+  'geo/ip-lookup': 'border-sky-200 bg-sky-50/80 text-sky-900 hover:border-sky-300 hover:text-sky-950',
+};
 ---
 
 <Base
@@ -33,7 +41,12 @@ import { categories } from '../data/tools';
             {category.tools.map((tool) => (
               <a
                 href={category.href ?? `/${category.id}/${tool.slug}/`}
-                class="border-b border-transparent py-1.5 text-sm text-slate-700 transition hover:border-slate-300 hover:text-slate-900"
+                class:list={[
+                  'border-b py-1.5 text-sm transition',
+                  featuredToolStyles[`${category.id}/${tool.slug}`] ??
+                    'border-transparent text-slate-700 hover:border-slate-300 hover:text-slate-900',
+                  featuredToolStyles[`${category.id}/${tool.slug}`] && 'rounded-md px-2',
+                ]}
               >
                 {tool.name}
               </a>
