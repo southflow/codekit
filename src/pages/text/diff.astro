@@ -68,6 +68,7 @@ import ToolGuide from '../../components/ToolGuide.astro';
         <div class="flex gap-2">
           <button type="button" data-mode="side" class="btn">Side by side</button>
           <button type="button" data-mode="inline" class="btn-ghost">Inline</button>
+          <button id="save-diff" type="button" class="btn-ghost">Save .diff</button>
         </div>
       </div>
       <div id="diff" class="mt-3 overflow-hidden rounded-lg border border-slate-200 bg-white"></div>
@@ -200,12 +201,14 @@ import ToolGuide from '../../components/ToolGuide.astro';
 </Base>
 
 <script>
+  import { createTwoFilesPatch } from 'diff';
   import { computeDiff, type DiffRow, type DiffSide } from '../../scripts/text-diff';
 
   const oldInput = document.getElementById('old') as HTMLTextAreaElement;
   const newInput = document.getElementById('new') as HTMLTextAreaElement;
   const swapButton = document.getElementById('swap') as HTMLButtonElement;
   const clearButton = document.getElementById('clear') as HTMLButtonElement;
+  const saveDiffButton = document.getElementById('save-diff') as HTMLButtonElement;
   const ignoreCaseInput = document.getElementById('ignore-case') as HTMLInputElement;
   const ignoreWhitespaceInput = document.getElementById('ignore-whitespace') as HTMLInputElement;
   const summary = document.getElementById('summary') as HTMLElement;
@@ -405,6 +408,19 @@ import ToolGuide from '../../components/ToolGuide.astro';
     newInput.value = '';
     compare();
     oldInput.focus();
+  });
+
+  saveDiffButton.addEventListener('click', () => {
+    const patch = createTwoFilesPatch('original', 'changed', oldInput.value, newInput.value);
+    const blob = new Blob([patch], { type: 'text/x-diff;charset=utf-8' });
+    const downloadUrl = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    const timestamp = new Date().toISOString().replace(/[-:]/g, '').replace(/\.\d{3}Z$/, 'Z');
+
+    link.href = downloadUrl;
+    link.download = `text-diff-${timestamp}.diff`;
+    link.click();
+    window.setTimeout(() => URL.revokeObjectURL(downloadUrl), 0);
   });
 
   modeButtons.forEach((button) => {
