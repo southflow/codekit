@@ -19,6 +19,16 @@ import ToolGuide from '../../components/ToolGuide.astro';
     <div class="grid gap-3 md:grid-cols-2">
       <div>
         <label for="old" class="label">Original text</label>
+        <input
+          id="old-file"
+          type="file"
+          accept=".pdf,.doc,.docx,.xls,.xlsx,.csv"
+          aria-label="Upload original file"
+          class="mb-2 block w-full text-xs text-slate-600 file:mr-3 file:rounded-lg file:border file:border-slate-300 file:bg-white file:px-3 file:py-2 file:text-sm file:font-medium file:text-slate-700"
+        />
+        <p id="old-file-status" class="mb-2 min-h-4 text-xs text-slate-500" role="status" aria-live="polite">
+          PDF, DOC, DOCX, XLS, XLSX, or CSV · up to 10 MiB
+        </p>
         <textarea
           id="old"
           class="field h-[45vh] min-h-[300px] md:h-[60vh]"
@@ -27,6 +37,16 @@ import ToolGuide from '../../components/ToolGuide.astro';
       </div>
       <div>
         <label for="new" class="label">Changed text</label>
+        <input
+          id="new-file"
+          type="file"
+          accept=".pdf,.doc,.docx,.xls,.xlsx,.csv"
+          aria-label="Upload changed file"
+          class="mb-2 block w-full text-xs text-slate-600 file:mr-3 file:rounded-lg file:border file:border-slate-300 file:bg-white file:px-3 file:py-2 file:text-sm file:font-medium file:text-slate-700"
+        />
+        <p id="new-file-status" class="mb-2 min-h-4 text-xs text-slate-500" role="status" aria-live="polite">
+          PDF, DOC, DOCX, XLS, XLSX, or CSV · up to 10 MiB
+        </p>
         <textarea
           id="new"
           class="field h-[45vh] min-h-[300px] md:h-[60vh]"
@@ -75,7 +95,7 @@ import ToolGuide from '../../components/ToolGuide.astro';
     </section>
 
     <p class="mt-6 text-xs text-slate-400">
-      Everything runs in your browser — your text is never uploaded. Red lines were removed, green lines were added,
+      Everything runs in your browser — your text and files are never uploaded. Red lines were removed, green lines were added,
       and highlighted words show exactly what changed within a line.
     </p>
 
@@ -101,6 +121,11 @@ import ToolGuide from '../../components/ToolGuide.astro';
           question: 'Can I compare source code with this tool?',
           answer:
             'Yes. It is useful for a quick visual check, but it does not understand syntax, renamed variables or moved functions. For a code review with history and semantic hints, use git diff or a dedicated code review tool.',
+        },
+        {
+          question: 'Which documents can I upload?',
+          answer:
+            'Upload PDF, DOC, DOCX, XLS, XLSX, or CSV files up to 10 MiB each. Text is extracted in your browser. Image-only PDFs without selectable text cannot be compared.',
         },
         {
           question: 'Why are only some lines highlighted word by word?',
@@ -206,6 +231,10 @@ import ToolGuide from '../../components/ToolGuide.astro';
 
   const oldInput = document.getElementById('old') as HTMLTextAreaElement;
   const newInput = document.getElementById('new') as HTMLTextAreaElement;
+  const oldFileInput = document.getElementById('old-file') as HTMLInputElement;
+  const newFileInput = document.getElementById('new-file') as HTMLInputElement;
+  const oldFileStatus = document.getElementById('old-file-status') as HTMLElement;
+  const newFileStatus = document.getElementById('new-file-status') as HTMLElement;
   const swapButton = document.getElementById('swap') as HTMLButtonElement;
   const clearButton = document.getElementById('clear') as HTMLButtonElement;
   const saveDiffButton = document.getElementById('save-diff') as HTMLButtonElement;
@@ -390,6 +419,38 @@ import ToolGuide from '../../components/ToolGuide.astro';
     window.clearTimeout(timer);
     timer = window.setTimeout(compare, 250);
   };
+
+  const loadFile = async (
+    fileInput: HTMLInputElement,
+    textInput: HTMLTextAreaElement,
+    status: HTMLElement,
+  ) => {
+    const file = fileInput.files?.[0];
+    if (!file) return;
+
+    fileInput.disabled = true;
+    status.className = 'mb-2 min-h-4 text-xs text-slate-500';
+    status.textContent = `Extracting text from ${file.name}…`;
+
+    try {
+      const { extractTextFromFile } = await import('../../scripts/document-text');
+      const text = await extractTextFromFile(file);
+      if (!text.trim()) throw new Error('No text could be extracted from this file.');
+
+      textInput.value = text;
+      status.textContent = `Loaded ${file.name}`;
+      schedule();
+    } catch (error) {
+      status.className = 'mb-2 min-h-4 text-xs text-red-700';
+      status.textContent = error instanceof Error ? error.message : 'Could not read this file.';
+    } finally {
+      fileInput.disabled = false;
+      fileInput.value = '';
+    }
+  };
+
+  oldFileInput.addEventListener('change', () => loadFile(oldFileInput, oldInput, oldFileStatus));
+  newFileInput.addEventListener('change', () => loadFile(newFileInput, newInput, newFileStatus));
 
   oldInput.addEventListener('input', schedule);
   newInput.addEventListener('input', schedule);

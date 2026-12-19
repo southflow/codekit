@@ -10,6 +10,7 @@
   },
   "dependencies": {
     "@astrojs/sitemap": "^3.7.6",
+    "@file-viewer/doc": "^3.4.2",
     "@tailwindcss/vite": "^4.3.5",
     "@types/qrcode": "^1.5.6",
     "astro": "^7.4.13",
@@ -21,10 +22,13 @@
     "js-yaml": "^5.5.0",
     "jsonc-parser": "^3.3.1",
     "lunar-javascript": "^1.7.8",
+    "mammoth": "^1.13.1",
     "oui-data": "^2.1.68",
+    "pdfjs-dist": "^6.5.438",
     "qrcode": "^1.5.4",
     "solarlunar": "^3.1.0",
-    "tailwindcss": "^4.3.5"
+    "tailwindcss": "^4.3.5",
+    "xlsx": "https://cdn.sheetjs.com/xlsx-0.20.3/xlsx-0.20.3.tgz"
   },
   "devDependencies": {
     "@types/crypto-js": "^4.2.2",
