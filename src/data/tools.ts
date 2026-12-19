@@ -59,11 +59,6 @@ export const categories: CategoryMeta[] = [
     tagline: 'Hashes and symmetric encryption that never leave your browser.',
     tools: [
       {
-        slug: 'hash',
-        name: 'Hash Generator',
-        description: 'Generate MD5, SHA-1, SHA-2, SHA-3, RIPEMD160 and HMAC digests in one place.',
-      },
-      {
         slug: 'aes',
         name: 'AES Encrypt / Decrypt',
         description: 'AES-256-GCM encryption with a passphrase, salt and random IV.',
