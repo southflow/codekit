@@ -15,6 +15,7 @@ const shanghaiExample = '2023-11-15 06:13:20';
     description="Convert Unix timestamps to dates in any time zone, and turn local dates back into timestamps."
     category="utilities"
     categoryName="Utilities"
+    wide
   >
     <div class="rounded-xl border border-slate-200 bg-white px-5 py-4">
       <div class="flex flex-wrap items-center justify-center gap-2 border-b border-slate-100 pb-4 text-sm">
@@ -83,7 +84,14 @@ const shanghaiExample = '2023-11-15 06:13:20';
         <div class="form-row">
           <label class="form-label" for="date-input">Date &amp; time</label>
           <div class="flex w-full flex-wrap items-center gap-2">
-            <input id="date-input" type="text" class="input-inline w-56" placeholder="2026-11-29 10:00:00" />
+            <select id="date-format" class="input-inline w-52" autocomplete="off">
+              <option value="iso8601">ISO 8601 · 2026-12-19T21:15:49+08:00</option>
+              <option value="iso9075" selected>ISO 9075 · 2026-12-19 21:15:49</option>
+              <option value="rfc3339">RFC 3339 · 2026-12-19T21:15:49+08:00</option>
+              <option value="rfc7231">RFC 7231 · Sat, 19 Dec 2026 13:15:49 GMT</option>
+              <option value="utc">UTC format · Sat, 19 Dec 2026 13:15:49 GMT</option>
+            </select>
+            <input id="date-input" type="text" class="input-inline min-w-56 flex-1" placeholder="2026-12-19 21:15:49" />
             <button id="date-convert" type="button" class="btn">Convert</button>
             <input id="date-result" type="text" readonly class="input-result w-44" />
             <select id="date-unit" class="input-inline w-32">
@@ -289,6 +297,7 @@ readable = datetime.fromtimestamp(now, timezone.utc)`}</code></pre>
   const tsResult = document.getElementById('ts-result') as HTMLInputElement;
 
   const dateInput = document.getElementById('date-input') as HTMLInputElement;
+  const dateFormat = document.getElementById('date-format') as HTMLSelectElement;
   const dateUnit = document.getElementById('date-unit') as HTMLSelectElement;
   const dateResult = document.getElementById('date-result') as HTMLInputElement;
 
@@ -327,6 +336,23 @@ readable = datetime.fromtimestamp(now, timezone.utc)`}</code></pre>
   const formatInZone = (date: Date, timeZone: string) => {
     const p = zoneParts(date, timeZone);
     return `${p.year}-${p.month}-${p.day} ${p.hour}:${p.minute}:${p.second}`;
+  };
+
+  const formatDateInput = (date: Date, format: string) => {
+    const p = zoneParts(date, currentZone());
+    const offset = p.timeZoneName.replace('GMT', '') || '+00:00';
+    const isoDate = `${p.year}-${p.month}-${p.day}`;
+    const time = `${p.hour}:${p.minute}:${p.second}`;
+
+    if (format === 'iso8601' || format === 'rfc3339') return `${isoDate}T${time}${offset}`;
+    if (format === 'rfc7231' || format === 'utc') return date.toUTCString();
+    return `${isoDate} ${time}`;
+  };
+
+  const datePlaceholder = (format: string) => {
+    if (format === 'iso8601' || format === 'rfc3339') return '2026-12-19T21:15:49+08:00';
+    if (format === 'rfc7231' || format === 'utc') return 'Sat, 19 Dec 2026 13:15:49 GMT';
+    return '2026-12-19 21:15:49';
   };
 
   const zoneToUtc = (value: string, timeZone: string) => {
@@ -403,7 +429,16 @@ readable = datetime.fromtimestamp(now, timezone.utc)`}</code></pre>
   };
 
   const convertDate = () => {
-    const date = zoneToUtc(dateInput.value, currentZone());
+    const value = dateInput.value.trim();
+    let date: Date;
+    if (dateFormat.value === 'iso9075') {
+      date = zoneToUtc(value, currentZone());
+    } else if ((dateFormat.value === 'iso8601' || dateFormat.value === 'rfc3339') && !/[zZ]|[+-]\d{2}:?\d{2}$/.test(value)) {
+      date = zoneToUtc(value, currentZone());
+    } else {
+      const parsed = Date.parse(value);
+      date = Number.isNaN(parsed) ? new Date(Number.NaN) : new Date(parsed);
+    }
     dateResult.value = Number.isNaN(date.getTime()) ? 'Invalid date' : toUnit(date, dateUnit.value);
   };
 
@@ -432,9 +467,9 @@ readable = datetime.fromtimestamp(now, timezone.utc)`}</code></pre>
   let lastAutoDate = '';
   let lastAutoParts = '';
 
-  const writeWallClock = (p: Record<string, string>, date: boolean, clock: boolean) => {
+  const writeWallClock = (p: Record<string, string>, date: boolean, clock: boolean, sourceDate = new Date()) => {
     if (date) {
-      dateInput.value = `${p.year}-${p.month}-${p.day} ${p.hour}:${p.minute}:${p.second}`;
+      dateInput.value = formatDateInput(sourceDate, dateFormat.value);
       lastAutoDate = dateInput.value;
     }
     if (clock) {
@@ -448,13 +483,19 @@ readable = datetime.fromtimestamp(now, timezone.utc)`}</code></pre>
     }
   };
 
-  const fillFromNow = () => writeWallClock(zoneParts(new Date(), currentZone()), true, true);
+  const fillFromNow = () => {
+    const now = new Date();
+    writeWallClock(zoneParts(now, currentZone()), true, true, now);
+  };
 
   /** Refill only fields the user has not edited, so a zone change does not discard input. */
   const refreshUntouchedFields = () => {
     const date = dateInput.value === lastAutoDate;
     const clock = partsKey() === lastAutoParts;
-    if (date || clock) writeWallClock(zoneParts(new Date(), currentZone()), date, clock);
+    if (date || clock) {
+      const now = new Date();
+      writeWallClock(zoneParts(now, currentZone()), date, clock, now);
+    }
   };
 
   startButton.addEventListener('click', () => setRunning(true));
@@ -467,6 +508,12 @@ readable = datetime.fromtimestamp(now, timezone.utc)`}</code></pre>
 
   tsUnit.addEventListener('change', convertTimestamp);
   dateUnit.addEventListener('change', convertDate);
+  dateFormat.addEventListener('change', () => {
+    dateInput.placeholder = datePlaceholder(dateFormat.value);
+    dateInput.value = formatDateInput(new Date(), dateFormat.value);
+    lastAutoDate = dateInput.value;
+    convertDate();
+  });
   partsUnit.addEventListener('change', convertParts);
 
   zoneSelect.addEventListener('change', () => {
@@ -482,6 +529,9 @@ readable = datetime.fromtimestamp(now, timezone.utc)`}</code></pre>
   zoneSelect.value = 'Europe/London';
   tsInput.value = String(Math.floor(Date.now() / 1000));
   fillFromNow();
+  dateInput.placeholder = datePlaceholder(dateFormat.value);
+  dateInput.value = formatDateInput(new Date(), dateFormat.value);
+  lastAutoDate = dateInput.value;
   updateLive();
   updateZoneOffset();
   convertTimestamp();
