@@ -65,6 +65,15 @@ const intros: Record<string, { heading: string; paragraphs: string[] }> = {
 };
 
 const intro = intros[category.id];
+const colorSwatches: Record<string, string> = {
+  'color-palette': 'linear-gradient(135deg, #ef4444 0 25%, #f59e0b 25% 50%, #22c55e 50% 75%, #3b82f6 75%)',
+  'color-combinations': 'linear-gradient(135deg, #7c3aed, #ec4899, #f97316)',
+  traditional: 'linear-gradient(135deg, #991b1b, #1e3a8a)',
+  'image-picker': 'linear-gradient(135deg, #0f766e, #14b8a6, #facc15)',
+  'web-safe': 'linear-gradient(135deg, #0ea5e9, #2563eb)',
+  'color-selector': 'linear-gradient(135deg, #22c55e, #84cc16)',
+  'hsv-picker': 'linear-gradient(135deg, #ef4444, #a855f7, #06b6d4)',
+};
 ---
 
 <Base title={category.name} description={category.tagline}>
@@ -72,14 +81,29 @@ const intro = intros[category.id];
     <h1 class="text-3xl font-bold tracking-tight">{category.name}</h1>
     <p class="mt-2 text-slate-600">{category.tagline}</p>
 
-    <ul class="mt-8 divide-y divide-slate-200 border-y border-slate-200">
+    <ul
+      class:list={[
+        'mt-8 divide-y divide-slate-200 border-y border-slate-200',
+        category.id === 'color' && 'grid gap-4 border-0 sm:grid-cols-2',
+      ]}
+    >
       {
         category.tools.map((tool) => (
-          <li>
+          <li class:list={[category.id === 'color' && 'rounded-xl border border-slate-200 bg-white']}>
             <a
               href={`/${category.id}/${tool.slug}/`}
-              class="group flex items-center justify-between gap-6 py-4"
+              class:list={[
+                'group flex items-center justify-between gap-6 py-4',
+                category.id === 'color' ? 'h-full p-4' : 'py-4',
+              ]}
             >
+              {category.id === 'color' && (
+                <span
+                  class="h-12 w-12 shrink-0 rounded-lg shadow-inner"
+                  style={`background: ${colorSwatches[tool.slug] ?? '#cbd5e1'}`}
+                  aria-hidden="true"
+                />
+              )}
               <div>
                 <span class="font-medium group-hover:text-slate-900">{tool.name}</span>
                 <p class="mt-1 text-sm text-slate-500">{tool.description}</p>
