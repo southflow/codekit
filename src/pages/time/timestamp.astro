@@ -4,6 +4,7 @@ import ToolShell from '../../components/ToolShell.astro';
 import ToolGuide from '../../components/ToolGuide.astro';
 
 const shanghaiExample = '2023-11-15 06:13:20';
+const unixUnits = ['seconds', 'milliseconds', 'microseconds', 'nanoseconds'];
 const timeFormats = [
   { id: 'iso8601', label: 'ISO 8601' },
   { id: 'iso9075', label: 'ISO 9075' },
@@ -82,10 +83,7 @@ const timeFormats = [
               <input id="ts-input" type="text" inputmode="numeric" class="input-inline w-64 max-w-full" placeholder="1700000000" />
               <select id="ts-unit" class="input-inline w-52 max-w-full" aria-label="Unix timestamp input unit" autocomplete="off">
                 <option value="auto" selected>Auto-detect</option>
-                <option value="seconds">seconds</option>
-                <option value="milliseconds">milliseconds</option>
-                <option value="microseconds">microseconds</option>
-                <option value="nanoseconds">nanoseconds</option>
+                {unixUnits.map((unit) => <option value={unit}>{unit}</option>)}
               </select>
             </div>
             <div class="flex max-w-sm items-center gap-2">
@@ -108,9 +106,8 @@ const timeFormats = [
                 <option value="utc">UTC format</option>
               </select>
               <input id="date-input" type="text" class="input-inline w-72 max-w-full" placeholder="2026-12-19 21:15:49" />
-              <select id="date-unit" class="input-inline w-32" aria-label="Date and time result unit">
-                <option value="seconds">seconds</option>
-                <option value="milliseconds">milliseconds</option>
+              <select id="date-unit" class="input-inline w-40" aria-label="Date and time result unit" autocomplete="off">
+                {unixUnits.map((unit) => <option value={unit} selected={unit === 'seconds'}>{unit}</option>)}
               </select>
             </div>
             <div class="flex max-w-sm items-center gap-2">
@@ -137,9 +134,8 @@ const timeFormats = [
               <span class="text-xs text-slate-500">m</span>
               <input id="p-second" type="text" inputmode="numeric" class="input-inline w-14" />
               <span class="text-xs text-slate-500">s</span>
-              <select id="parts-unit" class="input-inline w-32" aria-label="Date parts result unit">
-                <option value="seconds">seconds</option>
-                <option value="milliseconds">milliseconds</option>
+              <select id="parts-unit" class="input-inline w-40" aria-label="Date parts result unit" autocomplete="off">
+                {unixUnits.map((unit) => <option value={unit} selected={unit === 'seconds'}>{unit}</option>)}
               </select>
             </div>
             <div class="flex max-w-sm items-center gap-2">
@@ -426,8 +422,12 @@ readable = datetime.fromtimestamp(now, timezone.utc)`}</code></pre>
     return new Date(timestamp);
   };
 
-  const toUnit = (date: Date, unit: string) =>
-    unit === 'seconds' ? String(Math.floor(date.getTime() / 1000)) : String(date.getTime());
+  const toUnit = (date: Date, unit: TimestampUnit) => {
+    const milliseconds = date.getTime();
+    if (unit === 'seconds') return String(Math.floor(milliseconds / 1000));
+    const unitsPerMillisecond = timestampUnits[unit].perSecond / 1000n;
+    return String(BigInt(milliseconds) * unitsPerMillisecond);
+  };
 
   const copyStatus = document.getElementById('copy-status') as HTMLElement;
   let copyStatusTimer: number | undefined;
@@ -519,13 +519,13 @@ readable = datetime.fromtimestamp(now, timezone.utc)`}</code></pre>
       const parsed = Date.parse(value);
       date = Number.isNaN(parsed) ? new Date(Number.NaN) : new Date(parsed);
     }
-    dateResult.value = Number.isNaN(date.getTime()) ? 'Invalid date' : toUnit(date, dateUnit.value);
+    dateResult.value = Number.isNaN(date.getTime()) ? 'Invalid date' : toUnit(date, dateUnit.value as TimestampUnit);
   };
 
   const convertParts = () => {
     const value = `${parts.year.value}-${pad(Number(parts.month.value))}-${pad(Number(parts.day.value))}T${pad(Number(parts.hour.value))}:${pad(Number(parts.minute.value))}:${pad(Number(parts.second.value))}`;
     const date = zoneToUtc(value, currentZone());
-    partsResult.value = Number.isNaN(date.getTime()) ? 'Invalid date' : toUnit(date, partsUnit.value);
+    partsResult.value = Number.isNaN(date.getTime()) ? 'Invalid date' : toUnit(date, partsUnit.value as TimestampUnit);
   };
 
   let timer: number | null = null;
