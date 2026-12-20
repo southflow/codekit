@@ -91,6 +91,16 @@ export const categories: CategoryMeta[] = [
     tagline: 'Everyday helpers for developers.',
     tools: [
       {
+        slug: 'calculator',
+        name: 'Calculator',
+        description: 'A scientific calculator with trig, logs, powers and constants.',
+      },
+      {
+        slug: 'password-generator',
+        name: 'Password Generator',
+        description: 'Generate strong random passwords with a custom length.',
+      },
+      {
         slug: 'json-formatter',
         name: 'JSON Formatter',
         description: 'Pretty-print, minify and validate JSON with instant syntax errors and line/column numbers.',
@@ -131,19 +141,9 @@ export const categories: CategoryMeta[] = [
         description: 'Turn text or a URL into a downloadable QR code PNG.',
       },
       {
-        slug: 'calculator',
-        name: 'Calculator',
-        description: 'A scientific calculator with trig, logs, powers and constants.',
-      },
-      {
         slug: 'unit-converter',
         name: 'Unit Converter',
         description: 'Convert length, weight, temperature, area, volume and more.',
-      },
-      {
-        slug: 'password-generator',
-        name: 'Password Generator',
-        description: 'Generate strong random passwords with a custom length.',
       },
       {
         slug: 'emoji-picker',
