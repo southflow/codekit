@@ -14,16 +14,13 @@ const {
 
 const year = new Date().getFullYear();
 const path = Astro.url.pathname;
-const navOrder = ['calendar', 'text', 'utilities', 'color', 'encoding', 'encryption', 'exchange', 'development', 'geo'] as const;
+const navOrder = ['time', 'text', 'utilities', 'color', 'encoding', 'encryption', 'exchange', 'development', 'geo'] as const;
 const navCategories = navOrder
   .map((id) => categories.find((category) => category.id === id))
   .filter((category): category is (typeof categories)[number] => Boolean(category));
-const isCategoryActive = (categoryId: string) => {
-  if (categoryId === 'calendar') {
-    return ['/calendar/', '/utilities/timestamp/', '/utilities/stopwatch/'].some((prefix) => path.startsWith(prefix));
-  }
-  return path.startsWith(`/${categoryId}/`);
-};
+const linkedToolCategory = navCategories.find((category) => category.tools.some((tool) => tool.href === path));
+const isCategoryActive = (categoryId: string) =>
+  linkedToolCategory ? linkedToolCategory.id === categoryId : path.startsWith(`/${categoryId}/`);
 const documentTitle = title === 'CodeKit' ? title : `${title} · CodeKit`;
 const canonical = new URL(path, Astro.site);
 const socialImage = new URL('/og.png', Astro.site).href;

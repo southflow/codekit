@@ -1,7 +1,6 @@
 ---
 import Base from '../../layouts/Base.astro';
 import ToolShell from '../../components/ToolShell.astro';
-import { categories } from '../../data/tools';
 
 const almanacRows = [
   { id: 'gan-zhi', label: 'Stem & branch (干支)' },
@@ -14,41 +13,19 @@ const almanacRows = [
   { id: 'wealth', label: 'Wealth god (财神)' },
   { id: 'blessing', label: 'Blessing god (福神)' },
 ];
-
-const timeTools = categories.find((category) => category.id === 'calendar')?.tools ?? [];
 ---
 
 <Base
-  title="Time"
-  description="Convert timestamps, browse calendars and count down to important moments."
+  title="Calendar"
+  description="Browse months and public holidays for the UK, US or China, with Chinese lunar dates and a traditional daily almanac."
 >
   <ToolShell
-    title="Time"
-    description="Convert timestamps, browse calendars and count down to important moments."
-    category="calendar"
+    title="Calendar"
+    description="Browse any month with a seven-day week layout. Switch between UK, US and Chinese holidays. China mode also includes lunar dates and a traditional daily almanac."
+    category="time"
     categoryName="Time"
   >
-    <section id="time-tools">
-      <ul class="divide-y divide-slate-200 border-y border-slate-200">
-        {timeTools.map((tool) => (
-          <li>
-            <a
-              href={tool.href ?? '/calendar/'}
-              class="group flex items-center justify-between gap-6 py-4"
-            >
-              <div>
-                <span class="font-medium group-hover:text-slate-900">{tool.name}</span>
-                <p class="mt-1 text-sm text-slate-500">{tool.description}</p>
-              </div>
-              <span class="text-slate-300 transition group-hover:text-slate-600">→</span>
-            </a>
-          </li>
-        ))}
-      </ul>
-    </section>
-
-    <h2 id="calendar-tool" class="mt-8 text-xl font-semibold tracking-tight text-slate-900">Calendar</h2>
-    <div class="mt-4 rounded-xl border border-slate-200 bg-white p-4">
+    <div id="calendar-tool" class="rounded-xl border border-slate-200 bg-white p-4">
       <div class="flex flex-wrap items-center justify-between gap-3">
         <div class="flex items-center gap-1">
           <button id="prev-year" type="button" class="btn-xs" aria-label="Previous year">«</button>

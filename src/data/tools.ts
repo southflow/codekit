@@ -3,7 +3,7 @@ export type CategoryId =
   | 'encryption'
   | 'utilities'
   | 'color'
-  | 'calendar'
+  | 'time'
   | 'exchange'
   | 'text'
   | 'development'
@@ -205,10 +205,9 @@ export const categories: CategoryMeta[] = [
     ],
   },
   {
-    id: 'calendar',
+    id: 'time',
     name: 'Time',
     tagline: 'Convert timestamps, browse calendars and count down to important moments.',
-    href: '/calendar/',
     tools: [
       {
         slug: 'timestamp',
@@ -221,7 +220,7 @@ export const categories: CategoryMeta[] = [
         name: 'Calendar',
         description:
           'Step through months and years with UK, US or China holidays, Chinese lunar dates and a traditional daily almanac.',
-        href: '/calendar/#calendar-tool',
+        href: '/calendar/',
       },
       {
         slug: 'stopwatch',
