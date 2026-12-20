@@ -86,6 +86,13 @@ import ToolShell from '../../components/ToolShell.astro';
   import { rateBetween, formatCurrency, formatRate } from '../../scripts/currency';
 
   const API = 'https://open.er-api.com/v6/latest/USD';
+  const currencyRowColors = new Map([
+    ['USD', 'bg-blue-50 hover:bg-blue-100'],
+    ['CNY', 'bg-rose-50 hover:bg-rose-100'],
+    ['JPY', 'bg-amber-50 hover:bg-amber-100'],
+    ['EUR', 'bg-violet-50 hover:bg-violet-100'],
+    ['GBP', 'bg-emerald-50 hover:bg-emerald-100'],
+  ]);
 
   const amountInput = document.getElementById('amount') as HTMLInputElement;
   const fromSelect = document.getElementById('from') as HTMLSelectElement;
@@ -144,14 +151,15 @@ import ToolShell from '../../components/ToolShell.astro';
       if (rate === null) continue;
 
       const row = document.createElement('tr');
-      row.className = `cursor-pointer border-t border-slate-100 hover:bg-slate-50${
-        code === target ? ' bg-slate-50' : ''
-      }`;
+      const rowColor = currencyRowColors.get(code) ?? 'bg-white hover:bg-slate-50';
+      row.className = `cursor-pointer border-t border-slate-100 ${rowColor}`;
       row.dataset.code = code;
       row.title = `Use ${code} as the target currency`;
 
       const nameCell = document.createElement('td');
-      nameCell.className = 'px-3 py-2';
+      nameCell.className = code === target
+        ? 'px-3 py-2 shadow-[inset_3px_0_0_var(--color-slate-500)]'
+        : 'px-3 py-2';
       const codeEl = document.createElement('span');
       codeEl.className = 'font-medium text-slate-900';
       codeEl.textContent = code;
