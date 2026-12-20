@@ -76,59 +76,74 @@ const timeFormats = [
 
       <div class="mt-2 border-t border-slate-100">
         <div class="form-row">
-          <label class="form-label" for="ts-input">Unix timestamp</label>
-          <div class="flex w-full flex-wrap items-center gap-2">
-            <input id="ts-input" type="text" inputmode="numeric" class="input-inline w-44" placeholder="1700000000" />
-            <select id="ts-unit" class="input-inline w-32">
-              <option value="seconds">seconds</option>
-              <option value="milliseconds">milliseconds</option>
-            </select>
-            <button id="ts-convert" type="button" class="btn">Convert</button>
-            <input id="ts-result" type="text" readonly class="input-result w-56" />
+          <label class="form-label self-start sm:pt-2" for="ts-input">Unix timestamp</label>
+          <div class="grid min-w-0 flex-1 gap-2">
+            <div class="flex flex-wrap items-center gap-2">
+              <input id="ts-input" type="text" inputmode="numeric" class="input-inline w-44" placeholder="1700000000" />
+              <select id="ts-unit" class="input-inline w-32">
+                <option value="seconds">seconds</option>
+                <option value="milliseconds">milliseconds</option>
+              </select>
+            </div>
+            <div class="flex max-w-sm items-center gap-2">
+              <button id="ts-convert" type="button" class="btn shrink-0">Convert</button>
+              <input id="ts-result" type="text" readonly aria-label="Converted date and time" class="input-result w-full min-w-0" />
+              <button type="button" class="btn-xs shrink-0" data-copy-result="ts-result" aria-label="Copy converted date and time">Copy</button>
+            </div>
           </div>
         </div>
 
         <div class="form-row">
-          <label class="form-label" for="date-input">Date &amp; time</label>
-          <div class="flex w-full flex-wrap items-center gap-2">
-            <select id="date-format" class="input-inline w-52" autocomplete="off">
-              <option value="iso8601">ISO 8601</option>
-              <option value="iso9075" selected>ISO 9075</option>
-              <option value="rfc3339">RFC 3339</option>
-              <option value="rfc7231">RFC 7231</option>
-              <option value="utc">UTC format</option>
-            </select>
-            <input id="date-input" type="text" class="input-inline min-w-56 flex-1" placeholder="2026-12-19 21:15:49" />
-            <button id="date-convert" type="button" class="btn">Convert</button>
-            <input id="date-result" type="text" readonly class="input-result w-44" />
-            <select id="date-unit" class="input-inline w-32">
-              <option value="seconds">seconds</option>
-              <option value="milliseconds">milliseconds</option>
-            </select>
+          <label class="form-label self-start sm:pt-2" for="date-input">Date &amp; time</label>
+          <div class="grid min-w-0 flex-1 gap-2">
+            <div class="flex flex-wrap items-center gap-2">
+              <select id="date-format" class="input-inline w-52" autocomplete="off">
+                <option value="iso8601">ISO 8601</option>
+                <option value="iso9075" selected>ISO 9075</option>
+                <option value="rfc3339">RFC 3339</option>
+                <option value="rfc7231">RFC 7231</option>
+                <option value="utc">UTC format</option>
+              </select>
+              <input id="date-input" type="text" class="input-inline w-72 max-w-full" placeholder="2026-12-19 21:15:49" />
+              <select id="date-unit" class="input-inline w-32" aria-label="Date and time result unit">
+                <option value="seconds">seconds</option>
+                <option value="milliseconds">milliseconds</option>
+              </select>
+            </div>
+            <div class="flex max-w-sm items-center gap-2">
+              <button id="date-convert" type="button" class="btn shrink-0">Convert</button>
+              <input id="date-result" type="text" readonly aria-label="Unix timestamp from date and time" class="input-result w-full min-w-0" />
+              <button type="button" class="btn-xs shrink-0" data-copy-result="date-result" aria-label="Copy Unix timestamp from date and time">Copy</button>
+            </div>
           </div>
         </div>
 
         <div class="form-row">
-          <span class="form-label">Date parts</span>
-          <div class="flex w-full flex-wrap items-center gap-2">
-            <input id="p-year" type="text" inputmode="numeric" class="input-inline w-20" />
-            <span class="text-xs text-slate-500">Y</span>
-            <input id="p-month" type="text" inputmode="numeric" class="input-inline w-14" />
-            <span class="text-xs text-slate-500">M</span>
-            <input id="p-day" type="text" inputmode="numeric" class="input-inline w-14" />
-            <span class="text-xs text-slate-500">D</span>
-            <input id="p-hour" type="text" inputmode="numeric" class="input-inline w-14" />
-            <span class="text-xs text-slate-500">h</span>
-            <input id="p-minute" type="text" inputmode="numeric" class="input-inline w-14" />
-            <span class="text-xs text-slate-500">m</span>
-            <input id="p-second" type="text" inputmode="numeric" class="input-inline w-14" />
-            <span class="text-xs text-slate-500">s</span>
-            <button id="parts-convert" type="button" class="btn">Convert</button>
-            <input id="parts-result" type="text" readonly class="input-result w-44" />
-            <select id="parts-unit" class="input-inline w-32">
-              <option value="seconds">seconds</option>
-              <option value="milliseconds">milliseconds</option>
-            </select>
+          <span class="form-label self-start sm:pt-2">Date parts</span>
+          <div class="grid min-w-0 flex-1 gap-2">
+            <div class="flex flex-wrap items-center gap-2">
+              <input id="p-year" type="text" inputmode="numeric" class="input-inline w-20" />
+              <span class="text-xs text-slate-500">Y</span>
+              <input id="p-month" type="text" inputmode="numeric" class="input-inline w-14" />
+              <span class="text-xs text-slate-500">M</span>
+              <input id="p-day" type="text" inputmode="numeric" class="input-inline w-14" />
+              <span class="text-xs text-slate-500">D</span>
+              <input id="p-hour" type="text" inputmode="numeric" class="input-inline w-14" />
+              <span class="text-xs text-slate-500">h</span>
+              <input id="p-minute" type="text" inputmode="numeric" class="input-inline w-14" />
+              <span class="text-xs text-slate-500">m</span>
+              <input id="p-second" type="text" inputmode="numeric" class="input-inline w-14" />
+              <span class="text-xs text-slate-500">s</span>
+              <select id="parts-unit" class="input-inline w-32" aria-label="Date parts result unit">
+                <option value="seconds">seconds</option>
+                <option value="milliseconds">milliseconds</option>
+              </select>
+            </div>
+            <div class="flex max-w-sm items-center gap-2">
+              <button id="parts-convert" type="button" class="btn shrink-0">Convert</button>
+              <input id="parts-result" type="text" readonly aria-label="Unix timestamp from date parts" class="input-result w-full min-w-0" />
+              <button type="button" class="btn-xs shrink-0" data-copy-result="parts-result" aria-label="Copy Unix timestamp from date parts">Copy</button>
+            </div>
           </div>
         </div>
       </div>
@@ -143,8 +158,8 @@ const timeFormats = [
             </button>
           </div>
         ))}
-        <p id="format-copy-status" role="status" class="text-xs text-slate-600"></p>
       </div>
+      <p id="copy-status" role="status" class="text-xs text-slate-600"></p>
 
       <p class="mt-4 text-xs text-slate-400">
         Dates are read and written in the selected time zone. All conversions run locally in your browser.
@@ -392,19 +407,26 @@ readable = datetime.fromtimestamp(now, timezone.utc)`}</code></pre>
   const toUnit = (date: Date, unit: string) =>
     unit === 'seconds' ? String(Math.floor(date.getTime() / 1000)) : String(date.getTime());
 
-  const formatCopyStatus = document.getElementById('format-copy-status') as HTMLElement;
+  const copyStatus = document.getElementById('copy-status') as HTMLElement;
+  const copyText = async (value: string) => {
+    copyStatus.textContent = '';
+    try {
+      await navigator.clipboard.writeText(value);
+    } catch {
+      copyStatus.textContent = 'Could not copy to the clipboard.';
+    }
+  };
+
+  for (const button of document.querySelectorAll<HTMLButtonElement>('[data-copy-result]')) {
+    const result = document.getElementById(button.dataset.copyResult!) as HTMLInputElement;
+    button.addEventListener('click', () => copyText(result.value));
+  }
+
   const formatRows = Array.from(document.querySelectorAll<HTMLButtonElement>('[data-copy-format]'), (button) => {
     const format = button.dataset.copyFormat as TimeFormat;
     const output = document.getElementById(`fmt-${format}`) as HTMLElement;
 
-    button.addEventListener('click', async () => {
-      formatCopyStatus.textContent = '';
-      try {
-        await navigator.clipboard.writeText(formatTime(new Date())[format]);
-      } catch {
-        formatCopyStatus.textContent = 'Could not copy the current time.';
-      }
-    });
+    button.addEventListener('click', () => copyText(formatTime(new Date())[format]));
 
     return { format, output };
   });
