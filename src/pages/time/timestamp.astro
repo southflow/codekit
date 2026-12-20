@@ -5,6 +5,11 @@ import ToolGuide from '../../components/ToolGuide.astro';
 
 const shanghaiExample = '2023-11-15 06:13:20';
 const unixUnits = ['seconds', 'milliseconds', 'microseconds', 'nanoseconds'];
+const offsetPresets = [
+  { label: '+1 day', seconds: 86400 },
+  { label: '−2 hours', seconds: -7200 },
+  { label: '+30 min', seconds: 1800 },
+];
 const timeFormats = [
   { id: 'iso8601', label: 'ISO 8601' },
   { id: 'iso9075', label: 'ISO 9075' },
@@ -91,6 +96,54 @@ const timeFormats = [
               <input id="ts-result" type="text" readonly aria-label="Converted date and time" class="input-result w-full min-w-0" />
               <button type="button" class="btn-xs shrink-0" data-copy-result="ts-result" aria-label="Copy converted date and time">Copy</button>
             </div>
+            <details id="time-offset" class="max-w-xl rounded-lg border border-slate-200 px-3 py-2 text-sm">
+              <summary class="cursor-pointer font-medium text-slate-800">Time Offset</summary>
+              <div class="mt-3 grid gap-3">
+                <fieldset class="flex flex-wrap gap-x-4 gap-y-2">
+                  <legend class="sr-only">Preset offsets</legend>
+                  {offsetPresets.map(({ label, seconds }) => (
+                    <label class="inline-flex cursor-pointer items-center gap-1.5">
+                      <input type="checkbox" data-offset-seconds={seconds} />
+                      {label}
+                    </label>
+                  ))}
+                </fieldset>
+                <div class="flex flex-wrap items-center gap-2">
+                  <label for="offset-amount" class="text-slate-600">Custom offset</label>
+                  <select id="offset-direction" class="input-inline w-16" aria-label="Offset direction">
+                    <option value="1">+</option>
+                    <option value="-1">−</option>
+                  </select>
+                  <input id="offset-amount" class="input-inline w-24" type="text" inputmode="numeric" placeholder="0" aria-describedby="offset-note" />
+                  <select id="offset-unit" class="input-inline w-28" aria-label="Custom offset unit">
+                    <option value="1">seconds</option>
+                    <option value="60" selected>minutes</option>
+                    <option value="3600">hours</option>
+                    <option value="86400">days</option>
+                  </select>
+                </div>
+                <p id="offset-note" class="text-xs text-slate-500">Use whole numbers. 1 day = 24 hours.</p>
+                <dl class="grid gap-2 border-t border-slate-100 pt-3">
+                  <div class="flex flex-wrap items-baseline gap-x-2">
+                    <dt class="text-slate-600">Net offset</dt>
+                    <dd id="offset-total" class="font-mono">0 s</dd>
+                  </div>
+                  <div class="flex flex-wrap items-center gap-2">
+                    <dt><label for="offset-result" class="text-slate-600">New timestamp</label></dt>
+                    <dd class="flex min-w-0 flex-wrap items-center gap-2">
+                      <input id="offset-result" type="text" readonly class="input-result w-56 max-w-full" />
+                      <span id="offset-result-unit" class="text-xs text-slate-500"></span>
+                      <button id="offset-copy" type="button" class="btn-xs shrink-0" data-copy-result="offset-result" aria-label="Copy new Unix timestamp" disabled>Copy</button>
+                    </dd>
+                  </div>
+                  <div class="flex flex-wrap items-baseline gap-x-2">
+                    <dt class="text-slate-600">Date &amp; time</dt>
+                    <dd id="offset-preview" class="font-mono">—</dd>
+                  </div>
+                </dl>
+                <div><button id="offset-reset" type="button" class="btn-xs">Reset</button></div>
+              </div>
+            </details>
           </div>
         </div>
 
@@ -315,6 +368,20 @@ readable = datetime.fromtimestamp(now, timezone.utc)`}</code></pre>
   const tsAutoOption = tsUnit.options[0];
   const tsResult = document.getElementById('ts-result') as HTMLInputElement;
 
+  const offsetPanel = document.getElementById('time-offset') as HTMLDetailsElement;
+  const offsetPresets = Array.from(offsetPanel.querySelectorAll<HTMLInputElement>('[data-offset-seconds]'), (input) => ({
+    input,
+    seconds: BigInt(input.dataset.offsetSeconds!),
+  }));
+  const offsetDirection = document.getElementById('offset-direction') as HTMLSelectElement;
+  const offsetAmount = document.getElementById('offset-amount') as HTMLInputElement;
+  const offsetUnit = document.getElementById('offset-unit') as HTMLSelectElement;
+  const offsetTotal = document.getElementById('offset-total') as HTMLElement;
+  const offsetResult = document.getElementById('offset-result') as HTMLInputElement;
+  const offsetResultUnit = document.getElementById('offset-result-unit') as HTMLElement;
+  const offsetPreview = document.getElementById('offset-preview') as HTMLElement;
+  const offsetCopy = document.getElementById('offset-copy') as HTMLButtonElement;
+
   const timestampUnits = {
     seconds: { perSecond: 1n, precision: 0 },
     milliseconds: { perSecond: 1000n, precision: 3 },
@@ -476,11 +543,69 @@ readable = datetime.fromtimestamp(now, timezone.utc)`}</code></pre>
     zoneOffset.textContent = `${currentZone()} · ${zoneParts(now, currentZone()).timeZoneName}`;
   };
 
+  const formatTimestamp = (value: bigint, unit: TimestampUnit) => {
+    const { perSecond, precision } = timestampUnits[unit];
+    const limit = 8640000000000n * perSecond;
+    if (value < -limit || value > limit) return null;
+    // Keep the fractional part positive for timestamps before the Unix epoch.
+    const fraction = ((value % perSecond) + perSecond) % perSecond;
+    const wholeSeconds = (value - fraction) / perSecond;
+    const date = new Date(Number(wholeSeconds * 1000n));
+
+    const suffix = precision ? `.${String(fraction).padStart(precision, '0')}` : '';
+    return `${formatInZone(date, currentZone())}${suffix}`;
+  };
+
+  const offsetDurationUnits = [
+    { label: 'd', seconds: 86400n },
+    { label: 'h', seconds: 3600n },
+    { label: 'min', seconds: 60n },
+    { label: 's', seconds: 1n },
+  ];
+
+  const formatOffset = (seconds: bigint) => {
+    if (seconds === 0n) return '0 s';
+    let remaining = seconds < 0n ? -seconds : seconds;
+    const parts: string[] = [];
+    for (const unit of offsetDurationUnits) {
+      const amount = remaining / unit.seconds;
+      if (amount) parts.push(`${amount} ${unit.label}`);
+      remaining %= unit.seconds;
+    }
+    return (seconds < 0n ? '−' : '+') + parts.join(' ');
+  };
+
+  const updateOffset = (value: bigint | null, unit?: TimestampUnit) => {
+    const custom = offsetAmount.value.trim();
+    const validCustom = custom === '' || /^\d+$/.test(custom);
+    const presets = offsetPresets.reduce((total, preset) => total + (preset.input.checked ? preset.seconds : 0n), 0n);
+    const customSeconds = validCustom
+      ? BigInt(custom || '0') * BigInt(offsetUnit.value) * BigInt(offsetDirection.value)
+      : 0n;
+    const seconds = presets + customSeconds;
+    const result = value !== null && unit && validCustom ? value + seconds * timestampUnits[unit].perSecond : null;
+    const preview = result !== null && unit ? formatTimestamp(result, unit) : null;
+
+    offsetTotal.textContent = validCustom ? formatOffset(seconds) : '—';
+    offsetAmount.setAttribute('aria-invalid', String(!validCustom));
+    offsetResult.value = result !== null && preview ? String(result) : '';
+    offsetResultUnit.textContent = preview ? unit ?? '' : '';
+    offsetCopy.disabled = preview === null;
+    if (!validCustom) {
+      offsetPreview.textContent = 'Enter a whole number for the custom offset.';
+    } else if (preview) {
+      offsetPreview.textContent = `${preview} · ${currentZone()}`;
+    } else {
+      offsetPreview.textContent = result === null ? '—' : 'Out of range';
+    }
+  };
+
   const convertTimestamp = () => {
     const raw = tsInput.value.trim();
     if (!/^[+-]?\d+$/.test(raw)) {
       tsAutoOption.textContent = 'Auto-detect';
       tsResult.value = raw ? 'Invalid timestamp' : '';
+      updateOffset(null);
       return;
     }
 
@@ -488,24 +613,10 @@ readable = datetime.fromtimestamp(now, timezone.utc)`}</code></pre>
     const detectedUnit = detectTimestampUnit(digits);
     tsAutoOption.textContent = `Auto (${detectedUnit})`;
     const unit = tsUnit.value === 'auto' ? detectedUnit : (tsUnit.value as TimestampUnit);
-    const { perSecond, precision } = timestampUnits[unit];
-    if (digits > 13 + precision) {
-      tsResult.value = 'Out of range';
-      return;
-    }
-
-    const value = BigInt(raw);
-    // Keep the fractional part positive for timestamps before the Unix epoch.
-    const fraction = ((value % perSecond) + perSecond) % perSecond;
-    const wholeSeconds = (value - fraction) / perSecond;
-    const date = new Date(Number(wholeSeconds * 1000n));
-    if (Number.isNaN(date.getTime()) || (date.getTime() === 8640000000000000 && fraction > 0n)) {
-      tsResult.value = 'Out of range';
-      return;
-    }
-
-    const suffix = precision ? `.${String(fraction).padStart(precision, '0')}` : '';
-    tsResult.value = `${formatInZone(date, currentZone())}${suffix}`;
+    const value = digits <= 13 + timestampUnits[unit].precision ? BigInt(raw) : null;
+    const formatted = value === null ? null : formatTimestamp(value, unit);
+    tsResult.value = formatted ?? 'Out of range';
+    updateOffset(formatted === null ? null : value, unit);
   };
 
   const convertDate = () => {
@@ -588,6 +699,14 @@ readable = datetime.fromtimestamp(now, timezone.utc)`}</code></pre>
 
   tsInput.addEventListener('input', convertTimestamp);
   tsUnit.addEventListener('change', convertTimestamp);
+  offsetPanel.addEventListener('input', convertTimestamp);
+  document.getElementById('offset-reset')?.addEventListener('click', () => {
+    for (const { input } of offsetPresets) input.checked = false;
+    offsetDirection.value = '1';
+    offsetAmount.value = '';
+    offsetUnit.value = '60';
+    convertTimestamp();
+  });
   dateUnit.addEventListener('change', convertDate);
   dateFormat.addEventListener('change', () => {
     dateInput.placeholder = datePlaceholder(dateFormat.value);
