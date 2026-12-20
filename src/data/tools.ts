@@ -213,7 +213,6 @@ export const categories: CategoryMeta[] = [
         slug: 'timestamp',
         name: 'Timestamp Converter',
         description: 'Convert Unix timestamps to dates in any time zone and back.',
-        href: '/utilities/timestamp/',
       },
       {
         slug: 'calendar',
