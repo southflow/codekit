@@ -10,6 +10,13 @@ const offsetPresets = [
   { label: '−2 hours', seconds: -7200 },
   { label: '+30 min', seconds: 1800 },
 ];
+const dateShortcuts = [
+  { id: 'today-start', label: 'Start of today' },
+  { id: 'today-end', label: 'End of today' },
+  { id: 'month-start', label: 'Start of this month' },
+  { id: 'year-start', label: 'Start of this year' },
+  { id: 'day-ago', label: '24h ago' },
+];
 const timeFormats = [
   { id: 'iso8601', label: 'ISO 8601' },
   { id: 'iso9075', label: 'ISO 9075' },
@@ -162,6 +169,11 @@ const timeFormats = [
               <select id="date-unit" class="input-inline w-40" aria-label="Date and time result unit" autocomplete="off">
                 {unixUnits.map((unit) => <option value={unit} selected={unit === 'seconds'}>{unit}</option>)}
               </select>
+            </div>
+            <div role="group" aria-label="Date and time shortcuts" class="flex flex-wrap gap-2">
+              {dateShortcuts.map(({ id, label }) => (
+                <button type="button" class="btn-xs" data-date-shortcut={id}>{label}</button>
+              ))}
             </div>
             <div class="flex max-w-sm items-center gap-2">
               <button id="date-convert" type="button" class="btn shrink-0">Convert</button>
@@ -401,6 +413,7 @@ readable = datetime.fromtimestamp(now, timezone.utc)`}</code></pre>
   const dateFormat = document.getElementById('date-format') as HTMLSelectElement;
   const dateUnit = document.getElementById('date-unit') as HTMLSelectElement;
   const dateResult = document.getElementById('date-result') as HTMLInputElement;
+  let selectedShortcut: { date: Date; text: string } | null = null;
 
   const parts = {
     year: document.getElementById('p-year') as HTMLInputElement,
@@ -622,7 +635,9 @@ readable = datetime.fromtimestamp(now, timezone.utc)`}</code></pre>
   const convertDate = () => {
     const value = dateInput.value.trim();
     let date: Date;
-    if (dateFormat.value === 'iso9075') {
+    if (selectedShortcut?.text === value) {
+      date = selectedShortcut.date;
+    } else if (dateFormat.value === 'iso9075') {
       date = zoneToUtc(value, currentZone());
     } else if ((dateFormat.value === 'iso8601' || dateFormat.value === 'rfc3339') && !/[zZ]|[+-]\d{2}:?\d{2}$/.test(value)) {
       date = zoneToUtc(value, currentZone());
@@ -632,6 +647,31 @@ readable = datetime.fromtimestamp(now, timezone.utc)`}</code></pre>
     }
     dateResult.value = Number.isNaN(date.getTime()) ? 'Invalid date' : toUnit(date, dateUnit.value as TimestampUnit);
   };
+
+  const getShortcutDate = (shortcut: string) => {
+    const now = new Date();
+    if (shortcut === 'day-ago') {
+      return new Date((Math.floor(now.getTime() / 1000) - 86400) * 1000);
+    }
+
+    const zone = currentZone();
+    const { year, month, day } = zoneParts(now, zone);
+    if (shortcut === 'year-start') return zoneToUtc(`${year}-01-01`, zone);
+    if (shortcut === 'month-start') return zoneToUtc(`${year}-${month}-01`, zone);
+    const time = shortcut === 'today-end' ? '23:59:59' : '00:00:00';
+    return zoneToUtc(`${year}-${month}-${day} ${time}`, zone);
+  };
+
+  for (const button of document.querySelectorAll<HTMLButtonElement>('[data-date-shortcut]')) {
+    button.addEventListener('click', () => {
+      const date = getShortcutDate(button.dataset.dateShortcut!);
+      const text = formatDateInput(date, dateFormat.value);
+      // The same wall-clock time can occur twice when daylight saving time ends.
+      selectedShortcut = { date, text };
+      dateInput.value = text;
+      convertDate();
+    });
+  }
 
   const convertParts = () => {
     const value = `${parts.year.value}-${pad(Number(parts.month.value))}-${pad(Number(parts.day.value))}T${pad(Number(parts.hour.value))}:${pad(Number(parts.minute.value))}:${pad(Number(parts.second.value))}`;
@@ -707,8 +747,12 @@ readable = datetime.fromtimestamp(now, timezone.utc)`}</code></pre>
     offsetUnit.value = '60';
     convertTimestamp();
   });
+  dateInput.addEventListener('input', () => {
+    selectedShortcut = null;
+  });
   dateUnit.addEventListener('change', convertDate);
   dateFormat.addEventListener('change', () => {
+    selectedShortcut = null;
     dateInput.placeholder = datePlaceholder(dateFormat.value);
     dateInput.value = formatDateInput(new Date(), dateFormat.value);
     lastAutoDate = dateInput.value;
@@ -717,6 +761,7 @@ readable = datetime.fromtimestamp(now, timezone.utc)`}</code></pre>
   partsUnit.addEventListener('change', convertParts);
 
   zoneSelect.addEventListener('change', () => {
+    selectedShortcut = null;
     refreshUntouchedFields();
     updateZoneOffset();
     updateLive();
