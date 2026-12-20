@@ -14,7 +14,7 @@ const {
 
 const year = new Date().getFullYear();
 const path = Astro.url.pathname;
-const navOrder = ['time', 'text', 'utilities', 'color', 'encoding', 'encryption', 'exchange', 'development', 'geo'] as const;
+const navOrder = ['time', 'text', 'color', 'utilities', 'encoding', 'encryption', 'exchange', 'development', 'geo'] as const;
 const navCategories = navOrder
   .map((id) => categories.find((category) => category.id === id))
   .filter((category): category is (typeof categories)[number] => Boolean(category));
