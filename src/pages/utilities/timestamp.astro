@@ -7,12 +7,12 @@ const shanghaiExample = '2023-11-15 06:13:20';
 ---
 
 <Base
-  title="Timestamp Converter"
-  description="Convert Unix timestamps to dates in any time zone, and convert dates back to timestamps."
+  title="Unix Timestamp Converter: Seconds, Milliseconds & Time Zones"
+  description="Convert Unix timestamps in seconds or milliseconds to readable dates in UTC or a selected time zone. Convert dates back to Unix time in your browser."
 >
   <ToolShell
     title="Timestamp Converter"
-    description="Convert Unix timestamps to dates in any time zone, and turn local dates back into timestamps."
+    description="Convert Unix seconds or milliseconds to a readable date in your chosen time zone, or convert a date back to a Unix timestamp."
     category="utilities"
     categoryName="Utilities"
     wide
@@ -244,11 +244,15 @@ const shanghaiExample = '2023-11-15 06:13:20';
         converting a wall-clock string requires you to choose the correct offset.
       </p>
 
-      <h2>Worked example</h2>
+      <h2>How to convert Unix milliseconds to a date</h2>
       <p>
-        The timestamp <code>1700000000</code> represents 14 November 2023 at 22:13:20 UTC. In London it was 22:13:20
-        GMT, in New York it was 17:13:20 EST, and in Shanghai it was {shanghaiExample}. The number is identical in all
-        three places, but the human-readable result is not.
+        Enter <code>1700000000000</code> in <strong>Unix timestamp</strong>, choose <strong>milliseconds</strong>,
+        and click <strong>Convert</strong>. With the time zone set to <strong>UTC</strong>, the result is
+        <code>2023-11-14 22:13:20</code>.
+      </p>
+      <p>
+        Switch to <strong>Asia/Shanghai (Beijing)</strong> to see {shanghaiExample}. The same instant can also be
+        entered as <code>1700000000</code> with the unit set to <strong>seconds</strong>.
       </p>
       <p>
         Going the other way, 1 January 2026 at 00:00:00 UTC is <code>1767225600</code>. If you enter that date while

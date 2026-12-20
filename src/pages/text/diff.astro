@@ -5,12 +5,12 @@ import ToolGuide from '../../components/ToolGuide.astro';
 ---
 
 <Base
-  title="Text Compare & Diff Checker"
-  description="Free online text diff checker. Compare two texts, find line and word changes, ignore case or whitespace, and download a .diff file. Runs in your browser."
+  title="Text Compare & Diff Checker with Ignore Whitespace"
+  description="Compare text or files online without uploading them. Ignore whitespace or case, review line and word changes side by side, and copy or download the diff."
 >
   <ToolShell
     title="Text Compare"
-    description="Compare two texts online with line-by-line and word-level highlighting. Choose side-by-side or inline results, ignore case or whitespace, then download a unified .diff file."
+    description="Compare text or files in your browser. Ignore whitespace or case, review line and word changes, and copy or save the diff."
     category="text"
     categoryName="Text"
     wide
@@ -200,12 +200,24 @@ import ToolGuide from '../../components/ToolGuide.astro';
         <li>Confirming that a copy is identical to the source before publishing.</li>
       </ul>
 
-      <h2>Worked example</h2>
+      <h2>How to compare text and ignore whitespace</h2>
       <p>
-        Suppose the original line is <code>The quick brown fox jumps.</code> and the new line is
-        <code>The quick red fox jumps over the dog.</code> The pair is recognised as a changed line. The words
-        <code>brown</code> and <code>red</code> are highlighted as removed and added, and the phrase
-        <code>over the dog</code> is highlighted as an addition. The rest of the line stays neutral.
+        Paste these two JSON snippets into <strong>Original text</strong> and <strong>Changed text</strong>.
+        The indentation differs on both lines, but only the retry count has changed.
+      </p>
+      <div class="grid gap-3 sm:grid-cols-2">
+        <div>
+          <strong>Original text</strong>
+          <pre><code>{'{\n  "timeoutMs": 5000,\n  "retries": 2\n}'}</code></pre>
+        </div>
+        <div>
+          <strong>Changed text</strong>
+          <pre><code>{'{\n    "timeoutMs": 5000,\n    "retries": 3\n}'}</code></pre>
+        </div>
+      </div>
+      <p>
+        Turn on <strong>Ignore whitespace</strong>. The <code>timeoutMs</code> line matches, and the diff shows that
+        <code>retries</code> changed from <code>2</code> to <code>3</code>.
       </p>
       <p>
         If a whole paragraph is moved to a different position, the tool reports it as a deletion at the old location
