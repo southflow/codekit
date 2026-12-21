@@ -297,7 +297,6 @@ export const categories: CategoryMeta[] = [
     id: 'geo',
     name: 'Geo IP',
     tagline: 'Look up the location, ISP and network details of any IPv4 or IPv6 address.',
-    href: '/geo/ip-lookup/',
     tools: [
       {
         slug: 'ip-lookup',
