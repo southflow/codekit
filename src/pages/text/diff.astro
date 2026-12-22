@@ -5,12 +5,12 @@ import ToolGuide from '../../components/ToolGuide.astro';
 ---
 
 <Base
-  title="Text Compare & Diff Checker with Ignore Whitespace"
-  description="Compare text or files online without uploading them. Ignore whitespace or case, review line and word changes side by side, and copy or download the diff."
+  title="Text Compare & Diff Checker for Text and Files"
+  description="Compare pasted text or PDF, Word, Excel, and CSV files in your browser. Review line and word changes side by side or inline, ignore case or whitespace, and copy or save a unified .diff patch."
 >
   <ToolShell
     title="Text Compare"
-    description="Compare text or files in your browser. Ignore whitespace or case, review line and word changes, and copy or save the diff."
+    description="Compare pasted text or PDF, Word, Excel, and CSV files locally. Review line and word changes side by side or inline, ignore case or whitespace, and copy or save a unified .diff patch."
     category="text"
     categoryName="Text"
     wide
@@ -101,7 +101,7 @@ import ToolGuide from '../../components/ToolGuide.astro';
     </p>
 
     <ToolGuide
-      updated="2026-12-09"
+      updated="2026-12-22"
       faqs={[
         {
           question: 'Is my text uploaded to a server?',
@@ -186,9 +186,10 @@ import ToolGuide from '../../components/ToolGuide.astro';
         makes proofreading and review much faster.
       </p>
       <p>
-        By default, punctuation and whitespace are significant. Changing a comma, adding a space or replacing a curly
-        quote with a straight quote counts as a real difference. Enable Ignore whitespace when spacing changes are
-        formatting noise, or Ignore case when capitalization does not matter for this comparison.
+        By default, punctuation and spaces or tabs within a line are significant. Changing a comma, adding a space or
+        replacing a curly quote with a straight quote counts as a real difference. Line-ending style is normalized, so
+        CRLF and LF compare equally. Enable Ignore whitespace to disregard whitespace within lines, or Ignore case when
+        capitalization does not matter. A whitespace-only line then matches a blank line, while line order still matters.
       </p>
 
       <h2>Practical uses</h2>
