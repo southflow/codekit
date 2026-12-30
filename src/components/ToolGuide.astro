@@ -10,13 +10,20 @@ interface RelatedTool {
   description: string;
 }
 
+interface GuideSection {
+  heading: string;
+  paragraphs?: string[];
+  bullets?: string[];
+}
+
 interface Props {
   updated: string;
   faqs?: Faq[];
   related?: RelatedTool[];
+  sections?: GuideSection[];
 }
 
-const { updated, faqs = [], related = [] } = Astro.props;
+const { updated, faqs = [], related = [], sections = [] } = Astro.props;
 const updatedLabel = new Date(`${updated}T00:00:00Z`).toLocaleDateString('en-GB', {
   day: 'numeric',
   month: 'long',
@@ -28,11 +35,34 @@ const updatedLabel = new Date(`${updated}T00:00:00Z`).toLocaleDateString('en-GB'
 <article class="tool-guide mt-10 border-t border-slate-200 pt-8">
   <div class="space-y-1 text-sm leading-7 text-slate-600">
     <slot />
+    {sections.map((section) => (
+      <section>
+        <h2>{section.heading}</h2>
+        {section.paragraphs?.map((paragraph) => <p>{paragraph}</p>)}
+        {section.bullets && (
+          <ul>
+            {section.bullets.map((bullet) => <li>{bullet}</li>)}
+          </ul>
+        )}
+      </section>
+    ))}
   </div>
 
   {
     faqs.length > 0 && (
       <section class="mt-10" aria-labelledby="faq-heading">
+        <script
+          type="application/ld+json"
+          set:html={JSON.stringify({
+            '@context': 'https://schema.org',
+            '@type': 'FAQPage',
+            mainEntity: faqs.map((faq) => ({
+              '@type': 'Question',
+              name: faq.question,
+              acceptedAnswer: { '@type': 'Answer', text: faq.answer },
+            })),
+          })}
+        />
         <h2 id="faq-heading">Frequently asked questions</h2>
         <dl class="mt-4 space-y-5">
           {faqs.map((faq) => (

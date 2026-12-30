@@ -1,6 +1,8 @@
 ---
 import Base from '../../layouts/Base.astro';
 import ToolShell from '../../components/ToolShell.astro';
+import ToolGuide from '../../components/ToolGuide.astro';
+import { toolGuides } from '../../data/tool-guides';
 ---
 
 <Base
@@ -63,6 +65,7 @@ import ToolShell from '../../components/ToolShell.astro';
         <button id="alarm-close" class="btn mt-6 w-32" type="button">Dismiss</button>
       </div>
     </dialog>
+    <ToolGuide updated="2026-12-30" {...toolGuides['stopwatch']} />
   </ToolShell>
 
   <script>

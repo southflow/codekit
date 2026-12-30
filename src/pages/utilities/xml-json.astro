@@ -1,6 +1,8 @@
 ---
 import Base from '../../layouts/Base.astro';
 import ToolShell from '../../components/ToolShell.astro';
+import ToolGuide from '../../components/ToolGuide.astro';
+import { toolGuides } from '../../data/tool-guides';
 ---
 
 <Base
@@ -41,6 +43,7 @@ import ToolShell from '../../components/ToolShell.astro';
       <span class="font-mono">#text</span>. Repeated sibling elements become JSON arrays, and arrays in JSON become
       repeated XML elements. Numeric-looking values are parsed as numbers.
     </p>
+    <ToolGuide updated="2026-12-30" {...toolGuides['xml-json']} />
   </ToolShell>
 </Base>
 

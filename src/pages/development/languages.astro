@@ -106,7 +106,7 @@ import { languages, languageOperations } from '../../data/language-cheatsheet';
         area.style.opacity = '0';
         document.body.append(area);
         area.select();
-        const copied = document.execCommand('copy');
+        const copied = (document as unknown as { execCommand: (command: string) => boolean }).execCommand('copy');
         area.remove();
         return copied;
       }

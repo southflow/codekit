@@ -1,5 +1,7 @@
 ---
 import Base from '../../layouts/Base.astro';
+import ToolGuide from '../../components/ToolGuide.astro';
+import { toolGuides } from '../../data/tool-guides';
 import { namedColorGroups } from '../../data/named-colors';
 
 const breadcrumbSchema = {
@@ -85,6 +87,7 @@ const totalColors = namedColorGroups.reduce((sum, group) => sum + group.colors.l
       ))
     }
   </div>
+    <ToolGuide updated="2026-12-30" {...toolGuides['color-selector']} />
 </Base>
 
 <script>

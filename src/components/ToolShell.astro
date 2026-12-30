@@ -8,7 +8,10 @@ interface Props {
   extraWide?: boolean;
 }
 
+import { categories } from '../data/tools';
+
 const { title, description, category, categoryName, wide = false, extraWide = false } = Astro.props;
+const categoryHref = categories.find((item) => item.id === category)?.href ?? `/${category}/`;
 
 const breadcrumbSchema = {
   '@context': 'https://schema.org',
@@ -19,20 +22,31 @@ const breadcrumbSchema = {
       '@type': 'ListItem',
       position: 2,
       name: categoryName,
-      item: new URL(`/${category}/`, Astro.site).href,
+      item: new URL(categoryHref, Astro.site).href,
     },
     { '@type': 'ListItem', position: 3, name: title },
   ],
 };
+const applicationSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'WebApplication',
+  name: title,
+  description,
+  url: new URL(Astro.url.pathname, Astro.site).href,
+  applicationCategory: 'DeveloperApplication',
+  operatingSystem: 'Any',
+  isAccessibleForFree: true,
+};
 ---
 
 <script type="application/ld+json" set:html={JSON.stringify(breadcrumbSchema)} />
+<script type="application/ld+json" set:html={JSON.stringify(applicationSchema)} />
 
 <div class={`mx-auto ${extraWide ? 'max-w-7xl' : wide ? 'max-w-6xl' : 'max-w-3xl'} px-6 py-10`}>
   <nav class="flex items-center gap-2 text-sm text-slate-500">
     <a href="/" class="hover:text-slate-900">Home</a>
     <span>/</span>
-    <a href={`/${category}/`} class="hover:text-slate-900">{categoryName}</a>
+    <a href={categoryHref} class="hover:text-slate-900">{categoryName}</a>
     <span>/</span>
     <span class="text-slate-700">{title}</span>
   </nav>

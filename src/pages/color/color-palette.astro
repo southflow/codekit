@@ -1,6 +1,8 @@
 ---
 import Base from '../../layouts/Base.astro';
 import ToolShell from '../../components/ToolShell.astro';
+import ToolGuide from '../../components/ToolGuide.astro';
+import { toolGuides } from '../../data/tool-guides';
 import { hslToHex } from '../../scripts/color';
 
 const COLS = 18;
@@ -71,6 +73,7 @@ for (let row = 0; row < ROWS; row++) {
       The palette is a grid of 18 hues × 12 tones. Click a block to load its hex value, or type a color code above —
       three- and six-digit hex, <span class="font-mono">rgb()</span> and <span class="font-mono">hsl()</span> are all accepted.
     </p>
+    <ToolGuide updated="2026-12-30" {...toolGuides['color-palette']} />
   </ToolShell>
 </Base>
 

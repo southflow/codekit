@@ -1,6 +1,8 @@
 ---
 import Base from '../../layouts/Base.astro';
 import ToolShell from '../../components/ToolShell.astro';
+import ToolGuide from '../../components/ToolGuide.astro';
+import { toolGuides } from '../../data/tool-guides';
 ---
 
 <Base
@@ -50,6 +52,7 @@ import ToolShell from '../../components/ToolShell.astro';
       Digits above 9 use letters: hexadecimal uses A–F, base-32 uses A–V (case-insensitive on input). Only whole
       integers are supported; a leading <span class="font-mono">-</span> produces a negative result.
     </p>
+    <ToolGuide updated="2026-12-30" {...toolGuides['base-converter']} />
   </ToolShell>
 </Base>
 

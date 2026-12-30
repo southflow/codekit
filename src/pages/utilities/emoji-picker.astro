@@ -1,6 +1,8 @@
 ---
 import Base from '../../layouts/Base.astro';
 import ToolShell from '../../components/ToolShell.astro';
+import ToolGuide from '../../components/ToolGuide.astro';
+import { toolGuides } from '../../data/tool-guides';
 import rawEmojis from 'emojibase-data/en/data.json';
 
 const emojis = rawEmojis
@@ -77,6 +79,7 @@ const emojis = rawEmojis
       role="status"
       aria-live="polite"
     ></div>
+    <ToolGuide updated="2026-12-30" {...toolGuides['emoji-picker']} />
   </ToolShell>
 
   <script>
@@ -112,7 +115,7 @@ const emojis = rawEmojis
         area.style.opacity = '0';
         document.body.append(area);
         area.select();
-        const copied = document.execCommand('copy');
+        const copied = (document as unknown as { execCommand: (command: string) => boolean }).execCommand('copy');
         area.remove();
         return copied;
       }

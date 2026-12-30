@@ -59,6 +59,21 @@ export const categories: CategoryMeta[] = [
     tagline: 'Hashes and symmetric encryption that never leave your browser.',
     tools: [
       {
+        slug: 'hash',
+        name: 'Hash Generator',
+        description: 'Compute common hashes and keyed HMAC digests with algorithm guidance and output lengths.',
+      },
+      {
+        slug: 'hash-text',
+        name: 'Hash Text',
+        description: 'Hash a text string with common digest algorithms and copy the hexadecimal result.',
+      },
+      {
+        slug: 'sha256',
+        name: 'SHA-256 Hash',
+        description: 'Generate a SHA-256 digest locally with a focused explanation of its uses and limits.',
+      },
+      {
         slug: 'aes',
         name: 'AES Encrypt / Decrypt',
         description: 'AES-256-GCM encryption with a passphrase, salt and random IV.',

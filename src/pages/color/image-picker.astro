@@ -1,6 +1,8 @@
 ---
 import Base from '../../layouts/Base.astro';
 import ToolShell from '../../components/ToolShell.astro';
+import ToolGuide from '../../components/ToolGuide.astro';
+import { toolGuides } from '../../data/tool-guides';
 ---
 
 <Base
@@ -50,6 +52,7 @@ import ToolShell from '../../components/ToolShell.astro';
       class="pointer-events-none fixed bottom-6 left-1/2 z-50 -translate-x-1/2 rounded-lg bg-slate-900 px-4 py-2 text-sm font-medium text-white opacity-0 transition-opacity duration-150"
     >
     </div>
+    <ToolGuide updated="2026-12-30" {...toolGuides['image-picker']} />
   </ToolShell>
 </Base>
 

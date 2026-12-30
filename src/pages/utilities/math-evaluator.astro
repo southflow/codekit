@@ -1,6 +1,8 @@
 ---
 import Base from '../../layouts/Base.astro';
 import ToolShell from '../../components/ToolShell.astro';
+import ToolGuide from '../../components/ToolGuide.astro';
+import { toolGuides } from '../../data/tool-guides';
 ---
 
 <Base
@@ -41,6 +43,7 @@ import ToolShell from '../../components/ToolShell.astro';
         exp, abs. Trigonometric functions use radians.
       </p>
     </div>
+    <ToolGuide updated="2026-12-30" {...toolGuides['math-evaluator']} />
   </ToolShell>
 
   <script>

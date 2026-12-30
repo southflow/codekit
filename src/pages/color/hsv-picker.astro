@@ -1,6 +1,8 @@
 ---
 import Base from '../../layouts/Base.astro';
 import ToolShell from '../../components/ToolShell.astro';
+import ToolGuide from '../../components/ToolGuide.astro';
+import { toolGuides } from '../../data/tool-guides';
 
 const hues = [
   { name: 'Red', hue: 0, color: '#FF0000' },
@@ -109,6 +111,7 @@ const hues = [
       Enter a hex or rgb() value to move the picker to that color. Drag the square to change hue and saturation, and
       drag the bar to change brightness.
     </p>
+    <ToolGuide updated="2026-12-30" {...toolGuides['hsv-picker']} />
   </ToolShell>
 </Base>
 

@@ -1,6 +1,8 @@
 ---
 import Base from '../../layouts/Base.astro';
 import ToolShell from '../../components/ToolShell.astro';
+import ToolGuide from '../../components/ToolGuide.astro';
+import { toolGuides } from '../../data/tool-guides';
 ---
 
 <Base
@@ -54,6 +56,7 @@ import ToolShell from '../../components/ToolShell.astro';
     </div>
 
     <p class="mt-4 text-xs text-slate-400">All conversions run locally in your browser.</p>
+    <ToolGuide updated="2026-12-30" {...toolGuides['roman-numeral-converter']} />
   </ToolShell>
 </Base>
 

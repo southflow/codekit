@@ -1,6 +1,8 @@
 ---
 import Base from '../../layouts/Base.astro';
 import ToolShell from '../../components/ToolShell.astro';
+import ToolGuide from '../../components/ToolGuide.astro';
+import { toolGuides } from '../../data/tool-guides';
 ---
 
 <Base
@@ -86,6 +88,7 @@ import ToolShell from '../../components/ToolShell.astro';
     <p class="mt-4 text-xs text-slate-400">
       Tip: type directly or use the buttons. Implicit multiplication works (<span class="font-mono">2pi</span>, <span class="font-mono">2(3+4)</span>). Use <span class="font-mono">mod</span> for remainder (<span class="font-mono">10 mod 3</span>) and <span class="font-mono">%</span> for percent (<span class="font-mono">50%</span> = 0.5).
     </p>
+    <ToolGuide updated="2026-12-30" {...toolGuides['calculator']} />
   </ToolShell>
 </Base>
 
