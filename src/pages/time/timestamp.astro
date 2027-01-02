@@ -3,7 +3,6 @@ import Base from '../../layouts/Base.astro';
 import ToolShell from '../../components/ToolShell.astro';
 import ToolGuide from '../../components/ToolGuide.astro';
 
-const shanghaiExample = '2023-11-15 06:13:20';
 const unixUnits = ['seconds', 'milliseconds', 'microseconds', 'nanoseconds'];
 const offsetPresets = [
   { label: '+1 day', seconds: 86400 },
@@ -235,7 +234,7 @@ const timeFormats = [
     </div>
 
     <ToolGuide
-      updated="2026-12-07"
+      updated="2027-01-02"
       faqs={[
         {
           question: 'Why does my timestamp show 1 January 1970?',
@@ -324,19 +323,22 @@ const timeFormats = [
         converting a wall-clock string requires you to choose the correct offset.
       </p>
 
-      <h2>How to convert Unix milliseconds to a date</h2>
+      <h2>Example: retry a logged request 30 minutes later</h2>
       <p>
-        Paste <code>1700000000000</code> into <strong>Unix timestamp</strong> with <strong>Auto-detect</strong> selected.
-        With the time zone set to <strong>UTC</strong>, the result is <code>2023-11-14 22:13:20.000</code>.
+        Suppose a log records a failed request as <code>1700000000123456789</code>. Paste it into
+        <strong>Unix timestamp</strong> with <strong>Auto-detect</strong> selected. The 19 digits are detected as
+        nanoseconds. In <strong>UTC</strong>, the tool shows <code>2023-11-14 22:13:20.123456789</code>.
       </p>
       <p>
-        Switch to <strong>Asia/Shanghai (Beijing)</strong> to see {shanghaiExample}. The same instant can also be
-        entered as <code>1700000000</code> with the unit set to <strong>seconds</strong>.
+        Open <strong>Time Offset</strong> and select <strong>+30 min</strong> to get the retry timestamp
+        <code>1700001800123456789</code>. Switch to <strong>Asia/Shanghai (Beijing)</strong> to see the retry time
+        as <code>2023-11-15 06:43:20.123456789</code>. <strong>Copy</strong> next to <strong>New timestamp</strong>
+        copies the same nanosecond value in either time zone.
       </p>
       <p>
-        Going the other way, 1 January 2026 at 00:00:00 UTC is <code>1767225600</code>. If you enter that date while
-        the selected zone is New York, the tool first interprets it as local New York time and then returns the
-        corresponding instant, which is several hours later in UTC.
+        To convert a wall-clock time back to Unix seconds, set the zone to <strong>UTC</strong> and enter
+        <code>2026-01-01 00:00:00</code> in <strong>Date &amp; time</strong> using <strong>ISO 9075</strong>.
+        Select <strong>seconds</strong> and click <strong>Convert</strong> to get <code>1767225600</code>.
       </p>
 
       <h2>Common pitfalls</h2>

@@ -76,7 +76,8 @@ import ToolGuide from '../../components/ToolGuide.astro';
       id="empty"
       class="mt-8 rounded-lg border border-dashed border-slate-300 p-10 text-center text-sm text-slate-400"
     >
-      Paste text into both boxes to see the differences.
+      <p>Paste text or choose files to compare.</p>
+      <button id="load-example" type="button" class="btn-ghost mt-3">Load example</button>
     </div>
 
     <section id="result" class="mt-6 hidden">
@@ -101,7 +102,7 @@ import ToolGuide from '../../components/ToolGuide.astro';
     </p>
 
     <ToolGuide
-      updated="2026-12-22"
+      updated="2027-01-02"
       faqs={[
         {
           question: 'Is my text uploaded to a server?',
@@ -174,9 +175,13 @@ import ToolGuide from '../../components/ToolGuide.astro';
         you locate the same area in both versions, and blank cells show where a line exists on only one side.
       </p>
       <p>
-        Inline view places the removed and added content in one column. It is easier to read on a narrow screen, while
-        side-by-side view is usually better for long lines and for comparing two files in parallel. The summary counts
-        changed, added and removed rows, not individual characters.
+        Inline view places the removed and added lines in one column. Side-by-side view also highlights changes within
+        paired lines. A replaced line counts as one addition and one deletion.
+      </p>
+      <p>
+        <strong>Copy diff</strong> and <strong>Save .diff</strong> generate a unified patch from the text in both editors.
+        Ignore case and Ignore whitespace apply only to the comparison shown on the page. The patch can still include
+        spacing and capitalization changes.
       </p>
 
       <h2>Why word-level highlighting matters</h2>
@@ -203,17 +208,17 @@ import ToolGuide from '../../components/ToolGuide.astro';
 
       <h2>How to compare text and ignore whitespace</h2>
       <p>
-        Paste these two JSON snippets into <strong>Original text</strong> and <strong>Changed text</strong>.
+        Select <strong>Load example</strong> when both editors are empty to fill them with the snippets below.
         The indentation differs on both lines, but only the retry count has changed.
       </p>
       <div class="grid gap-3 sm:grid-cols-2">
         <div>
           <strong>Original text</strong>
-          <pre><code>{'{\n  "timeoutMs": 5000,\n  "retries": 2\n}'}</code></pre>
+          <pre><code id="example-original">{'{\n  "timeoutMs": 5000,\n  "retries": 2\n}'}</code></pre>
         </div>
         <div>
           <strong>Changed text</strong>
-          <pre><code>{'{\n    "timeoutMs": 5000,\n    "retries": 3\n}'}</code></pre>
+          <pre><code id="example-changed">{'{\n    "timeoutMs": 5000,\n    "retries": 3\n}'}</code></pre>
         </div>
       </div>
       <p>
@@ -251,6 +256,7 @@ import ToolGuide from '../../components/ToolGuide.astro';
   const newFileStatus = document.getElementById('new-file-status') as HTMLElement;
   const swapButton = document.getElementById('swap') as HTMLButtonElement;
   const clearButton = document.getElementById('clear') as HTMLButtonElement;
+  const loadExampleButton = document.getElementById('load-example') as HTMLButtonElement;
   const copyDiffButton = document.getElementById('copy-diff') as HTMLButtonElement;
   const saveDiffButton = document.getElementById('save-diff') as HTMLButtonElement;
   const ignoreCaseInput = document.getElementById('ignore-case') as HTMLInputElement;
@@ -444,6 +450,7 @@ import ToolGuide from '../../components/ToolGuide.astro';
     if (!file) return;
 
     fileInput.disabled = true;
+    loadExampleButton.disabled = true;
     status.className = 'mb-2 min-h-4 text-xs text-slate-500';
     status.textContent = `Extracting text from ${file.name}…`;
 
@@ -461,6 +468,7 @@ import ToolGuide from '../../components/ToolGuide.astro';
     } finally {
       fileInput.disabled = false;
       fileInput.value = '';
+      loadExampleButton.disabled = oldFileInput.disabled || newFileInput.disabled;
     }
   };
 
@@ -471,6 +479,15 @@ import ToolGuide from '../../components/ToolGuide.astro';
   newInput.addEventListener('input', schedule);
   ignoreCaseInput.addEventListener('change', compare);
   ignoreWhitespaceInput.addEventListener('change', compare);
+
+  loadExampleButton.addEventListener('click', () => {
+    if (oldInput.value || newInput.value) return;
+    oldInput.value = document.getElementById('example-original')!.textContent ?? '';
+    newInput.value = document.getElementById('example-changed')!.textContent ?? '';
+    ignoreWhitespaceInput.checked = false;
+    compare();
+    ignoreWhitespaceInput.focus();
+  });
 
   swapButton.addEventListener('click', () => {
     const previous = oldInput.value;
